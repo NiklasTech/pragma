@@ -130,17 +130,29 @@ async fn process_incoming_message(
             });
         }
         Some("request") => {
-            // Adapters may send reverse requests (e.g. `runInTerminal`). We
-            // launch debuggees with `internalConsole`, so these are answered
-            // with a minimal error response instead of being handled.
+            // `startDebugging` (js-debug's child sessions) goes to the session manager. Other
+            // reverse requests (e.g. `runInTerminal`) are refused: debuggees use `internalConsole`.
             if let Ok(request) = serde_json::from_value::<DapReverseRequest>(envelope) {
+                let forwarded = request.command == "startDebugging"
+                    && inner
+                        .start_debugging_tx
+                        .lock()
+                        .ok()
+                        .and_then(|slot| {
+                            slot.as_ref().map(|tx| {
+                                tx.send(request.arguments.clone().unwrap_or(Value::Null))
+                                    .is_ok()
+                            })
+                        })
+                        .unwrap_or(false);
                 let seq = inner.next_seq.fetch_add(1, Ordering::SeqCst);
                 let response = DapReverseResponse {
                     seq,
                     msg_type: "response",
                     request_seq: request.seq,
-                    success: false,
-                    message: format!("reverse request '{}' is not supported", request.command),
+                    success: forwarded,
+                    message: (!forwarded)
+                        .then(|| format!("reverse request '{}' is not supported", request.command)),
                     command: request.command,
                 };
                 if let Ok(message) = serde_json::to_string(&response) {

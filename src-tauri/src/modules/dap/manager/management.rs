@@ -215,57 +215,18 @@ impl DapManager {
                 reported.exit_code = output.status.code().unwrap_or(-1);
                 Ok(reported)
             }
-            spec => {
-                let (program, args) = install::spec_command(&spec)
-                    .ok_or_else(|| format!("No install command for adapter '{adapter_id}'"))?;
-
-                install::emit_progress(
-                    app,
-                    entry.id,
-                    InstallStage::Installing,
-                    None,
-                    format!("Running {} {}", program, args.join(" ")),
-                );
-                let program_path = resolve_program(program)
-                    .map_err(|e| format!("Cannot install '{}': {e}", entry.label))?;
-                let output = tokio::time::timeout(
-                    INSTALL_TIMEOUT,
-                    crate::platform::new_tokio_command(&program_path)
-                        .args(&args)
-                        .output(),
-                )
-                .await
-                .map_err(|_| {
-                    format!(
-                        "Install of '{}' timed out after {}s",
-                        entry.label,
-                        INSTALL_TIMEOUT.as_secs()
-                    )
-                })?
-                .map_err(|e| format!("Failed to run '{program}': {e}"))?;
-
-                let result = DapInstallResult {
-                    stdout: String::from_utf8_lossy(&output.stdout).to_string(),
-                    stderr: String::from_utf8_lossy(&output.stderr).to_string(),
-                    exit_code: output.status.code().unwrap_or(-1),
-                };
-                let stage = if result.exit_code == 0 {
-                    InstallStage::Done
-                } else {
-                    InstallStage::Error
-                };
-                install::emit_progress(
-                    app,
-                    entry.id,
-                    stage,
-                    None,
-                    if result.exit_code == 0 {
-                        "Installed".to_string()
-                    } else {
-                        stderr_tail(&result.stderr)
-                    },
-                );
-                Ok(result)
+            InstallSpec::GitHubTarball {
+                repo,
+                tag,
+                asset,
+                sha256,
+            } => {
+                let dir = adapters_dir(app)?;
+                let url = install::github_download_url(repo, tag, asset);
+                let result = install::install_tarball(app, entry.id, &url, sha256, &dir)
+                    .await
+                    .map(|path| format!("Installed '{}' to {}", entry.label, path.display()));
+                Ok(finish_install(app, entry, result))
             }
         }
     }

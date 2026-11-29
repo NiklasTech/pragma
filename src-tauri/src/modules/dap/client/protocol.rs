@@ -25,6 +25,8 @@ pub(super) struct DapResponse {
 pub(super) struct DapReverseRequest {
     pub(super) seq: u64,
     pub(super) command: String,
+    #[serde(default)]
+    pub(super) arguments: Option<Value>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -35,7 +37,8 @@ pub(super) struct DapReverseResponse {
     pub(super) request_seq: u64,
     pub(super) success: bool,
     pub(super) command: String,
-    pub(super) message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) message: Option<String>,
 }
 
 #[derive(Debug, Clone)]

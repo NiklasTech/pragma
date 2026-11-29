@@ -23,6 +23,8 @@ pub(super) struct ClientInner {
     pub(super) pending: Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>,
     pub(super) request_timeout_ms: u64,
     pub(super) outgoing_tx: mpsc::Sender<String>,
+    /// Where `startDebugging` requests go; without it the adapter is told they are unsupported.
+    pub(super) start_debugging_tx: std::sync::Mutex<Option<mpsc::UnboundedSender<Value>>>,
 }
 
 pub struct DapClient {
@@ -31,6 +33,8 @@ pub struct DapClient {
     reader_handle: Option<tokio::task::JoinHandle<()>>,
     #[allow(dead_code)]
     writer_handle: Option<tokio::task::JoinHandle<()>>,
+    /// The local port of a TCP adapter, which takes further connections for child sessions.
+    port: Option<u16>,
 }
 
 impl Clone for DapClient {
@@ -39,6 +43,7 @@ impl Clone for DapClient {
             inner: Arc::clone(&self.inner),
             reader_handle: None,
             writer_handle: None,
+            port: self.port,
         }
     }
 }
@@ -132,10 +137,35 @@ impl DapClient {
             let _ = child.start_kill();
         })?;
         let (reader, writer) = stream.into_split();
-        let (client, events) = Self::with_io(reader, writer, DEFAULT_TIMEOUT_MS).await?;
+        let (mut client, events) = Self::with_io(reader, writer, DEFAULT_TIMEOUT_MS).await?;
+        client.port = Some(port);
         let stderr_lines = spawn_stderr_reader(stderr);
 
         Ok((client, child, events, stderr_lines))
+    }
+
+    /// Another connection to a running TCP adapter, for a child session it asked for.
+    pub async fn connect_tcp(
+        port: u16,
+    ) -> Result<(Self, mpsc::UnboundedReceiver<DapEventMessage>)> {
+        let stream = connect_with_retry(port).await?;
+        let (reader, writer) = stream.into_split();
+        let (mut client, events) = Self::with_io(reader, writer, DEFAULT_TIMEOUT_MS).await?;
+        client.port = Some(port);
+        Ok((client, events))
+    }
+
+    pub fn port(&self) -> Option<u16> {
+        self.port
+    }
+
+    /// The arguments of each `startDebugging` request the adapter sends from now on.
+    pub fn start_debugging_requests(&self) -> mpsc::UnboundedReceiver<Value> {
+        let (tx, rx) = mpsc::unbounded_channel();
+        if let Ok(mut slot) = self.inner.start_debugging_tx.lock() {
+            *slot = Some(tx);
+        }
+        rx
     }
 
     pub(super) async fn with_io<R, W>(
@@ -155,6 +185,7 @@ impl DapClient {
             pending: Mutex::new(HashMap::with_capacity(MAX_CONCURRENT_REQUESTS)),
             request_timeout_ms,
             outgoing_tx,
+            start_debugging_tx: std::sync::Mutex::new(None),
         });
 
         let writer_handle = spawn_writer(writer, outgoing_rx);
@@ -165,6 +196,7 @@ impl DapClient {
                 inner,
                 reader_handle: Some(reader_handle),
                 writer_handle: Some(writer_handle),
+                port: None,
             },
             event_rx,
         ))
@@ -334,5 +366,35 @@ mod tests {
         assert_eq!(response["request_seq"], json!(9));
         assert_eq!(response["success"], json!(false));
         assert_eq!(response["command"], json!("runInTerminal"));
+    }
+
+    #[tokio::test]
+    async fn start_debugging_reaches_the_session_and_succeeds() {
+        let (client_end, server_end) = duplex(8192);
+        let (client_reader, client_writer) = tokio::io::split(client_end);
+        let (client, _events) = DapClient::with_io(client_reader, client_writer, 5_000)
+            .await
+            .unwrap();
+        let mut requests = client.start_debugging_requests();
+
+        let (server_reader, mut server_writer) = tokio::io::split(server_end);
+        let mut server_reader = BufReader::new(server_reader);
+        write_frame(
+            &mut server_writer,
+            json!({
+                "seq": 4,
+                "type": "request",
+                "command": "startDebugging",
+                "arguments": { "request": "launch", "configuration": { "__pendingTargetId": "t1" } }
+            }),
+        )
+        .await;
+
+        let response = read_frame(&mut server_reader).await;
+        assert_eq!(response["success"], json!(true));
+        assert_eq!(response["command"], json!("startDebugging"));
+        assert!(response.get("message").is_none());
+        let arguments = requests.recv().await.unwrap();
+        assert_eq!(arguments["configuration"]["__pendingTargetId"], json!("t1"));
     }
 }

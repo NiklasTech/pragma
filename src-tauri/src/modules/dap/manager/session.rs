@@ -14,6 +14,7 @@ use tokio::process::Child;
 use tokio::sync::{Mutex, RwLock};
 
 use super::adapters::{adapters_dir, check_adapter_available, resolve_adapter, ADAPTERS};
+use super::child_sessions::{run_child_sessions, ChildSessions};
 
 const INITIALIZED_WAIT_TIMEOUT: Duration = Duration::from_secs(3);
 const DISCONNECT_TIMEOUT_MS: u64 = 2_000;
@@ -39,6 +40,8 @@ pub(super) struct RunningSession {
     child: Arc<Mutex<Child>>,
     event_handle: tokio::task::JoinHandle<()>,
     log_handle: tokio::task::JoinHandle<()>,
+    pub(super) children: Arc<ChildSessions>,
+    child_handle: Option<tokio::task::JoinHandle<()>>,
 }
 
 pub(super) type SessionSlot = Arc<RwLock<Option<Arc<RunningSession>>>>;
@@ -112,6 +115,19 @@ impl DapManager {
         };
 
         let child = Arc::new(Mutex::new(child));
+        let children = Arc::new(ChildSessions::new(entry.dap_id));
+        for file in &params.breakpoints {
+            children.remember(&file.path, &file.breakpoints).await;
+        }
+        // A TCP adapter can open child sessions on further connections (js-debug does).
+        let child_handle = client.port().map(|port| {
+            tokio::spawn(run_child_sessions(
+                self.app_handle.clone(),
+                port,
+                Arc::clone(&children),
+                client.start_debugging_requests(),
+            ))
+        });
         let (initialized_tx, initialized_rx) = tokio::sync::oneshot::channel::<()>();
         let event_handle = tokio::spawn(Self::forward_events(
             self.app_handle.clone(),
@@ -151,6 +167,9 @@ impl DapManager {
                 let _ = child.lock().await.start_kill();
                 event_handle.abort();
                 log_handle.abort();
+                if let Some(handle) = child_handle {
+                    handle.abort();
+                }
                 self.emit_status(DapSessionStatus::Error, Some(adapter), Some(e.clone()));
                 return Err(e);
             }
@@ -165,6 +184,8 @@ impl DapManager {
                 child,
                 event_handle,
                 log_handle,
+                children,
+                child_handle,
             }));
         }
 
@@ -235,16 +256,25 @@ impl DapManager {
                 launch.env,
             )?
         };
-        client
-            .request(launch.request, Some(arguments), None)
-            .await
-            .map_err(|e| e.to_string())?;
+        if launch.adapter == "node" {
+            // js-debug may answer the launch only after configurationDone.
+            let (started, _) = tokio::join!(
+                client.request(launch.request, Some(arguments), None),
+                client.request("configurationDone", None, None)
+            );
+            started.map_err(|e| e.to_string())?;
+        } else {
+            client
+                .request(launch.request, Some(arguments), None)
+                .await
+                .map_err(|e| e.to_string())?;
 
-        // Not every adapter supports configurationDone; ignore its failure.
-        // It is sent after launch because some adapters (e.g. debugpy) start
-        // the debuggee on launch and expect configuration to be complete by
-        // the time they run.
-        let _ = client.request("configurationDone", None, None).await;
+            // Not every adapter supports configurationDone; ignore its failure.
+            // It is sent after launch because some adapters (e.g. debugpy) start
+            // the debuggee on launch and expect configuration to be complete by
+            // the time they run.
+            let _ = client.request("configurationDone", None, None).await;
+        }
 
         Ok(capabilities)
     }
@@ -273,6 +303,10 @@ impl DapManager {
     }
 
     async fn stop_running_session(session: &RunningSession) {
+        session.children.stop_all().await;
+        if let Some(handle) = &session.child_handle {
+            handle.abort();
+        }
         let _ = session
             .client
             .request(
@@ -306,21 +340,38 @@ impl DapManager {
     }
 
     pub(super) async fn get_client(&self) -> std::result::Result<DapClient, String> {
-        let session = self.session.read().await;
-        session
-            .as_ref()
-            .map(|s| s.client.clone())
-            .ok_or_else(|| "No active debug session".to_string())
+        self.get_client_with_capabilities()
+            .await
+            .map(|(client, _)| client)
     }
 
+    /// The newest child session, else the session itself.
     pub(super) async fn get_client_with_capabilities(
         &self,
     ) -> std::result::Result<(DapClient, DapCapabilities), String> {
-        let session = self.session.read().await;
-        session
-            .as_ref()
-            .map(|s| (s.client.clone(), s.capabilities))
+        let session = self.get_session().await?;
+        Ok(match session.children.active().await {
+            Some(child) => child,
+            None => (session.client.clone(), session.capabilities),
+        })
+    }
+
+    pub(super) async fn get_session(&self) -> std::result::Result<Arc<RunningSession>, String> {
+        self.session
+            .read()
+            .await
+            .clone()
             .ok_or_else(|| "No active debug session".to_string())
+    }
+
+    /// The session and all its child sessions, the newest last.
+    pub(super) async fn all_clients(
+        &self,
+    ) -> std::result::Result<Vec<(DapClient, DapCapabilities)>, String> {
+        let session = self.get_session().await?;
+        let mut clients = vec![(session.client.clone(), session.capabilities)];
+        clients.extend(session.children.clients().await);
+        Ok(clients)
     }
 
     fn emit_status(&self, status: DapSessionStatus, adapter: Option<&str>, error: Option<String>) {
