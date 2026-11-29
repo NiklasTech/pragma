@@ -10,7 +10,7 @@ describe("ToolTerminalList", () => {
     const html = renderToStaticMarkup(
       <ToolTerminalList
         terminalIds={["term-1"]}
-        terminals={[{ output, truncated: false, exitStatus: null }]}
+        terminals={[{ output, truncated: false, exitStatus: null, stoppable: true }]}
         preview
       />,
     );
@@ -27,7 +27,12 @@ describe("ToolTerminalList", () => {
       <ToolTerminalList
         terminalIds={["term-1"]}
         terminals={[
-          { output: "boom\n", truncated: false, exitStatus: { exitCode: 2, signal: null } },
+          {
+            output: "boom\n",
+            truncated: false,
+            exitStatus: { exitCode: 2, signal: null },
+            stoppable: false,
+          },
         ]}
         preview={false}
       />,
@@ -36,6 +41,20 @@ describe("ToolTerminalList", () => {
     expect(html).toContain("boom");
     expect(html).toContain("exit 2");
     expect(html).toContain("text-status-error");
+    expect(html).not.toContain("Stop");
+  });
+
+  it("has no stop button for a command the CLI runs itself", () => {
+    const html = renderToStaticMarkup(
+      <ToolTerminalList
+        terminalIds={["term-1"]}
+        terminals={[{ output: "first\n", truncated: false, exitStatus: null, stoppable: false }]}
+        preview
+      />,
+    );
+
+    expect(html).toContain("first");
+    expect(html).toContain("Running");
     expect(html).not.toContain("Stop");
   });
 

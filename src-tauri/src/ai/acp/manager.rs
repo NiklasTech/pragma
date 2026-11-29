@@ -18,13 +18,12 @@ use super::error::{AcpError, Result};
 use super::fs_bridge::handle_fs_request;
 use super::mcp_bridge::configs_to_acp_servers;
 use super::modes::{keep_modes, with_modes, MODE_OPTION_ID};
+use super::reported_terminals::{ChatTerminal, ToolCallTerminals};
 use super::session_info::{SessionInfo, SessionInfoSink, SharedSessionInfo};
 use super::sign_in::{
     auth_methods, is_auth_required, AuthMethodInfo, EndOnError, SIGN_IN_TIMEOUT_MS,
 };
-use super::terminals::{
-    is_terminal_method, AcpTerminals, TerminalScope, TerminalSnapshot, TERMINAL_EVENT,
-};
+use super::terminals::{is_terminal_method, AcpTerminals, TerminalScope, TERMINAL_EVENT};
 use super::tool_calls::{tool_call_chunk, ToolCallReport};
 use super::tools_bridge::handle_tool_call;
 use super::types::{
@@ -317,6 +316,11 @@ impl AcpSessionManager {
                 chat_session_id: chat_session_id.to_string(),
                 info: session_info.clone(),
             },
+            ToolCallTerminals::new(
+                Arc::clone(&self.terminals),
+                chat_session_id,
+                &acp_session_id,
+            ),
         );
 
         let reverse_rpc_handle = spawn_reverse_rpc_handler(
@@ -591,8 +595,8 @@ impl AcpSessionManager {
     }
 
     /// The last `tail` bytes of a command an agent ran; `None` once Pragma forgot it.
-    pub fn terminal_snapshot(&self, terminal_id: &str, tail: usize) -> Option<TerminalSnapshot> {
-        self.terminals.snapshot(terminal_id, tail)
+    pub fn terminal_snapshot(&self, terminal_id: &str, tail: usize) -> Option<ChatTerminal> {
+        self.terminals.chat_snapshot(terminal_id, tail)
     }
 
     /// Stops a command an agent ran.
@@ -690,6 +694,7 @@ fn spawn_notification_handler(
     mut notifications: mpsc::UnboundedReceiver<Notification>,
     config_sink: ConfigOptionsSink,
     info_sink: SessionInfoSink,
+    mut tool_terminals: ToolCallTerminals,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
         while let Some(notification) = notifications.recv().await {
@@ -731,7 +736,9 @@ fn spawn_notification_handler(
                 _ => {}
             }
 
-            let chunk = session_update_to_chunk(update.update.clone());
+            let mut detail = update.update;
+            tool_terminals.apply(&mut detail);
+            let chunk = session_update_to_chunk(detail);
             if let Some(tx) = chunk_tx.lock().await.as_ref() {
                 let _ = tx.send(chunk).await;
             }

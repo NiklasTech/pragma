@@ -68,16 +68,18 @@ export function AgentTerminalView({
         ) : (
           <>
             <span className="text-fg-subtle">Running</span>
-            <Button
-              variant="ghost"
-              size="xs"
-              aria-label="Stop command"
-              title="Stop this command"
-              onClick={() => void stopAgentTerminal(terminalId).catch(() => {})}
-            >
-              <Stop weight="fill" data-icon="inline-start" />
-              Stop
-            </Button>
+            {terminal.stoppable && (
+              <Button
+                variant="ghost"
+                size="xs"
+                aria-label="Stop command"
+                title="Stop this command"
+                onClick={() => void stopAgentTerminal(terminalId).catch(() => {})}
+              >
+                <Stop weight="fill" data-icon="inline-start" />
+                Stop
+              </Button>
+            )}
           </>
         )}
       </div>
