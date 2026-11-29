@@ -17,8 +17,8 @@ use super::types::{JsonRpcErrorObject, JsonRpcRequest, JsonRpcResponse, JsonRpcR
 const JSONRPC_VERSION: &str = "2.0";
 pub const DEFAULT_TIMEOUT_MS: u64 = 30_000;
 const MAX_CONCURRENT_REQUESTS: usize = 64;
-/// Agent requests that wait on purpose, such as for a command to end, without a time limit.
-const WAITING_REVERSE_METHODS: &[&str] = &["terminal/wait_for_exit"];
+/// Agent requests that wait on purpose, for a command to end or for the user, without a time limit.
+const WAITING_REVERSE_METHODS: &[&str] = &["terminal/wait_for_exit", "session/request_permission"];
 
 #[derive(Debug, Clone)]
 pub struct AcpClientConfig {

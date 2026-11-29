@@ -361,6 +361,7 @@ impl AcpSessionManager {
             return;
         };
         self.terminals.release_chat(chat_session_id);
+        self.approval_bridge.cancel_chat(chat_session_id).await;
         if let Some(group) = session.child.id() {
             tokio::task::spawn_blocking(move || end_groups(&[group]));
         }
@@ -487,7 +488,10 @@ impl AcpSessionManager {
                 "session/cancel",
                 Some(serde_json::json!({ "sessionId": session.acp_session_id })),
             )
-            .await
+            .await?;
+        drop(sessions);
+        self.approval_bridge.cancel_chat(chat_session_id).await;
+        Ok(())
     }
 
     pub async fn config_options(&self, chat_session_id: &str) -> Result<Vec<SessionConfigOption>> {

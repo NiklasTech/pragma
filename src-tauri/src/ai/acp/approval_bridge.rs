@@ -1,12 +1,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 use tokio::sync::{oneshot, Mutex};
-use tokio::time::timeout;
 
 use super::error::{AcpError, Result};
 use super::tool_calls::diffs;
@@ -15,7 +13,7 @@ use super::types::{
 };
 use crate::commands::ai::ToolCallDiff;
 
-const APPROVAL_TIMEOUT_SECONDS: u64 = 60;
+const CANCELLED_EVENT: &str = "acp_permission_cancelled";
 /// Kimi answers to this id when it sends no options of the standard kinds.
 const LEGACY_APPROVE_OPTION: &str = "approve_once";
 
@@ -62,6 +60,72 @@ fn pick_option(options: &[PermissionOption], decision: ApprovalDecision) -> Opti
     })
 }
 
+/// The permission requests of a chat that the cancel of its turn answered.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CancelledEvent {
+    chat_session_id: String,
+    tool_call_ids: Vec<String>,
+}
+
+/// What a permission request ends with: the user's decision, or the cancel of the turn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Answer {
+    Decided(ApprovalDecision),
+    Cancelled,
+}
+
+/// Permission requests that wait for the user, by tool call id, with the chat they belong to.
+#[derive(Default)]
+struct PendingApprovals {
+    requests: HashMap<String, (String, oneshot::Sender<Answer>)>,
+}
+
+impl PendingApprovals {
+    fn add(&mut self, chat_session_id: &str, tool_call_id: &str) -> oneshot::Receiver<Answer> {
+        let (tx, rx) = oneshot::channel();
+        self.requests
+            .insert(tool_call_id.to_string(), (chat_session_id.to_string(), tx));
+        rx
+    }
+
+    fn answer(&mut self, tool_call_id: &str, decision: ApprovalDecision) -> bool {
+        match self.requests.remove(tool_call_id) {
+            Some((_, tx)) => {
+                let _ = tx.send(Answer::Decided(decision));
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Answers every request of a chat as cancelled and returns their tool call ids.
+    fn cancel_chat(&mut self, chat_session_id: &str) -> Vec<String> {
+        let ids: Vec<String> = self
+            .requests
+            .iter()
+            .filter(|(_, (chat, _))| chat == chat_session_id)
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in &ids {
+            if let Some((_, tx)) = self.requests.remove(id) {
+                let _ = tx.send(Answer::Cancelled);
+            }
+        }
+        ids
+    }
+}
+
+/// The agent's answer; a request nobody can answer any more counts as cancelled.
+fn answer_response(options: &[PermissionOption], answer: Option<Answer>) -> Result<Value> {
+    match answer {
+        Some(Answer::Decided(decision)) => response_for(options, decision),
+        Some(Answer::Cancelled) | None => Ok(serde_json::to_value(RequestPermissionResponse {
+            outcome: PermissionOutcome::Cancelled,
+        })?),
+    }
+}
+
 fn response_for(options: &[PermissionOption], decision: ApprovalDecision) -> Result<Value> {
     let option_id = match pick_option(options, decision) {
         Some(option_id) => option_id,
@@ -77,14 +141,14 @@ fn response_for(options: &[PermissionOption], decision: ApprovalDecision) -> Res
 #[derive(Clone)]
 pub struct ApprovalBridge {
     app_handle: AppHandle,
-    pending: Arc<Mutex<HashMap<String, oneshot::Sender<ApprovalDecision>>>>,
+    pending: Arc<Mutex<PendingApprovals>>,
 }
 
 impl ApprovalBridge {
     pub fn new(app_handle: AppHandle) -> Self {
         Self {
             app_handle,
-            pending: Arc::new(Mutex::new(HashMap::new())),
+            pending: Arc::new(Mutex::new(PendingApprovals::default())),
         }
     }
 
@@ -111,11 +175,11 @@ impl ApprovalBridge {
             .find(|option| option.kind == "allow_always")
             .map(|option| option.name.clone());
 
-        let (tx, rx) = oneshot::channel();
-        {
-            let mut pending = self.pending.lock().await;
-            pending.insert(tool_call_id.clone(), tx);
-        }
+        let rx = self
+            .pending
+            .lock()
+            .await
+            .add(chat_session_id, &tool_call_id);
 
         let event = ApprovalEvent {
             session_id: req.session_id,
@@ -132,34 +196,33 @@ impl ApprovalBridge {
             .emit("acp_request_permission", event)
             .map_err(|e| AcpError::Protocol(format!("failed to emit approval event: {e}")))?;
 
-        let decision = match timeout(Duration::from_secs(APPROVAL_TIMEOUT_SECONDS), rx).await {
-            Ok(Ok(decision)) => decision,
-            Ok(Err(_)) => ApprovalDecision::Deny,
-            Err(_) => {
-                let mut pending = self.pending.lock().await;
-                pending.remove(&tool_call_id);
-                return Err(AcpError::ApprovalTimeout);
-            }
-        };
-
-        response_for(&req.options, decision)
+        // Waits like the CLI in a terminal does, until the user decides or the turn is cancelled.
+        answer_response(&req.options, rx.await.ok())
     }
 
     pub async fn respond(&self, tool_call_id: &str, decision: ApprovalDecision) -> Result<()> {
-        let sender = {
-            let mut pending = self.pending.lock().await;
-            pending.remove(tool_call_id)
-        };
-
-        match sender {
-            Some(tx) => {
-                let _ = tx.send(decision);
-                Ok(())
-            }
-            None => Err(AcpError::Protocol(format!(
+        if self.pending.lock().await.answer(tool_call_id, decision) {
+            Ok(())
+        } else {
+            Err(AcpError::Protocol(format!(
                 "no pending approval for tool_call_id {tool_call_id}"
-            ))),
+            )))
         }
+    }
+
+    /// Answers a chat's open permission requests as cancelled and tells the UI to drop them.
+    pub async fn cancel_chat(&self, chat_session_id: &str) {
+        let tool_call_ids = self.pending.lock().await.cancel_chat(chat_session_id);
+        if tool_call_ids.is_empty() {
+            return;
+        }
+        let _ = self.app_handle.emit(
+            CANCELLED_EVENT,
+            CancelledEvent {
+                chat_session_id: chat_session_id.to_string(),
+                tool_call_ids,
+            },
+        );
     }
 }
 
@@ -207,6 +270,38 @@ mod tests {
             response_for(&options, ApprovalDecision::Deny),
             Err(AcpError::ApprovalRejected)
         ));
+    }
+
+    #[tokio::test]
+    async fn a_cancel_answers_only_the_requests_of_its_chat() {
+        let mut pending = PendingApprovals::default();
+        let first = pending.add("chat-1", "t1");
+        let second = pending.add("chat-1", "t2");
+        let other = pending.add("chat-2", "t3");
+
+        let mut cancelled = pending.cancel_chat("chat-1");
+        cancelled.sort();
+
+        assert_eq!(cancelled, vec!["t1".to_string(), "t2".to_string()]);
+        assert_eq!(first.await.ok(), Some(Answer::Cancelled));
+        assert_eq!(second.await.ok(), Some(Answer::Cancelled));
+        assert!(pending.answer("t3", ApprovalDecision::Allow));
+        assert_eq!(
+            other.await.ok(),
+            Some(Answer::Decided(ApprovalDecision::Allow))
+        );
+        assert!(!pending.answer("t1", ApprovalDecision::Allow));
+    }
+
+    #[test]
+    fn a_cancelled_or_dropped_request_tells_the_agent_it_was_cancelled() {
+        let options = vec![option("once", "allow_once")];
+        for answer in [Some(Answer::Cancelled), None] {
+            let response = answer_response(&options, answer).unwrap();
+            assert_eq!(response["outcome"]["outcome"], "cancelled");
+        }
+        let allowed = answer_response(&options, Some(Answer::Decided(ApprovalDecision::Allow)));
+        assert_eq!(allowed.map(selected).ok().as_deref(), Some("once"));
     }
 
     #[test]

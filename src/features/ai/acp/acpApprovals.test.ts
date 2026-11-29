@@ -4,7 +4,12 @@ const invokeMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));
 
-import { addAcpApproval, resolveAcpApproval, useAcpApprovalsStore } from "./acpApprovals";
+import {
+  addAcpApproval,
+  dropAcpApprovals,
+  resolveAcpApproval,
+  useAcpApprovalsStore,
+} from "./acpApprovals";
 
 const request = (toolCallId: string, chatSessionId = "chat") => ({
   chatSessionId,
@@ -34,6 +39,19 @@ describe("ACP approvals", () => {
     expect(invokeMock).toHaveBeenCalledWith("cli_acp_approve", {
       req: { tool_call_id: "a", decision: "allow_always" },
     });
+  });
+
+  it("drops the requests a cancelled turn answered, without answering them again", () => {
+    addAcpApproval(request("a"));
+    addAcpApproval(request("b"));
+    addAcpApproval(request("c", "other"));
+
+    dropAcpApprovals("chat", ["a", "b"]);
+
+    const { bySession } = useAcpApprovalsStore.getState();
+    expect(bySession.chat).toEqual([]);
+    expect(bySession.other).toHaveLength(1);
+    expect(invokeMock).not.toHaveBeenCalled();
   });
 
   it("drops the request even when the CLI no longer waits for it", async () => {

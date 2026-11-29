@@ -9,6 +9,7 @@ import { useAIStore } from "@/shared/stores/ai";
 import { useSettingsStore } from "@/shared/stores/settings";
 
 const PERMISSION_EVENT = "acp_request_permission";
+const CANCELLED_EVENT = "acp_permission_cancelled";
 
 export type ApprovalDecision = "allow" | "allow_always" | "deny";
 
@@ -40,6 +41,18 @@ export function addAcpApproval(approval: AcpApproval): void {
   }));
 }
 
+/// Drops the requests a cancelled turn answered for the CLI.
+export function dropAcpApprovals(chatSessionId: string, toolCallIds: string[]): void {
+  useAcpApprovalsStore.setState((state) => ({
+    bySession: {
+      ...state.bySession,
+      [chatSessionId]: (state.bySession[chatSessionId] ?? []).filter(
+        (item) => !toolCallIds.includes(item.toolCallId),
+      ),
+    },
+  }));
+}
+
 function removeAcpApproval(chatSessionId: string, toolCallId: string): boolean {
   const approvals = useAcpApprovalsStore.getState().bySession[chatSessionId] ?? [];
   if (!approvals.some((item) => item.toolCallId === toolCallId)) return false;
@@ -58,7 +71,7 @@ export async function resolveAcpApproval(
   decision: ApprovalDecision,
 ): Promise<void> {
   if (!removeAcpApproval(chatSessionId, toolCallId)) return;
-  // The CLI gives up after a timeout; answering a request it dropped is harmless.
+  // The CLI may have ended meanwhile; answering a request it dropped is harmless.
   await invoke("cli_acp_approve", { req: { tool_call_id: toolCallId, decision } }).catch(() => {});
 }
 
@@ -66,10 +79,15 @@ export async function resolveAcpApproval(
 export function useAcpApprovalRequests(): void {
   useEffect(() => {
     let unlisten: (() => void) | undefined;
+    let unlistenCancelled: (() => void) | undefined;
     let active = true;
 
     void (async () => {
       try {
+        unlistenCancelled = await listen<{ chatSessionId: string; toolCallIds: string[] }>(
+          CANCELLED_EVENT,
+          (event) => dropAcpApprovals(event.payload.chatSessionId, event.payload.toolCallIds),
+        );
         unlisten = await listen<AcpApproval>(PERMISSION_EVENT, (event) => {
           const approval = event.payload;
           // Every window hears the event; only the one that holds the session shows it.
@@ -87,13 +105,16 @@ export function useAcpApprovalRequests(): void {
       }
       if (!active) {
         void unlistenQuietly(unlisten);
+        void unlistenQuietly(unlistenCancelled);
         unlisten = undefined;
+        unlistenCancelled = undefined;
       }
     })();
 
     return () => {
       active = false;
       void unlistenQuietly(unlisten);
+      void unlistenQuietly(unlistenCancelled);
     };
   }, []);
 }
