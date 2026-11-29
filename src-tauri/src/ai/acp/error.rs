@@ -14,7 +14,6 @@ pub enum AcpError {
     },
     Protocol(String),
     InvalidPath(String),
-    ApprovalTimeout,
     ApprovalRejected,
     /// The agent needs a signed-in account; the chat offers its sign-in methods.
     SignInRequired(String),
@@ -38,7 +37,6 @@ impl fmt::Display for AcpError {
                 "The agent sent something Pragma does not understand: {msg}"
             ),
             AcpError::InvalidPath(msg) => write!(f, "Invalid path: {msg}"),
-            AcpError::ApprovalTimeout => write!(f, "Approval request timed out"),
             AcpError::ApprovalRejected => write!(f, "Approval request rejected"),
             AcpError::SignInRequired(agent) => write!(f, "{agent} needs a sign-in"),
         }
