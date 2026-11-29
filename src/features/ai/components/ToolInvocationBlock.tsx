@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle, XCircle, Spinner } from "@phosphor-icons/react";
+import { CheckCircle, XCircle, Spinner, StopCircle } from "@phosphor-icons/react";
 
 import { imageToFilePart } from "@/shared/lib/ai/images";
 import { isToolImageOutput, toolOutputImages } from "@/shared/lib/ai/toolOutput";
@@ -176,6 +176,9 @@ export function ToolInvocationBlock({
 
   const icon = isRunning ? (
     <Spinner size={13} className="animate-spin text-primary" />
+  ) : !isDone ? (
+    // The turn ended, e.g. stopped by the user, before the call reported a result.
+    <StopCircle size={13} weight="fill" aria-label="Stopped" className="text-fg-subtle" />
   ) : isError ? (
     <XCircle
       size={13}

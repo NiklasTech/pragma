@@ -36,6 +36,19 @@ describe("ToolInvocationBlock", () => {
     expect(html).toContain("src/main.ts");
   });
 
+  it("marks a call that never got its result once the turn is over", () => {
+    const running = renderToStaticMarkup(
+      <ToolInvocationBlock toolCallId="call-9" toolName="Bash" state="input-available" active />,
+    );
+    const stopped = renderToStaticMarkup(
+      <ToolInvocationBlock toolCallId="call-9" toolName="Bash" state="input-available" />,
+    );
+
+    expect(running).toContain("animate-spin");
+    expect(stopped).not.toContain("animate-spin");
+    expect(stopped).toContain('aria-label="Stopped"');
+  });
+
   it("keeps completed output collapsed until toggled", () => {
     const html = renderToStaticMarkup(
       <ToolInvocationBlock

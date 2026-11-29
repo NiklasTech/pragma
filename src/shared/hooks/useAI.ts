@@ -35,6 +35,7 @@ import { resolveMentionContext } from "./chatMentionContext";
 import { mcpSelectionKey, resolveMcpServerIds } from "@/features/ai/mcp/selection";
 import { expandPromptCommand } from "@/features/ai/mcp/prompts";
 import { resumeSessionId } from "@/features/ai/acp/sessionInfo";
+import { useAcpSessionOptionsStore } from "@/features/ai/acp/sessionOptions";
 import { useAgent } from "@/features/agent/useAgent";
 import { useAgentStore } from "@/features/agent/store";
 import { useNamedAgentsStore } from "@/features/ai/named-agents/store";
@@ -392,7 +393,13 @@ export function useAI() {
     agentActive,
   });
 
-  const canChat = engineCanChat(effectiveEngine, { apiKeyRefs, cliStatuses, copilotAuth });
+  // A CLI whose session already runs can answer, also when its login check says otherwise.
+  const acpSessionRunning = useAcpSessionOptionsStore(
+    (state) => activeChatSessionId !== null && state.bySession[activeChatSessionId] !== undefined,
+  );
+  const canChat =
+    (acpActive && acpSessionRunning) ||
+    engineCanChat(effectiveEngine, { apiKeyRefs, cliStatuses, copilotAuth });
 
   const regenerate = useCallback(() => {
     // A retry in Agent Mode is a fresh run; a failed run would otherwise block auto-continue.

@@ -68,6 +68,9 @@ pub struct ClientCapabilities {
     pub mcp_capabilities: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session_capabilities: Option<Value>,
+    /// Extensions, such as showing the output that agents running commands themselves report.
+    #[serde(rename = "_meta", skip_serializing_if = "Option::is_none")]
+    pub meta: Option<Value>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
