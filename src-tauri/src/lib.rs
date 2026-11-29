@@ -421,6 +421,8 @@ pub fn run() {
             commands::acp_config::cli_acp_stop_session,
             commands::acp_config::cli_acp_sign_in,
             commands::acp_config::cli_acp_sign_in_methods,
+            commands::acp_terminals::cli_acp_terminal_output,
+            commands::acp_terminals::cli_acp_stop_terminal,
             commands::subscription_usage::subscription_usage_read,
             commands::subscription_usage::subscription_usage_refresh,
             commands::image_files::read_image_file,

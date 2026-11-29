@@ -13,6 +13,8 @@ export interface ToolLocation {
 export interface ToolDetails {
   diffs: ToolDiff[];
   locations: ToolLocation[];
+  /** Terminals in which Pragma runs the call's command. */
+  terminals: string[];
 }
 
 export interface DiffLine {
@@ -28,9 +30,9 @@ function records(value: unknown): Record<string, unknown>[] {
   return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
-/// The file changes and files a coding CLI reported for a tool call, from its tool metadata.
+/// The file changes, files and terminals a coding CLI reported for a tool call.
 export function toolDetails(metadata: unknown): ToolDetails {
-  if (!isRecord(metadata)) return { diffs: [], locations: [] };
+  if (!isRecord(metadata)) return { diffs: [], locations: [], terminals: [] };
   const diffs = records(metadata.diffs).flatMap((diff): ToolDiff[] =>
     typeof diff.path === "string" && typeof diff.new_text === "string"
       ? [
@@ -47,7 +49,10 @@ export function toolDetails(metadata: unknown): ToolDetails {
       ? [{ path: location.path, line: typeof location.line === "number" ? location.line : null }]
       : [],
   );
-  return { diffs, locations };
+  const terminals = Array.isArray(metadata.terminals)
+    ? metadata.terminals.filter((id): id is string => typeof id === "string" && id !== "")
+    : [];
+  return { diffs, locations, terminals };
 }
 
 function splitLines(text: string): string[] {

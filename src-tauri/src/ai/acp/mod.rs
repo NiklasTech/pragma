@@ -9,6 +9,7 @@ pub mod mcp_bridge;
 pub mod modes;
 pub mod session_info;
 pub mod sign_in;
+pub mod terminals;
 pub mod tool_calls;
 pub mod tools_bridge;
 pub mod types;

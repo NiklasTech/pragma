@@ -5,6 +5,7 @@ import { CheckCircle, XCircle, Spinner } from "@phosphor-icons/react";
 import { imageToFilePart } from "@/shared/lib/ai/images";
 import { isToolImageOutput, toolOutputImages } from "@/shared/lib/ai/toolOutput";
 import { stepLabel } from "@/features/agent/executor";
+import { ToolTerminals } from "@/features/ai/acp/ToolTerminals";
 import { cn } from "@/shared/lib/utils";
 
 import { ActivityBlock } from "./ActivityBlock";
@@ -99,7 +100,7 @@ export function ToolInvocationBlock({
   const known = stepLabel(toolName, input);
   const label = known.label === toolName ? humanizeToolName(toolName) : known.label;
   const detail = known.detail ?? titleDetail(cliTitle, toolName, label);
-  const { diffs, locations } = toolDetails(toolMetadata);
+  const { diffs, locations, terminals } = toolDetails(toolMetadata);
   const preview = isDone
     ? outputPreview(isError ? (errorText ?? "Tool execution failed") : formatValue(output))
     : null;
@@ -123,14 +124,8 @@ export function ToolInvocationBlock({
         )}
       </div>
     ) : null;
-  // An edit shows its change; other calls show the files they worked on and their output.
-  const folded =
-    diffs.length > 0 ? (
-      <div className="flex flex-col gap-1">
-        <ToolDiffList diffs={diffs} limit={PREVIEW_DIFF_LINES} root={root} />
-        {isError && outputLines}
-      </div>
-    ) : locations.length > 0 || outputLines ? (
+  const filesAndOutput =
+    locations.length > 0 || outputLines ? (
       <div className="flex flex-col gap-0.5">
         {locations.length > 0 && (
           <div className="flex min-w-0 flex-wrap gap-x-3">
@@ -142,6 +137,42 @@ export function ToolInvocationBlock({
         {outputLines}
       </div>
     ) : undefined;
+  // An edit shows its change, a command run in Pragma its live terminal; other calls show
+  // the files they worked on and their output.
+  const folded =
+    diffs.length > 0 ? (
+      <div className="flex flex-col gap-1">
+        <ToolDiffList diffs={diffs} limit={PREVIEW_DIFF_LINES} root={root} />
+        {isError && outputLines}
+      </div>
+    ) : terminals.length > 0 ? (
+      <ToolTerminals terminalIds={terminals} preview fallback={filesAndOutput} />
+    ) : (
+      filesAndOutput
+    );
+
+  const outputSection = isDone ? (
+    <div>
+      <span className="text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
+        Output
+      </span>
+      {isError ? (
+        <p className="mt-1 text-status-error">{errorText ?? "Tool execution failed"}</p>
+      ) : (
+        <>
+          <pre className={PRE_CLASS}>{formatValue(output)}</pre>
+          {toolOutputImages(output).map((image, index) => (
+            <img
+              key={index}
+              src={imageToFilePart(image).url}
+              alt={`Tool result image ${index + 1}`}
+              className="mt-2 max-h-60 max-w-full rounded-md border border-border-subtle object-contain"
+            />
+          ))}
+        </>
+      )}
+    </div>
+  ) : null;
 
   const icon = isRunning ? (
     <Spinner size={13} className="animate-spin text-primary" />
@@ -194,27 +225,10 @@ export function ToolInvocationBlock({
           </div>
         )}
 
-        {isDone && (
-          <div>
-            <span className="text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-              Output
-            </span>
-            {isError ? (
-              <p className="mt-1 text-status-error">{errorText ?? "Tool execution failed"}</p>
-            ) : (
-              <>
-                <pre className={PRE_CLASS}>{formatValue(output)}</pre>
-                {toolOutputImages(output).map((image, index) => (
-                  <img
-                    key={index}
-                    src={imageToFilePart(image).url}
-                    alt={`Tool result image ${index + 1}`}
-                    className="mt-2 max-h-60 max-w-full rounded-md border border-border-subtle object-contain"
-                  />
-                ))}
-              </>
-            )}
-          </div>
+        {terminals.length > 0 ? (
+          <ToolTerminals terminalIds={terminals} preview={false} fallback={outputSection} />
+        ) : (
+          outputSection
         )}
       </div>
     </ActivityBlock>

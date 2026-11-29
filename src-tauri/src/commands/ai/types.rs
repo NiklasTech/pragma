@@ -68,6 +68,9 @@ pub struct ToolCallDetails {
     pub diffs: Vec<ToolCallDiff>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locations: Vec<ToolCallLocation>,
+    /// Ids of the terminals that run the call's command.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub terminals: Vec<String>,
 }
 
 /// A change to one file; `old_text` is absent for a new file.

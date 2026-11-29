@@ -110,6 +110,8 @@ export interface BackendToolDetails {
   title?: string;
   diffs?: BackendToolDiff[];
   locations?: BackendToolLocation[];
+  /** Ids of the terminals that run the call's command. */
+  terminals?: string[];
 }
 
 interface ToolInvocationPart {

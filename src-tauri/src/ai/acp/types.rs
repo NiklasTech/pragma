@@ -59,6 +59,9 @@ pub struct InitializeResponse {
 pub struct ClientCapabilities {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fs: Option<FsCapabilities>,
+    /// Whether the agent may run commands through `terminal/*`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub terminal: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prompt_capabilities: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -318,6 +321,8 @@ pub struct ToolCallContent {
     pub old_text: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none", rename = "newText")]
     pub new_text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", rename = "terminalId")]
+    pub terminal_id: Option<String>,
 }
 
 // ─── MCP forwarding ──────────────────────────────────────────────────────────

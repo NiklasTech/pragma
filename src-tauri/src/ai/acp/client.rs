@@ -17,6 +17,8 @@ use super::types::{JsonRpcErrorObject, JsonRpcRequest, JsonRpcResponse, JsonRpcR
 const JSONRPC_VERSION: &str = "2.0";
 pub const DEFAULT_TIMEOUT_MS: u64 = 30_000;
 const MAX_CONCURRENT_REQUESTS: usize = 64;
+/// Agent requests that wait on purpose, such as for a command to end, without a time limit.
+const WAITING_REVERSE_METHODS: &[&str] = &["terminal/wait_for_exit"];
 
 #[derive(Debug, Clone)]
 pub struct AcpClientConfig {
@@ -281,7 +283,7 @@ where
 
                 let (response_tx, response_rx) = oneshot::channel();
                 let request = ReverseRpcRequest {
-                    method,
+                    method: method.clone(),
                     params,
                     response_tx,
                 };
@@ -291,67 +293,27 @@ where
                     continue;
                 }
 
-                let response = match inner.request_timeout_ms {
-                    Some(ms) => match timeout(Duration::from_millis(ms), response_rx).await {
-                        Ok(Ok(Ok(value))) => JsonRpcResponse {
-                            jsonrpc: JSONRPC_VERSION.to_string(),
-                            id: Some(id.clone()),
-                            body: JsonRpcResponseBody::Result(value),
+                // Answered on its own task, so a slow handler never holds up the agent's messages.
+                let inner = Arc::clone(&inner);
+                tokio::spawn(async move {
+                    let timeout_ms = inner
+                        .request_timeout_ms
+                        .filter(|_| !WAITING_REVERSE_METHODS.contains(&method.as_str()));
+                    let answer = match timeout_ms {
+                        Some(ms) => match timeout(Duration::from_millis(ms), response_rx).await {
+                            Ok(Ok(result)) => result.map_err(|err| err.to_string()),
+                            Ok(Err(_)) => Err("Reverse-RPC handler closed".to_string()),
+                            Err(_) => Err("Reverse-RPC handler timeout".to_string()),
                         },
-                        Ok(Ok(Err(err))) => JsonRpcResponse {
-                            jsonrpc: JSONRPC_VERSION.to_string(),
-                            id: Some(id.clone()),
-                            body: JsonRpcResponseBody::Error(JsonRpcErrorObject {
-                                code: -32000,
-                                message: err.to_string(),
-                                data: None,
-                            }),
+                        None => match response_rx.await {
+                            Ok(result) => result.map_err(|err| err.to_string()),
+                            Err(_) => Err("Reverse-RPC handler closed".to_string()),
                         },
-                        _ => JsonRpcResponse {
-                            jsonrpc: JSONRPC_VERSION.to_string(),
-                            id: Some(id.clone()),
-                            body: JsonRpcResponseBody::Error(JsonRpcErrorObject {
-                                code: -32000,
-                                message: "Reverse-RPC handler timeout".to_string(),
-                                data: None,
-                            }),
-                        },
-                    },
-                    None => match response_rx.await {
-                        Ok(Ok(value)) => JsonRpcResponse {
-                            jsonrpc: JSONRPC_VERSION.to_string(),
-                            id: Some(id.clone()),
-                            body: JsonRpcResponseBody::Result(value),
-                        },
-                        Ok(Err(err)) => JsonRpcResponse {
-                            jsonrpc: JSONRPC_VERSION.to_string(),
-                            id: Some(id.clone()),
-                            body: JsonRpcResponseBody::Error(JsonRpcErrorObject {
-                                code: -32000,
-                                message: err.to_string(),
-                                data: None,
-                            }),
-                        },
-                        Err(_) => JsonRpcResponse {
-                            jsonrpc: JSONRPC_VERSION.to_string(),
-                            id: Some(id.clone()),
-                            body: JsonRpcResponseBody::Error(JsonRpcErrorObject {
-                                code: -32000,
-                                message: "Reverse-RPC handler closed".to_string(),
-                                data: None,
-                            }),
-                        },
-                    },
-                };
-
-                let message = match serde_json::to_string(&response) {
-                    Ok(m) => m,
-                    Err(_e) => {
-                        continue;
+                    };
+                    if let Ok(message) = serde_json::to_string(&reverse_response(id, answer)) {
+                        let _ = inner.outgoing_tx.send(message).await;
                     }
-                };
-
-                let _ = inner.outgoing_tx.send(message).await;
+                });
                 continue;
             }
 
@@ -408,6 +370,21 @@ where
             }
         }
     })
+}
+
+fn reverse_response(id: Value, answer: std::result::Result<Value, String>) -> JsonRpcResponse {
+    JsonRpcResponse {
+        jsonrpc: JSONRPC_VERSION.to_string(),
+        id: Some(id),
+        body: match answer {
+            Ok(value) => JsonRpcResponseBody::Result(value),
+            Err(message) => JsonRpcResponseBody::Error(JsonRpcErrorObject {
+                code: -32000,
+                message,
+                data: None,
+            }),
+        },
+    }
 }
 
 async fn send_error_response(inner: &ClientInner, id: Value, error: AcpError) -> Result<()> {
@@ -474,6 +451,47 @@ mod tests {
         let (result, _) = tokio::join!(request_task, server_task);
         let value = result.unwrap().unwrap();
         assert_eq!(value, Value::String("ok".to_string()));
+    }
+
+    #[tokio::test]
+    async fn a_waiting_reverse_request_holds_up_nothing() {
+        let (client_read, mut server_write) = tokio::io::duplex(4096);
+        let (server_read, client_write) = tokio::io::duplex(4096);
+
+        let (_client, _notifications, mut reverse_requests) =
+            AcpClient::with_io(client_read, client_write, Some(100))
+                .await
+                .unwrap();
+
+        for (id, method) in [(1u64, "terminal/wait_for_exit"), (2u64, "terminal/output")] {
+            let request = JsonRpcRequest {
+                jsonrpc: JSONRPC_VERSION.to_string(),
+                id: Some(Value::from(id)),
+                method: method.to_string(),
+                params: None,
+            };
+            server_write
+                .write_all(format!("{}\n", serde_json::to_string(&request).unwrap()).as_bytes())
+                .await
+                .unwrap();
+        }
+        server_write.flush().await.unwrap();
+
+        let waiting = reverse_requests.recv().await.unwrap();
+        let output = reverse_requests.recv().await.unwrap();
+        let _ = output.response_tx.send(Ok(Value::from("output")));
+        // Longer than the request timeout, which a wait for a command does not have.
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        let _ = waiting.response_tx.send(Ok(Value::from("exited")));
+
+        let mut lines = BufReader::new(server_read).lines();
+        let first: JsonRpcResponse =
+            serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
+        let second: JsonRpcResponse =
+            serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
+        assert_eq!(first.id, Some(Value::from(2u64)));
+        assert_eq!(second.id, Some(Value::from(1u64)));
+        assert!(matches!(second.body, JsonRpcResponseBody::Result(v) if v == "exited"));
     }
 
     #[tokio::test]
