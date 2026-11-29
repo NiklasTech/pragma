@@ -1,5 +1,7 @@
 use crate::modules::dap::client::DapEventMessage;
 use crate::modules::dap::types::{DapEvent, DapSessionStatus, DapStatusEvent};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use tauri::{AppHandle, Emitter};
 
 use super::session::SessionSlot;
@@ -12,8 +14,10 @@ impl DapManager {
         slot: SessionSlot,
         mut rx: tokio::sync::mpsc::UnboundedReceiver<DapEventMessage>,
         mut initialized_tx: Option<tokio::sync::oneshot::Sender<()>>,
+        ended: Option<Arc<AtomicBool>>,
     ) {
         while let Some(message) = rx.recv().await {
+            let terminated = message.event == "terminated";
             if message.event == "initialized" {
                 if let Some(tx) = initialized_tx.take() {
                     let _ = tx.send(());
@@ -26,13 +30,18 @@ impl DapManager {
                     body: message.body,
                 },
             );
+            // A server adapter (js-debug) outlives its program, so its `terminated` ends the session.
+            if let (true, Some(ended)) = (terminated, &ended) {
+                ended.store(true, Ordering::SeqCst);
+                break;
+            }
         }
 
         // The event channel closes when the adapter exits (or crashes): clear
         // the session so a new one can start, and notify the frontend.
-        {
-            let mut session = slot.write().await;
-            session.take();
+        let session = slot.write().await.take();
+        if let Some(session) = session {
+            tokio::spawn(async move { Self::stop_running_session(&session).await });
         }
         let _ = app_handle.emit(
             "dap_status_changed",

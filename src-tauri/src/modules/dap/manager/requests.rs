@@ -11,19 +11,27 @@ impl DapManager {
         file_path: &str,
         breakpoints: &[DapSourceBreakpoint],
     ) -> std::result::Result<Vec<DapBreakpoint>, String> {
-        let (client, capabilities) = self.get_client_with_capabilities().await?;
-        let body = client
-            .request(
-                "setBreakpoints",
-                Some(serde_json::json!({
-                    "source": { "path": file_path },
-                    "breakpoints": to_request_breakpoints(breakpoints, capabilities),
-                    "sourceModified": false,
-                })),
-                None,
-            )
-            .await
-            .map_err(|e| e.to_string())?;
+        let session = self.get_session().await?;
+        session.children.remember(file_path, breakpoints).await;
+        // Every session gets them; the newest one's answer is the one the editor shows.
+        let mut body = None;
+        for (client, capabilities) in self.all_clients().await? {
+            body = Some(
+                client
+                    .request(
+                        "setBreakpoints",
+                        Some(serde_json::json!({
+                            "source": { "path": file_path },
+                            "breakpoints": to_request_breakpoints(breakpoints, capabilities),
+                            "sourceModified": false,
+                        })),
+                        None,
+                    )
+                    .await
+                    .map_err(|e| e.to_string())?,
+            );
+        }
+        let body = body.unwrap_or_default();
 
         let breakpoints = body
             .get("breakpoints")

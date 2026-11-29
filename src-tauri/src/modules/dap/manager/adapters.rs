@@ -13,6 +13,10 @@ use super::python::{managed_debugpy, python_with_debugpy, python_with_module};
 
 // Pinned CodeLLDB release; bump deliberately, never "latest".
 const CODELLDB_TAG: &str = "v1.11.5";
+// Pinned js-debug release (Microsoft ships the DAP server only on GitHub, not on npm).
+const JS_DEBUG_TAG: &str = "v1.140.1";
+const JS_DEBUG_ASSET: &str = "js-debug-dap-v1.140.1.tar.gz";
+const JS_DEBUG_SHA256: &str = "c72fab31bcbfdce6ad1f42adfd28eff8d4681dd3b03b5e2e6f9e72e6f9927faf";
 
 pub(super) struct AdapterEntry {
     pub(super) id: &'static str,
@@ -26,12 +30,15 @@ pub(super) struct AdapterEntry {
 pub(super) const ADAPTERS: &[AdapterEntry] = &[
     AdapterEntry {
         id: "node",
-        label: "Node.js (vscode-js-debug)",
+        label: "Node.js (js-debug)",
         dap_id: "pwa-node",
         languages: &["javascript", "typescript"],
-        install_hint: Some("npm install -g vscode-js-debug"),
-        install: Some(InstallSpec::Npm {
-            package: "vscode-js-debug",
+        install_hint: Some("Downloaded automatically from GitHub releases; needs Node.js"),
+        install: Some(InstallSpec::GitHubTarball {
+            repo: "microsoft/vscode-js-debug",
+            tag: JS_DEBUG_TAG,
+            asset: JS_DEBUG_ASSET,
+            sha256: JS_DEBUG_SHA256,
         }),
     },
     AdapterEntry {
@@ -101,6 +108,23 @@ pub(super) fn adapters_dir(app: &AppHandle) -> Result<PathBuf, String> {
         .join("adapters"))
 }
 
+/// js-debug's DAP server inside the extracted release.
+pub(super) fn managed_js_debug_server(adapters_dir: &Path) -> PathBuf {
+    adapters_dir
+        .join("node")
+        .join("js-debug")
+        .join("src")
+        .join("dapDebugServer.js")
+}
+
+/// `PRAGMA_JS_DEBUG_PATH` (a `dapDebugServer.js`) wins over the managed copy.
+fn js_debug_server(adapters_dir: Option<&Path>) -> Option<PathBuf> {
+    match std::env::var("PRAGMA_JS_DEBUG_PATH") {
+        Ok(path) if !path.is_empty() => Some(PathBuf::from(path)),
+        _ => adapters_dir.map(managed_js_debug_server),
+    }
+}
+
 fn managed_lldb_binary(adapters_dir: &Path) -> PathBuf {
     adapters_dir
         .join("lldb")
@@ -109,9 +133,8 @@ fn managed_lldb_binary(adapters_dir: &Path) -> PathBuf {
 
 /// Resolves an adapter id to a spawnable command.
 ///
-/// Node: `PRAGMA_JS_DEBUG_PATH` may point at the vscode-js-debug
-/// `dapDebugServer.js` entry (run through `node`); otherwise the
-/// `js-debug-dap` binary from the `vscode-js-debug` npm package is used.
+/// Node: js-debug's `dapDebugServer.js` run by `node`, a TCP server that also takes the
+/// connections of the child sessions it asks for.
 /// Python: the debugpy Pragma installed, run by the interpreter it was installed with, else
 /// `python -m debugpy.adapter` from an interpreter that has the `debugpy` package.
 /// CodeLLDB: `PRAGMA_CODELLDB_PATH` or a `codelldb` on PATH win over the
@@ -124,19 +147,15 @@ pub(super) fn resolve_adapter(
 ) -> Option<DapAdapterConfig> {
     match id {
         "node" => {
-            if let Ok(path) = std::env::var("PRAGMA_JS_DEBUG_PATH") {
-                if !path.is_empty() {
-                    return Some(DapAdapterConfig {
-                        command: "node".to_string(),
-                        args: vec![path],
-                        transport: DapTransport::Stdio,
-                    });
-                }
-            }
+            let server = js_debug_server(adapters_dir)?;
             Some(DapAdapterConfig {
-                command: "js-debug-dap".to_string(),
-                args: Vec::new(),
-                transport: DapTransport::Stdio,
+                command: "node".to_string(),
+                args: vec![
+                    server.to_string_lossy().to_string(),
+                    "{port}".to_string(),
+                    "127.0.0.1".to_string(),
+                ],
+                transport: DapTransport::Tcp,
             })
         }
         "python" => {
@@ -200,13 +219,8 @@ pub(super) fn resolve_adapter(
 pub(super) async fn check_adapter_available(id: &str, adapters_dir: Option<&Path>) -> bool {
     match id {
         "node" => {
-            if let Ok(path) = std::env::var("PRAGMA_JS_DEBUG_PATH") {
-                if !path.is_empty() {
-                    return std::path::Path::new(&path).is_file()
-                        && resolve_program("node").is_ok();
-                }
-            }
-            resolve_program("js-debug-dap").is_ok()
+            js_debug_server(adapters_dir).is_some_and(|server| server.is_file())
+                && resolve_program("node").is_ok()
         }
         "python" => {
             adapters_dir.and_then(managed_debugpy).is_some()
@@ -286,14 +300,33 @@ mod tests {
     }
 
     #[test]
-    fn node_install_is_npm() {
+    fn node_install_is_the_pinned_js_debug_release() {
         let entry = ADAPTERS.iter().find(|a| a.id == "node").unwrap();
-        assert!(matches!(
-            entry.install,
-            Some(InstallSpec::Npm {
-                package: "vscode-js-debug"
-            })
-        ));
+        match entry.install {
+            Some(InstallSpec::GitHubTarball {
+                repo,
+                tag,
+                asset,
+                sha256,
+            }) => {
+                assert_eq!(repo, "microsoft/vscode-js-debug");
+                assert_eq!(asset, format!("js-debug-dap-{tag}.tar.gz"));
+                assert_eq!(sha256.len(), 64);
+            }
+            other => panic!("node install spec must be a pinned tarball, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn node_runs_the_js_debug_server_over_tcp() {
+        let config = resolve_adapter("node", Some(Path::new("/adapters")), "/ws").unwrap();
+        assert_eq!(config.command, "node");
+        assert_eq!(config.transport, DapTransport::Tcp);
+        assert_eq!(
+            Path::new(&config.args[0]),
+            Path::new("/adapters/node/js-debug/src/dapDebugServer.js")
+        );
+        assert_eq!(config.args[1..], ["{port}", "127.0.0.1"]);
     }
 
     #[test]

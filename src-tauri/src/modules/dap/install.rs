@@ -1,4 +1,4 @@
-//! Adapter installation: install specs (pip/npm/go/GitHub release/Maven) and
+//! Adapter installation: install specs (pip/go/GitHub release/tarball/Maven) and
 //! the download + extraction of release assets into the managed adapters dir.
 
 use serde::Serialize;
@@ -14,8 +14,14 @@ const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);
 pub enum InstallSpec {
     /// `python -m pip install --target <adapters>/python <package>`, outside every site-packages.
     Pip { package: &'static str },
-    /// `npm install -g <package>`.
-    Npm { package: &'static str },
+    /// Download a pinned platform-independent `.tar.gz` release asset, verify its SHA-256 and
+    /// extract it into `<adapters>/<adapter id>/`.
+    GitHubTarball {
+        repo: &'static str,
+        tag: &'static str,
+        asset: &'static str,
+        sha256: &'static str,
+    },
     /// Download a platform asset from a pinned GitHub release and extract it.
     GitHubRelease {
         repo: &'static str,
@@ -72,20 +78,6 @@ pub fn emit_progress(
             message: message.into(),
         },
     );
-}
-
-/// The `(program, args)` for npm specs; pip, Go and downloads have their own install paths.
-pub fn spec_command(spec: &InstallSpec) -> Option<(&'static str, Vec<String>)> {
-    match spec {
-        InstallSpec::Npm { package } => Some((
-            "npm",
-            vec!["install".to_string(), "-g".to_string(), package.to_string()],
-        )),
-        InstallSpec::Pip { .. }
-        | InstallSpec::GitHubRelease { .. }
-        | InstallSpec::GoInstall { .. }
-        | InstallSpec::MavenJar { .. } => None,
-    }
 }
 
 /// The interpreter arguments that install `package` into `target`; no system prefix is written,
@@ -358,6 +350,71 @@ pub async fn install_from_github(
     Ok(())
 }
 
+/// Download a pinned `.tar.gz` asset, check its SHA-256 and extract it into
+/// `<adapters_dir>/<adapter_id>/`, replacing an older copy.
+pub async fn install_tarball(
+    app: &AppHandle,
+    adapter_id: &str,
+    url: &str,
+    sha256: &str,
+    adapters_dir: &Path,
+) -> Result<PathBuf, String> {
+    let target_dir = adapters_dir.join(adapter_id);
+    let archive = adapters_dir.join(format!("{adapter_id}.tar.gz.part"));
+
+    emit_progress(
+        app,
+        adapter_id,
+        InstallStage::Downloading,
+        Some(0),
+        format!("Downloading {url}"),
+    );
+    tokio::time::timeout(
+        DOWNLOAD_TIMEOUT,
+        download_file(app, adapter_id, url, &archive),
+    )
+    .await
+    .map_err(|_| format!("Download timed out after {}s", DOWNLOAD_TIMEOUT.as_secs()))??;
+
+    emit_progress(
+        app,
+        adapter_id,
+        InstallStage::Extracting,
+        None,
+        "Extracting adapter".to_string(),
+    );
+    let expected = sha256.to_string();
+    let dest = target_dir.clone();
+    let source = archive.clone();
+    let result = tokio::task::spawn_blocking(move || verify_and_extract(&source, &expected, &dest))
+        .await
+        .map_err(|e| format!("Extraction failed: {e}"))?;
+    let _ = tokio::fs::remove_file(&archive).await;
+    result.map(|()| target_dir)
+}
+
+/// Checks the archive's SHA-256, then unpacks it; a mismatch leaves the old copy in place.
+fn verify_and_extract(archive: &Path, sha256: &str, dest_dir: &Path) -> Result<(), String> {
+    let bytes =
+        std::fs::read(archive).map_err(|e| format!("Cannot read {}: {e}", archive.display()))?;
+    let actual = sha256_hex(&bytes);
+    if actual != sha256 {
+        return Err(format!(
+            "Checksum mismatch: expected {sha256}, got {actual}"
+        ));
+    }
+    if dest_dir.exists() {
+        std::fs::remove_dir_all(dest_dir)
+            .map_err(|e| format!("Cannot replace {}: {e}", dest_dir.display()))?;
+    }
+    std::fs::create_dir_all(dest_dir)
+        .map_err(|e| format!("Cannot create {}: {e}", dest_dir.display()))?;
+    // `unpack` refuses entries that would land outside `dest_dir`.
+    tar::Archive::new(flate2::read::GzDecoder::new(bytes.as_slice()))
+        .unpack(dest_dir)
+        .map_err(|e| format!("Cannot extract {}: {e}", archive.display()))
+}
+
 /// Directory of the codelldb binary inside an extracted vsix.
 pub fn codelldb_binary_relative() -> PathBuf {
     #[cfg(target_os = "windows")]
@@ -376,49 +433,12 @@ mod tests {
 
     #[test]
     fn pip_installs_into_the_target_folder() {
-        assert!(spec_command(&InstallSpec::Pip { package: "debugpy" }).is_none());
         let target = Path::new("/adapters/python");
         let args = pip_target_args("debugpy", target);
         assert_eq!(args[..3], ["-m", "pip", "install"]);
         let at = args.iter().position(|a| a == "--target").unwrap();
         assert_eq!(Path::new(&args[at + 1]), target);
         assert_eq!(args.last().unwrap(), "debugpy");
-    }
-
-    #[test]
-    fn npm_spec_uses_global_install() {
-        let (program, args) = spec_command(&InstallSpec::Npm {
-            package: "vscode-js-debug",
-        })
-        .unwrap();
-        assert_eq!(program, "npm");
-        assert_eq!(args, ["install", "-g", "vscode-js-debug"]);
-    }
-
-    #[test]
-    fn github_spec_has_no_command() {
-        let spec = InstallSpec::GitHubRelease {
-            repo: "vadimcn/codelldb",
-            tag: "v1.11.5",
-            asset_prefix: "codelldb",
-        };
-        assert!(spec_command(&spec).is_none());
-    }
-
-    #[test]
-    fn go_and_maven_specs_have_no_command() {
-        let go = InstallSpec::GoInstall {
-            package: "github.com/go-delve/delve/cmd/dlv",
-            version: "v1.27.2",
-        };
-        let maven = InstallSpec::MavenJar {
-            group_path: "com/microsoft/java",
-            artifact: "com.microsoft.java.debug.plugin",
-            version: "0.53.1",
-            sha256: "00",
-        };
-        assert!(spec_command(&go).is_none());
-        assert!(spec_command(&maven).is_none());
     }
 
     #[test]
@@ -476,5 +496,51 @@ mod tests {
         assert!(path.ends_with("codelldb.exe"));
         #[cfg(not(target_os = "windows"))]
         assert!(path.ends_with("codelldb"));
+    }
+
+    fn tarball(entries: &[(&str, &str)]) -> Vec<u8> {
+        let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(
+            Vec::new(),
+            flate2::Compression::default(),
+        ));
+        for (path, text) in entries {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(text.len() as u64);
+            header.set_mode(0o644);
+            header.set_cksum();
+            builder
+                .append_data(&mut header, path, text.as_bytes())
+                .unwrap();
+        }
+        builder.into_inner().unwrap().finish().unwrap()
+    }
+
+    #[test]
+    fn a_verified_tarball_replaces_the_old_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = dir.path().join("node.tar.gz.part");
+        let bytes = tarball(&[("js-debug/src/dapDebugServer.js", "// server")]);
+        std::fs::write(&archive, &bytes).unwrap();
+        let dest = dir.path().join("node");
+        std::fs::create_dir_all(dest.join("old")).unwrap();
+
+        verify_and_extract(&archive, &sha256_hex(&bytes), &dest).unwrap();
+
+        assert!(dest.join("js-debug/src/dapDebugServer.js").is_file());
+        assert!(!dest.join("old").exists());
+    }
+
+    #[test]
+    fn a_tarball_with_the_wrong_checksum_is_not_extracted() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = dir.path().join("node.tar.gz.part");
+        std::fs::write(&archive, tarball(&[("a.js", "x")])).unwrap();
+        let dest = dir.path().join("node");
+        std::fs::create_dir_all(dest.join("old")).unwrap();
+
+        let result = verify_and_extract(&archive, &"0".repeat(64), &dest);
+
+        assert!(result.unwrap_err().contains("Checksum mismatch"));
+        assert!(dest.join("old").exists(), "the old copy stays");
     }
 }

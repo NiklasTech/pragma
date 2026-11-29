@@ -192,6 +192,8 @@ pub struct DapInitializeArguments {
     pub supports_variable_type: bool,
     pub supports_invalidated_event: bool,
     pub supports_memory_references: bool,
+    /// js-debug runs every Node process in a child session it asks for with `startDebugging`.
+    pub supports_start_debugging_request: bool,
 }
 
 impl DapInitializeArguments {
@@ -206,6 +208,7 @@ impl DapInitializeArguments {
             supports_variable_type: true,
             supports_invalidated_event: false,
             supports_memory_references: false,
+            supports_start_debugging_request: true,
         }
     }
 }
