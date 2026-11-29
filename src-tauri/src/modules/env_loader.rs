@@ -9,6 +9,7 @@ const SHELL_ENVS_TO_IMPORT: &[&str] = &[
     "SHELL",
     "SSH_AUTH_SOCK",
     "DOCKER_HOST",
+    "DOCKER_CONTEXT",
     "DOCKER_CONFIG",
     "COLORTERM",
     "TERM",

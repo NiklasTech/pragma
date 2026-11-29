@@ -8,6 +8,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::process::Stdio;
 
+use super::docker_endpoint;
 use crate::platform::new_std_command;
 
 // ─── Request / Response Types ────────────────────────────────────────────────
@@ -29,6 +30,8 @@ pub struct RuntimeInfo {
     pub version: String,
     pub available: bool,
     pub daemon_error: Option<String>,
+    /// The runtime that answered, such as "OrbStack" or "context colima".
+    pub endpoint: Option<String>,
     pub compose_available: bool,
     pub compose_file: Option<String>,
     pub compose_project_name: Option<String>,
@@ -53,9 +56,8 @@ pub struct RuntimeInfoRequest {
 
 // ─── Helpers ────────────────────────────────────────────────
 
-fn docker_client() -> Result<Docker, String> {
-    Docker::connect_with_local_defaults()
-        .map_err(|e| format!("Failed to connect to Docker/Podman: {e}"))
+async fn docker_client() -> Result<Docker, String> {
+    docker_endpoint::connect().await.map(|(docker, _)| docker)
 }
 
 fn container_name(names: Option<Vec<String>>) -> Vec<String> {
@@ -258,7 +260,7 @@ fn run_compose(
 }
 
 async fn container_exists(id: &str) -> Result<bool, String> {
-    let docker = docker_client()?;
+    let docker = docker_client().await?;
     let containers = docker
         .list_containers(Some(
             ListContainersOptionsBuilder::default().all(true).build(),
@@ -272,7 +274,7 @@ async fn container_exists(id: &str) -> Result<bool, String> {
 
 #[tauri::command]
 pub async fn docker_list_containers() -> Result<Vec<DockerContainer>, String> {
-    let docker = docker_client()?;
+    let docker = docker_client().await?;
     let containers = docker
         .list_containers(Some(
             ListContainersOptionsBuilder::default().all(true).build(),
@@ -304,7 +306,7 @@ pub async fn docker_start_container(req: ContainerActionRequest) -> Result<(), S
     if !container_exists(&req.id).await? {
         return Err(format!("Container not found: {}", req.id));
     }
-    let docker = docker_client()?;
+    let docker = docker_client().await?;
     docker
         .start_container(&req.id, None)
         .await
@@ -319,7 +321,7 @@ pub async fn docker_stop_container(req: ContainerActionRequest) -> Result<(), St
     if !container_exists(&req.id).await? {
         return Err(format!("Container not found: {}", req.id));
     }
-    let docker = docker_client()?;
+    let docker = docker_client().await?;
     let options = StopContainerOptionsBuilder::default().t(10).build();
     docker
         .stop_container(&req.id, Some(options))
@@ -335,7 +337,7 @@ pub async fn docker_restart_container(req: ContainerActionRequest) -> Result<(),
     if !container_exists(&req.id).await? {
         return Err(format!("Container not found: {}", req.id));
     }
-    let docker = docker_client()?;
+    let docker = docker_client().await?;
     let options = RestartContainerOptionsBuilder::default().t(10).build();
     docker
         .restart_container(&req.id, Some(options))
@@ -345,33 +347,16 @@ pub async fn docker_restart_container(req: ContainerActionRequest) -> Result<(),
 
 async fn runtime_info(workspace_root: Option<String>) -> Result<RuntimeInfo, String> {
     let (runtime, binary_path, version) = detect_runtime_binary();
-    let mut available = !version.is_empty();
-    let mut daemon_error: Option<String> = None;
-
-    // A binary alone is not enough; verify the daemon is actually reachable.
-    if available {
-        match docker_client() {
-            Ok(docker) => {
-                if let Err(e) = docker.version().await {
-                    available = false;
-                    daemon_error = Some(format!(
-                        "Docker daemon is not reachable. Is Docker Desktop (or the Docker service) running? ({e})"
-                    ));
-                }
-            }
-            Err(e) => {
-                available = false;
-                daemon_error = Some(format!(
-                    "Could not connect to Docker daemon. Is Docker Desktop (or the Docker service) running? ({e})"
-                ));
-            }
-        }
-    }
+    // The engine decides; the CLI binary is only needed for compose.
+    let (available, daemon_error, endpoint) = match docker_endpoint::connect().await {
+        Ok((_, endpoint)) => (true, None, Some(endpoint.label)),
+        Err(error) => (false, Some(error), None),
+    };
 
     let compose_file = workspace_root.as_deref().and_then(find_compose_file);
     let compose_project_name = workspace_root.as_deref().and_then(compose_project_name);
 
-    let compose_available = if available && workspace_root.is_some() {
+    let compose_available = if available && workspace_root.is_some() && !version.is_empty() {
         new_std_command(&binary_path)
             .args(["compose", "version"])
             .stdout(Stdio::null())
@@ -389,6 +374,7 @@ async fn runtime_info(workspace_root: Option<String>) -> Result<RuntimeInfo, Str
         version,
         available,
         daemon_error,
+        endpoint,
         compose_available,
         compose_file,
         compose_project_name,

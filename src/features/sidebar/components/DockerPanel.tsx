@@ -305,7 +305,7 @@ export function DockerPanel() {
             variant="ghost"
             size="icon-sm"
             aria-label="Refresh"
-            onClick={() => void loadContainers()}
+            onClick={() => void (runtime?.available ? loadContainers() : loadRuntimeInfo())}
             disabled={isLoading}
             title="Refresh"
             className="text-fg-muted sm:size-7"
@@ -360,8 +360,8 @@ export function DockerPanel() {
           ) : (
             <>
               <div className="flex items-center justify-between rounded-md bg-bg-hover px-2 py-1.5">
-                <span className="text-ui-xs text-fg-muted">
-                  {runtime.runtime} {runtime.version}
+                <span className="min-w-0 truncate text-ui-xs text-fg-muted">
+                  {runtime.endpoint ?? runtime.runtime} · {runtime.version || runtime.runtime}
                 </span>
                 <span className="text-ui-xs text-status-success">connected</span>
               </div>
