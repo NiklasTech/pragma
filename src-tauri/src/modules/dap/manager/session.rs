@@ -16,6 +16,7 @@ use tokio::sync::{Mutex, RwLock};
 
 use super::adapters::{adapters_dir, check_adapter_available, resolve_adapter, ADAPTERS};
 use super::child_sessions::{run_child_sessions, ChildSessions};
+use super::node_watchdog;
 
 const INITIALIZED_WAIT_TIMEOUT: Duration = Duration::from_secs(3);
 const DISCONNECT_TIMEOUT_MS: u64 = 2_000;
@@ -83,6 +84,12 @@ impl DapManager {
             .ok_or_else(|| format!("No debug adapter registered for '{adapter}'"))?;
 
         let adapters_dir = adapters_dir(&self.app_handle).ok();
+        if adapter == "node" {
+            // Without the script js-debug still runs; it only would not end with a crashed Pragma.
+            if let Some(dir) = adapters_dir.as_deref() {
+                let _ = node_watchdog::ensure(dir);
+            }
+        }
         let config = resolve_adapter(adapter, adapters_dir.as_deref(), &params.workspace_root)
             .ok_or_else(|| format!("No debug adapter registered for '{adapter}'"))?;
 

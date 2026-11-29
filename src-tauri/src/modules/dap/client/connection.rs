@@ -124,8 +124,9 @@ impl DapClient {
         let path = enriched_path();
         let command = resolve_command(&config.command, &path);
         let mut cmd = new_tokio_command(&command);
+        // stdin stays open while the child lives, so an adapter can tell when Pragma is gone.
         cmd.args(&args)
-            .stdin(Stdio::null())
+            .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .env("PATH", &path);

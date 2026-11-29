@@ -97,13 +97,20 @@ impl ChildSessions {
 /// Starts a child session on a new connection: initialize, wait for `initialized`, send the
 /// breakpoints, then the adapter's own launch or attach request together with
 /// `configurationDone`, since js-debug may answer the launch only after it.
-pub(super) async fn child_handshake(
+/// `on_initialized` runs before the launch, since the program can stop at a breakpoint before
+/// the launch is answered.
+pub(super) async fn child_handshake<F, Fut>(
     client: &DapClient,
     dap_id: &str,
     breakpoints: &BTreeMap<String, Vec<DapSourceBreakpoint>>,
     arguments: &Value,
     initialized: oneshot::Receiver<()>,
-) -> Result<DapCapabilities, String> {
+    on_initialized: F,
+) -> Result<(), String>
+where
+    F: FnOnce(DapCapabilities) -> Fut,
+    Fut: std::future::Future<Output = ()>,
+{
     let request = arguments
         .get("request")
         .and_then(Value::as_str)
@@ -126,6 +133,7 @@ pub(super) async fn child_handshake(
         .await
         .map_err(|e| e.to_string())?;
     let capabilities: DapCapabilities = serde_json::from_value(body).unwrap_or_default();
+    on_initialized(capabilities).await;
     let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized).await;
 
     for (path, file_breakpoints) in breakpoints {
@@ -151,7 +159,7 @@ pub(super) async fn child_handshake(
         client.request("configurationDone", None, None)
     );
     started.map_err(|e| e.to_string())?;
-    Ok(capabilities)
+    Ok(())
 }
 
 /// Opens a child session for every `startDebugging` request of the session and of its children.
@@ -180,31 +188,39 @@ pub(super) async fn run_child_sessions(
         pipes.push(pipe(client.start_debugging_requests(), requests_tx.clone()));
 
         let breakpoints = sessions.breakpoints.lock().await.clone();
-        match child_handshake(
+        let events_abort = event_handle.abort_handle();
+        let registered_client = client.clone();
+        let registered_sessions = Arc::clone(&sessions);
+        let result = child_handshake(
             &client,
             sessions.dap_id,
             &breakpoints,
             &arguments,
             initialized_rx,
+            |capabilities| async move {
+                registered_sessions
+                    .children
+                    .lock()
+                    .await
+                    .push(ChildSession {
+                        id,
+                        client: registered_client,
+                        capabilities,
+                        event_handle,
+                    });
+            },
         )
-        .await
-        {
-            Ok(capabilities) => sessions.children.lock().await.push(ChildSession {
-                id,
-                client,
-                capabilities,
-                event_handle,
-            }),
-            Err(error) => {
-                event_handle.abort();
-                let _ = app_handle.emit(
-                    "dap_log",
-                    serde_json::json!({
-                        "adapter": sessions.dap_id,
-                        "line": format!("Could not start a child debug session: {error}"),
-                    }),
-                );
-            }
+        .await;
+        if let Err(error) = result {
+            sessions.forget(id).await;
+            events_abort.abort();
+            let _ = app_handle.emit(
+                "dap_log",
+                serde_json::json!({
+                    "adapter": sessions.dap_id,
+                    "line": format!("Could not start a child debug session: {error}"),
+                }),
+            );
         }
     }
     for handle in pipes {
@@ -369,6 +385,7 @@ mod tests {
             &breakpoints,
             &arguments,
             initialized_rx,
+            |_| async {},
         )
         .await
         .unwrap();
@@ -399,6 +416,7 @@ mod tests {
             &BTreeMap::new(),
             &json!({ "request": "terminate", "configuration": {} }),
             rx,
+            |_| async {},
         )
         .await;
 

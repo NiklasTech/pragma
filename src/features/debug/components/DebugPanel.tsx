@@ -48,7 +48,12 @@ export function DebugPanel() {
     const first = frameScopes[0];
     if (first && !expanded.has(first.variablesReference)) {
       setExpanded((prev) => new Set(prev).add(first.variablesReference));
-      void loadVariables(first.variablesReference);
+    }
+    // Adapters such as js-debug reuse references after each stop, so open scopes load again.
+    for (const scope of frameScopes) {
+      if (scope === first || expanded.has(scope.variablesReference)) {
+        void loadVariables(scope.variablesReference);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedFrameId, frameScopes]);
