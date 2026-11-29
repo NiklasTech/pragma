@@ -9,6 +9,7 @@ use super::java::{
     java_available, resolve_java, JAVA_DEBUG_ARTIFACT, JAVA_DEBUG_GROUP_PATH, JAVA_DEBUG_SHA256,
     JAVA_DEBUG_VERSION,
 };
+use super::node_watchdog::watchdog_path;
 use super::python::{managed_debugpy, python_with_debugpy, python_with_module};
 
 // Pinned CodeLLDB release; bump deliberately, never "latest".
@@ -148,13 +149,24 @@ pub(super) fn resolve_adapter(
     match id {
         "node" => {
             let server = js_debug_server(adapters_dir)?;
+            let mut args: Vec<String> = adapters_dir
+                .map(watchdog_path)
+                .filter(|watchdog| watchdog.is_file())
+                .map(|watchdog| {
+                    vec![
+                        "--require".to_string(),
+                        watchdog.to_string_lossy().to_string(),
+                    ]
+                })
+                .unwrap_or_default();
+            args.extend([
+                server.to_string_lossy().to_string(),
+                "{port}".to_string(),
+                "127.0.0.1".to_string(),
+            ]);
             Some(DapAdapterConfig {
                 command: "node".to_string(),
-                args: vec![
-                    server.to_string_lossy().to_string(),
-                    "{port}".to_string(),
-                    "127.0.0.1".to_string(),
-                ],
+                args,
                 transport: DapTransport::Tcp,
             })
         }
@@ -327,6 +339,16 @@ mod tests {
             Path::new("/adapters/node/js-debug/src/dapDebugServer.js")
         );
         assert_eq!(config.args[1..], ["{port}", "127.0.0.1"]);
+    }
+
+    #[test]
+    fn node_preloads_the_watchdog_once_it_is_written() {
+        let dir = tempfile::tempdir().unwrap();
+        super::super::node_watchdog::ensure(dir.path()).unwrap();
+        let config = resolve_adapter("node", Some(dir.path()), "/ws").unwrap();
+        assert_eq!(config.args[0], "--require");
+        assert_eq!(Path::new(&config.args[1]), watchdog_path(dir.path()));
+        assert_eq!(config.args[3..], ["{port}", "127.0.0.1"]);
     }
 
     #[test]

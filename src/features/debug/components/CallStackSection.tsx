@@ -1,5 +1,6 @@
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
+import { frameLocation } from "../frameLocation";
 import { useDebugStore } from "../store";
 import { SectionLabel } from "./DebugPanelParts";
 
@@ -23,14 +24,15 @@ export function CallStackSection({ isRunning }: { isRunning: boolean }) {
               size="xs"
               key={frame.id}
               onClick={() => void selectFrame(frame.id)}
+              title={frame.source?.path ?? frame.source?.name}
               className={cn(
                 "h-6 w-full justify-between gap-2 px-2 text-left font-normal",
                 frame.id === selectedFrameId && "bg-bg-active",
               )}
             >
               <span className="truncate text-ui-xs text-fg-default">{frame.name}</span>
-              <span className="shrink-0 text-ui-xs text-fg-muted">
-                {frame.source?.name ?? "unknown"}:{frame.line}
+              <span className="max-w-[50%] shrink-0 truncate text-ui-xs text-fg-muted">
+                {frameLocation(frame)}
               </span>
             </Button>
           ))

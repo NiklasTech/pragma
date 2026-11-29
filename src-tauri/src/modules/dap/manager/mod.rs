@@ -4,6 +4,7 @@ mod events;
 mod go;
 mod java;
 mod management;
+mod node_watchdog;
 mod python;
 mod requests;
 mod session;
