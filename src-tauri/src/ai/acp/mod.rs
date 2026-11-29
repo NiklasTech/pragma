@@ -7,6 +7,7 @@ pub mod fs_bridge;
 pub mod manager;
 pub mod mcp_bridge;
 pub mod modes;
+pub mod reported_terminals;
 pub mod session_info;
 pub mod sign_in;
 pub mod terminals;

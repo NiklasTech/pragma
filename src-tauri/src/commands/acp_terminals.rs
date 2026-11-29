@@ -1,6 +1,7 @@
 use tauri::State;
 
-use crate::ai::acp::terminals::{is_terminal_id, TerminalSnapshot};
+use crate::ai::acp::reported_terminals::ChatTerminal;
+use crate::ai::acp::terminals::is_terminal_id;
 use crate::ai::acp::AcpSessionManager;
 
 fn checked_id(terminal_id: &str) -> Result<(), String> {
@@ -20,7 +21,7 @@ pub fn cli_acp_terminal_output(
     terminal_id: String,
     tail_bytes: usize,
     state: State<'_, AcpSessionManager>,
-) -> Result<Option<TerminalSnapshot>, String> {
+) -> Result<Option<ChatTerminal>, String> {
     checked_id(&terminal_id)?;
     Ok(state.terminal_snapshot(&terminal_id, tail_bytes.min(MAX_TAIL_BYTES)))
 }

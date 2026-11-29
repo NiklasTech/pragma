@@ -7,19 +7,22 @@ export interface AgentTerminalExit {
   signal: string | null;
 }
 
-/** What the chat shows of a command a coding CLI runs through Pragma. */
+/** What the chat shows of a command a coding CLI runs, through Pragma or itself. */
 export interface AgentTerminal {
   output: string;
   /** Whether older output is left out. */
   truncated: boolean;
   /** Null while the command runs. */
   exitStatus: AgentTerminalExit | null;
+  /** Whether Pragma runs the command, so the user can stop it here. */
+  stoppable: boolean;
 }
 
 interface TerminalSnapshot {
   output: string;
   truncated: boolean;
   exitStatus?: AgentTerminalExit | null;
+  stoppable: boolean;
 }
 
 interface TerminalEvent {
@@ -93,6 +96,7 @@ async function refresh(terminalId: string): Promise<void> {
             output: snapshot.output,
             truncated: snapshot.truncated,
             exitStatus: snapshot.exitStatus ?? null,
+            stoppable: snapshot.stoppable,
           }
         : null,
     );

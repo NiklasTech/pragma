@@ -21,7 +21,7 @@ use crate::platform::new_tokio_command_on_path;
 
 pub const TERMINAL_EVENT: &str = "acp_terminal_output";
 
-const DEFAULT_OUTPUT_LIMIT: usize = 1024 * 1024;
+pub(super) const DEFAULT_OUTPUT_LIMIT: usize = 1024 * 1024;
 const MAX_OUTPUT_LIMIT: usize = 4 * 1024 * 1024;
 const MAX_RUNNING_PER_CHAT: usize = 16;
 /// Finished terminals a chat keeps for its tool rows; older ones are forgotten.
@@ -91,16 +91,16 @@ struct TerminalRequest {
 }
 
 /// Output kept up to a byte limit; beyond it the oldest output goes first.
-struct Output {
-    text: String,
-    truncated: bool,
+pub(super) struct Output {
+    pub(super) text: String,
+    pub(super) truncated: bool,
     limit: usize,
     /// Whether output came since the chat was last told.
     changed: bool,
 }
 
 /// Drops the start of `text` so that at most `limit` bytes stay, cut at a character boundary.
-fn keep_tail(text: &mut String, limit: usize) -> bool {
+pub(super) fn keep_tail(text: &mut String, limit: usize) -> bool {
     if text.len() <= limit {
         return false;
     }
@@ -113,7 +113,7 @@ fn keep_tail(text: &mut String, limit: usize) -> bool {
 }
 
 impl Output {
-    fn new(limit: usize) -> Self {
+    pub(super) fn new(limit: usize) -> Self {
         Self {
             text: String::new(),
             truncated: false,
@@ -122,7 +122,7 @@ impl Output {
         }
     }
 
-    fn push(&mut self, chunk: &str) {
+    pub(super) fn push(&mut self, chunk: &str) {
         self.text.push_str(chunk);
         self.changed = true;
         if keep_tail(&mut self.text, self.limit) {
@@ -131,25 +131,27 @@ impl Output {
     }
 }
 
-struct Terminal {
-    chat_session_id: String,
-    acp_session_id: String,
-    order: u64,
+pub(super) struct Terminal {
+    pub(super) chat_session_id: String,
+    pub(super) acp_session_id: String,
+    pub(super) order: u64,
+    /// Whether Pragma runs the command; an agent that runs it itself only reports its output.
+    pub(super) owned: bool,
     /// The command's process group on Unix, its process on Windows.
-    group: Option<u32>,
-    output: Mutex<Output>,
-    exit: watch::Receiver<Option<ExitStatus>>,
+    pub(super) group: Option<u32>,
+    pub(super) output: Mutex<Output>,
+    pub(super) exit: watch::Sender<Option<ExitStatus>>,
     /// Released by the agent: its methods no longer reach it, the chat still shows it.
-    released: AtomicBool,
+    pub(super) released: AtomicBool,
 }
 
 impl Terminal {
-    fn exit_status(&self) -> Option<ExitStatus> {
+    pub(super) fn exit_status(&self) -> Option<ExitStatus> {
         self.exit.borrow().clone()
     }
 
     /// The output kept, or its last `tail` bytes.
-    fn snapshot(&self, tail: Option<usize>) -> TerminalSnapshot {
+    pub(super) fn snapshot(&self, tail: Option<usize>) -> TerminalSnapshot {
         let output = self.output.lock().unwrap_or_else(|e| e.into_inner());
         let mut text = output.text.clone();
         let cut = tail.is_some_and(|tail| keep_tail(&mut text, tail));
@@ -160,7 +162,7 @@ impl Terminal {
         }
     }
 
-    fn is_running(&self) -> bool {
+    pub(super) fn is_running(&self) -> bool {
         self.exit.borrow().is_none()
     }
 
@@ -174,9 +176,11 @@ impl Terminal {
 
 /// The terminals of every chat's agent, by terminal id.
 pub struct AcpTerminals {
-    terminals: Mutex<HashMap<String, Arc<Terminal>>>,
-    next_order: AtomicU64,
-    emit: EmitTerminalEvent,
+    pub(super) terminals: Mutex<HashMap<String, Arc<Terminal>>>,
+    /// Pragma's ids of the terminals agents run themselves, by chat and the agent's id.
+    pub(super) reported: Mutex<HashMap<(String, String), String>>,
+    pub(super) next_order: AtomicU64,
+    pub(super) emit: EmitTerminalEvent,
 }
 
 /// What a reverse request of one chat's agent needs to reach its terminals.
@@ -340,6 +344,7 @@ impl AcpTerminals {
     pub fn new(emit: EmitTerminalEvent) -> Self {
         Self {
             terminals: Mutex::new(HashMap::new()),
+            reported: Mutex::new(HashMap::new()),
             next_order: AtomicU64::new(0),
             emit,
         }
@@ -364,7 +369,7 @@ impl AcpTerminals {
         match method {
             "terminal/output" => Ok(serde_json::to_value(terminal.snapshot(None))?),
             "terminal/wait_for_exit" => {
-                let mut exit = terminal.exit.clone();
+                let mut exit = terminal.exit.subscribe();
                 let status = exit
                     .wait_for(Option::is_some)
                     .await
@@ -408,7 +413,7 @@ impl AcpTerminals {
             .ok_or_else(|| AcpError::Protocol(format!("unknown terminal {terminal_id}")))
     }
 
-    fn get(&self, terminal_id: &str) -> Option<Arc<Terminal>> {
+    pub(super) fn get(&self, terminal_id: &str) -> Option<Arc<Terminal>> {
         self.terminals
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -447,14 +452,14 @@ impl AcpTerminals {
         let stderr = child.stderr.take().ok_or(AcpError::MissingStdio)?;
 
         let terminal_id = format!("term-{}", uuid::Uuid::new_v4());
-        let (exit_tx, exit_rx) = watch::channel(None);
         let terminal = Arc::new(Terminal {
             chat_session_id: scope.chat_session_id.to_string(),
             acp_session_id: scope.acp_session_id.to_string(),
             order: self.next_order.fetch_add(1, Ordering::SeqCst),
+            owned: true,
             group: child.id(),
             output: Mutex::new(Output::new(limit)),
-            exit: exit_rx,
+            exit: watch::channel(None).0,
             released: AtomicBool::new(false),
         });
         self.insert(terminal_id.clone(), Arc::clone(&terminal));
@@ -492,7 +497,7 @@ impl AcpTerminals {
                             finished = true;
                         }
                         take_changed(&flush_terminal);
-                        let _ = exit_tx.send(Some(status.clone()));
+                        flush_terminal.exit.send_replace(Some(status.clone()));
                         emit(TerminalEvent {
                             terminal_id: flush_id.clone(),
                             exit_status: Some(status),
@@ -520,7 +525,7 @@ impl AcpTerminals {
     }
 
     /// Adds a terminal and forgets the oldest finished ones beyond what a chat keeps.
-    fn insert(&self, terminal_id: String, terminal: Arc<Terminal>) {
+    pub(super) fn insert(&self, terminal_id: String, terminal: Arc<Terminal>) {
         let mut terminals = self.terminals.lock().unwrap_or_else(|e| e.into_inner());
         let chat = terminal.chat_session_id.clone();
         terminals.insert(terminal_id, terminal);
@@ -536,12 +541,6 @@ impl AcpTerminals {
                 terminals.remove(&id);
             }
         }
-    }
-
-    /// The last `tail` bytes of output a chat shows for a terminal; `None` once Pragma forgot it.
-    pub fn snapshot(&self, terminal_id: &str, tail: usize) -> Option<TerminalSnapshot> {
-        self.get(terminal_id)
-            .map(|terminal| terminal.snapshot(Some(tail)))
     }
 
     /// Stops a command for the user; the agent sees it end like after `terminal/kill`.
@@ -564,6 +563,10 @@ impl AcpTerminals {
                 .collect();
             ids.iter().filter_map(|id| terminals.remove(id)).collect()
         };
+        self.reported
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|(chat, _), _| chat != chat_session_id);
         let groups: Vec<u32> = removed
             .iter()
             .filter_map(|terminal| terminal.group)
@@ -674,7 +677,7 @@ mod tests {
         assert_eq!(exits.len(), 1);
         assert_eq!(exits[0].exit_code, Some(3));
         assert!(events.iter().all(|event| event.terminal_id == id));
-        let tail = terminals.snapshot(&id, 6).unwrap();
+        let tail = terminals.chat_snapshot(&id, 6).unwrap().snapshot;
         assert_eq!(tail.output.len(), 6);
         assert!(text.ends_with(&tail.output));
         assert!(tail.truncated);
@@ -774,9 +777,12 @@ mod tests {
         call(&terminals, "terminal/release", on(&id)).await.unwrap();
 
         assert!(call(&terminals, "terminal/output", on(&id)).await.is_err());
-        assert_eq!(terminals.snapshot(&id, 1024).unwrap().output, "done\n");
+        assert_eq!(
+            terminals.chat_snapshot(&id, 1024).unwrap().snapshot.output,
+            "done\n"
+        );
         terminals.release_chat(CHAT);
-        assert!(terminals.snapshot(&id, 1024).is_none());
+        assert!(terminals.chat_snapshot(&id, 1024).is_none());
     }
 
     #[tokio::test]
