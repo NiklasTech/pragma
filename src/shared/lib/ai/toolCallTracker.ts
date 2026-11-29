@@ -4,6 +4,7 @@ import type { BackendToolCall, BackendToolDetails } from "./protocol";
 export type ToolMetadata = {
   diffs?: { path: string; old_text: string | null; new_text: string }[];
   locations?: { path: string; line: number | null }[];
+  terminals?: string[];
 };
 
 export interface ToolCallInput {
@@ -37,10 +38,12 @@ function parseArguments(text: string): unknown {
 }
 
 function hasFiles(details: BackendToolDetails | undefined): boolean {
-  return Boolean(details?.diffs?.length || details?.locations?.length);
+  return Boolean(
+    details?.diffs?.length || details?.locations?.length || details?.terminals?.length,
+  );
 }
 
-/// File changes and files of a call; a report without them keeps the ones it had.
+/// File changes, files and terminals of a call; a report without them keeps the ones it had.
 function mergeMetadata(
   previous: ToolMetadata | undefined,
   details: BackendToolDetails | undefined,
@@ -60,6 +63,7 @@ function mergeMetadata(
       line: location.line,
     }));
   }
+  if (details?.terminals?.length) metadata.terminals = [...details.terminals];
   return metadata;
 }
 

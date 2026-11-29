@@ -21,17 +21,19 @@ describe("lineDiff", () => {
 });
 
 describe("toolDetails", () => {
-  it("reads diffs and locations and skips broken entries", () => {
+  it("reads diffs, locations and terminals and skips broken entries", () => {
     expect(
       toolDetails({
         diffs: [{ path: "/a.ts", old_text: null, new_text: "x" }, { path: 3 }],
         locations: [{ path: "/a.ts", line: 4 }, { line: 2 }],
+        terminals: ["term-1", "", 7],
       }),
     ).toEqual({
       diffs: [{ path: "/a.ts", oldText: null, newText: "x" }],
       locations: [{ path: "/a.ts", line: 4 }],
+      terminals: ["term-1"],
     });
-    expect(toolDetails(undefined)).toEqual({ diffs: [], locations: [] });
+    expect(toolDetails(undefined)).toEqual({ diffs: [], locations: [], terminals: [] });
   });
 });
 

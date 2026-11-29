@@ -22,6 +22,9 @@ use super::session_info::{SessionInfo, SessionInfoSink, SharedSessionInfo};
 use super::sign_in::{
     auth_methods, is_auth_required, AuthMethodInfo, EndOnError, SIGN_IN_TIMEOUT_MS,
 };
+use super::terminals::{
+    is_terminal_method, AcpTerminals, TerminalScope, TerminalSnapshot, TERMINAL_EVENT,
+};
 use super::tool_calls::{tool_call_chunk, ToolCallReport};
 use super::tools_bridge::handle_tool_call;
 use super::types::{
@@ -89,16 +92,22 @@ pub struct AcpSessionManager {
     sessions: Mutex<HashMap<String, AcpSession>>,
     /// The sign-in methods of chats whose agent needs a signed-in account first.
     sign_ins: Mutex<HashMap<String, Vec<AuthMethodInfo>>>,
+    terminals: Arc<AcpTerminals>,
 }
 
 impl AcpSessionManager {
     pub fn new(app_handle: AppHandle) -> Self {
         let approval_bridge = ApprovalBridge::new(app_handle.clone());
+        let emitter = app_handle.clone();
+        let terminals = Arc::new(AcpTerminals::new(Arc::new(move |event| {
+            let _ = emitter.emit(TERMINAL_EVENT, event);
+        })));
         Self {
             app_handle,
             approval_bridge,
             sessions: Mutex::new(HashMap::new()),
             sign_ins: Mutex::new(HashMap::new()),
+            terminals,
         }
     }
 
@@ -172,6 +181,7 @@ impl AcpSessionManager {
                             read_text_file: true,
                             write_text_file: true,
                         }),
+                        terminal: true,
                         ..Default::default()
                     },
                 })?),
@@ -309,9 +319,13 @@ impl AcpSessionManager {
         );
 
         let reverse_rpc_handle = spawn_reverse_rpc_handler(
-            self.approval_bridge.clone(),
-            cwd.clone(),
-            chat_session_id.to_string(),
+            ReverseContext {
+                approval_bridge: self.approval_bridge.clone(),
+                terminals: Arc::clone(&self.terminals),
+                cwd: cwd.clone(),
+                chat_session_id: chat_session_id.to_string(),
+                acp_session_id: acp_session_id.clone(),
+            },
             reverse_requests,
         );
 
@@ -346,6 +360,7 @@ impl AcpSessionManager {
         let Some(mut session) = session else {
             return;
         };
+        self.terminals.release_chat(chat_session_id);
         if let Some(group) = session.child.id() {
             tokio::task::spawn_blocking(move || end_groups(&[group]));
         }
@@ -364,10 +379,11 @@ impl AcpSessionManager {
             .drain()
             .map(|(_, session)| session)
             .collect();
-        let groups = sessions
+        let mut groups: Vec<u32> = sessions
             .iter()
             .filter_map(|session| session.child.id())
             .collect();
+        groups.extend(self.terminals.take_groups());
         for mut session in sessions {
             tokio::spawn(async move {
                 let _ = session.child.wait().await;
@@ -564,6 +580,16 @@ impl AcpSessionManager {
 
     pub async fn approve(&self, tool_call_id: &str, decision: ApprovalDecision) -> Result<()> {
         self.approval_bridge.respond(tool_call_id, decision).await
+    }
+
+    /// The last `tail` bytes of a command an agent ran; `None` once Pragma forgot it.
+    pub fn terminal_snapshot(&self, terminal_id: &str, tail: usize) -> Option<TerminalSnapshot> {
+        self.terminals.snapshot(terminal_id, tail)
+    }
+
+    /// Stops a command an agent ran.
+    pub async fn stop_terminal(&self, terminal_id: &str) -> Result<()> {
+        self.terminals.stop(terminal_id).await
     }
 
     /// The configured servers the session may use; `None` allows all of them.
@@ -786,30 +812,60 @@ fn extract_text(block: ContentBlock) -> String {
     }
 }
 
-fn spawn_reverse_rpc_handler(
+/// What the requests of one chat's agent reach.
+struct ReverseContext {
     approval_bridge: ApprovalBridge,
+    terminals: Arc<AcpTerminals>,
     cwd: String,
     chat_session_id: String,
+    acp_session_id: String,
+}
+
+impl ReverseContext {
+    async fn handle(&self, method: &str, params: Option<Value>) -> Result<Value> {
+        match method {
+            "fs/read_text_file" | "fs/write_text_file" => {
+                handle_fs_request(method, params, &self.cwd)
+            }
+            "session/request_permission" => {
+                self.approval_bridge
+                    .request_permission(params, &self.chat_session_id)
+                    .await
+            }
+            "tools/call" => handle_tool_call(params, &self.cwd).await,
+            method if is_terminal_method(method) => {
+                self.terminals
+                    .handle(
+                        method,
+                        params,
+                        TerminalScope {
+                            chat_session_id: &self.chat_session_id,
+                            acp_session_id: &self.acp_session_id,
+                            cwd: &self.cwd,
+                        },
+                    )
+                    .await
+            }
+            _ => Err(AcpError::Protocol(format!(
+                "unsupported reverse-RPC method: {method}"
+            ))),
+        }
+    }
+}
+
+/// Answers each request on its own task, so a command the agent waits for blocks nothing else.
+fn spawn_reverse_rpc_handler(
+    context: ReverseContext,
     mut reverse_requests: mpsc::Receiver<ReverseRpcRequest>,
 ) -> JoinHandle<()> {
+    let context = Arc::new(context);
     tokio::spawn(async move {
         while let Some(req) = reverse_requests.recv().await {
-            let result = match req.method.as_str() {
-                "fs/read_text_file" | "fs/write_text_file" => {
-                    handle_fs_request(&req.method, req.params, &cwd)
-                }
-                "session/request_permission" => {
-                    approval_bridge
-                        .request_permission(req.params, &chat_session_id)
-                        .await
-                }
-                "tools/call" => handle_tool_call(req.params, &cwd).await,
-                _ => Err(AcpError::Protocol(format!(
-                    "unsupported reverse-RPC method: {}",
-                    req.method
-                ))),
-            };
-            let _ = req.response_tx.send(result);
+            let context = Arc::clone(&context);
+            tokio::spawn(async move {
+                let result = context.handle(&req.method, req.params).await;
+                let _ = req.response_tx.send(result);
+            });
         }
     })
 }

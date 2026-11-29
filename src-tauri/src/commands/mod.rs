@@ -1,4 +1,5 @@
 pub mod acp_config;
+pub mod acp_terminals;
 pub mod agents;
 pub mod ai;
 pub mod browser_frame;

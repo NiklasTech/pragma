@@ -45,6 +45,16 @@ describe("ToolCallTracker", () => {
     });
   });
 
+  it("adds the terminal a later report names to the running call", () => {
+    const tracker = new ToolCallTracker();
+    tracker.report(call("1", "Bash", '{"command":"npm test"}'), { tool_call_id: "1" });
+    expect(tracker.report(null, { tool_call_id: "1", terminals: ["term-1"] })).toMatchObject({
+      type: "tool-input-available",
+      input: { command: "npm test" },
+      toolMetadata: { terminals: ["term-1"] },
+    });
+  });
+
   it("adds a change that comes after the result to the finished call", () => {
     const tracker = new ToolCallTracker();
     tracker.report(call("1", "Edit", "{}"), { tool_call_id: "1", title: "Edit a.ts" });

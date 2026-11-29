@@ -51,6 +51,8 @@ const COMMANDS: &[&str] = &[
     "cli_acp_sign_in",
     "cli_acp_sign_in_methods",
     "cli_acp_stop_session",
+    "cli_acp_stop_terminal",
+    "cli_acp_terminal_output",
     "cli_chat_stream",
     "cli_check_all_statuses",
     "cli_install",

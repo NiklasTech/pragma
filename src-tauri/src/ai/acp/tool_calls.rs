@@ -73,6 +73,15 @@ pub fn diffs(contents: &[ToolCallContent]) -> Vec<ToolCallDiff> {
         .collect()
 }
 
+/// The terminals among a tool call's content that run its command.
+fn terminals(contents: &[ToolCallContent]) -> Vec<String> {
+    contents
+        .iter()
+        .filter(|content| content.kind == "terminal")
+        .filter_map(|content| content.terminal_id.clone().filter(|id| !id.is_empty()))
+        .collect()
+}
+
 fn locations(raw: &[Value]) -> Vec<ToolCallLocation> {
     raw.iter()
         .filter_map(|location| {
@@ -109,8 +118,13 @@ pub fn tool_call_chunk(report: ToolCallReport) -> StreamChunk {
             .as_deref()
             .map(locations)
             .unwrap_or_default(),
+        terminals: report.content.as_deref().map(terminals).unwrap_or_default(),
     };
-    if details.title.is_some() || !details.diffs.is_empty() || !details.locations.is_empty() {
+    if details.title.is_some()
+        || !details.diffs.is_empty()
+        || !details.locations.is_empty()
+        || !details.terminals.is_empty()
+    {
         chunk.tool_details = Some(vec![details]);
     }
 
@@ -296,6 +310,26 @@ mod tests {
                     line: None,
                 },
             ]
+        );
+    }
+
+    #[test]
+    fn terminal_content_names_the_terminals() {
+        let content: Vec<ToolCallContent> = serde_json::from_value(json!([
+            { "type": "terminal", "terminalId": "term-1" },
+            { "type": "terminal", "terminalId": "" },
+            { "type": "content", "content": { "type": "text", "text": "note" } }
+        ]))
+        .unwrap();
+        let chunk = tool_call_chunk(ToolCallReport {
+            status: Some("in_progress".to_string()),
+            content: Some(content),
+            ..report("call-9")
+        });
+
+        assert_eq!(
+            chunk.tool_details.unwrap()[0].terminals,
+            vec!["term-1".to_string()]
         );
     }
 
