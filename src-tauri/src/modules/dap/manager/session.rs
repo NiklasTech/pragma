@@ -7,6 +7,7 @@ use crate::modules::dap::types::{
 };
 use crate::modules::run::{parse_command, resolve_cwd};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
@@ -128,6 +129,7 @@ impl DapManager {
                 client.start_debugging_requests(),
             ))
         });
+        let ended = client.port().map(|_| Arc::new(AtomicBool::new(false)));
         let (initialized_tx, initialized_rx) = tokio::sync::oneshot::channel::<()>();
         let event_handle = tokio::spawn(Self::forward_events(
             self.app_handle.clone(),
@@ -135,6 +137,7 @@ impl DapManager {
             Arc::clone(&self.session),
             events,
             Some(initialized_tx),
+            ended.clone(),
         ));
         let log_handle = tokio::spawn(Self::forward_logs(
             self.app_handle.clone(),
@@ -187,6 +190,16 @@ impl DapManager {
                 children,
                 child_handle,
             }));
+        }
+
+        // The program can end before the handshake returns; then the session ends right away.
+        if ended.is_some_and(|ended| ended.load(Ordering::SeqCst)) {
+            let session = self.session.write().await.take();
+            if let Some(session) = session {
+                Self::stop_running_session(&session).await;
+            }
+            self.emit_status(DapSessionStatus::Stopped, Some(adapter), None);
+            return Ok(());
         }
 
         self.emit_status(DapSessionStatus::Running, Some(adapter), None);
@@ -302,7 +315,7 @@ impl DapManager {
         }
     }
 
-    async fn stop_running_session(session: &RunningSession) {
+    pub(super) async fn stop_running_session(session: &RunningSession) {
         session.children.stop_all().await;
         if let Some(handle) = &session.child_handle {
             handle.abort();
