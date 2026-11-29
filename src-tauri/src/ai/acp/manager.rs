@@ -201,6 +201,7 @@ impl AcpSessionManager {
                     Some(serde_json::json!({ "methodId": method_id })),
                     RequestOptions {
                         timeout_ms: Some(SIGN_IN_TIMEOUT_MS),
+                        ..Default::default()
                     },
                 )
                 .await?;
@@ -453,7 +454,10 @@ impl AcpSessionManager {
                 .request(
                     "session/prompt",
                     Some(serde_json::to_value(req).unwrap_or(Value::Null)),
-                    RequestOptions { timeout_ms: None },
+                    RequestOptions {
+                        no_timeout: true,
+                        ..Default::default()
+                    },
                 )
                 .await;
             match &result {
