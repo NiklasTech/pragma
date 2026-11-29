@@ -224,6 +224,23 @@ Pre-built installers for Windows, macOS and Linux are available on the [Releases
 
 Installed versions check for updates and can update themselves.
 
+### The `pragma` command
+
+Every installation comes with a `pragma` command for the terminal:
+
+```bash
+pragma .            # open the current folder
+pragma ~/code/app   # open another folder
+pragma --version
+pragma --help
+```
+
+- **Windows:** the installer adds Pragma's folder to your PATH. Open a new terminal after installing.
+- **Linux:** the .deb and .rpm packages install `/usr/bin/pragma`. The AppImage installs `~/.local/bin/pragma` when it first starts.
+- **macOS:** Pragma installs `~/.local/bin/pragma` when it first starts. If that folder is not on your shell's PATH yet, Pragma adds a block marked `# >>> pragma command >>>` to your shell profile (`~/.zprofile` for zsh). Open a new terminal afterwards.
+
+If you delete `~/.local/bin/pragma`, Pragma does not add it again. A `~/.local/bin/pragma` that Pragma did not create is left untouched.
+
 ## Build from source
 
 ### Prerequisites
@@ -302,7 +319,7 @@ pnpm exec vp run tauri build --bundles app --config '{"bundle":{"createUpdaterAr
 pnpm run install:local
 ```
 
-This builds the app bundle without updater artifacts, replaces `/Applications/Pragma.app` and installs the `pragma` command into `~/.local/bin`. It also works from a terminal inside a running Pragma; restart Pragma afterwards. An existing `~/.local/bin/pragma` that `install:local` did not create is left untouched. Other platforms are not supported yet.
+This builds the app bundle without updater artifacts and replaces `/Applications/Pragma.app`. It also works from a terminal inside a running Pragma; restart Pragma afterwards. The app installs [the `pragma` command](#the-pragma-command) when it starts. Other platforms are not supported yet.
 
 A local build keeps the version from `package.json`. Once a newer release exists, the updater offers it, and installing it replaces the local build.
 
@@ -311,7 +328,7 @@ A local build keeps the version from `package.json`. Once a newer release exists
 The [walkthrough](https://www.youtube.com/watch?v=KRmWK-zc-c8) takes a small app from an idea to a commit. It was recorded with Pragma 0.7, before the current design.
 
 1. Start Pragma and go through the onboarding. It is one page where you pick a theme, sign in to the coding CLIs you use or add an API key, and open a project folder.
-2. To open another folder later on macOS, you can also run `pragma .` in a terminal after `pnpm run install:local` (see [Install a local build](#install-a-local-build-macos)).
+2. To open another folder later, you can also run `pragma .` in a terminal (see [The `pragma` command](#the-pragma-command)).
 3. In the **Agents** tab, write one task per line on the start card, pick the agents that share them and press **Start**.
 4. Review what the agents changed, or switch to the **Code** tab with `Cmd/Ctrl + 2` to work on the code yourself.
 

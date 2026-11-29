@@ -26,6 +26,7 @@ pub mod pty_foreground;
 pub mod pty_terminate;
 pub mod pty_utf8;
 pub mod run;
+pub mod shell_command;
 pub mod shell_integration;
 pub mod stt;
 pub mod text_encoding;

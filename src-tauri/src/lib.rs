@@ -84,9 +84,13 @@ pub fn run() {
 
             // Load shell environment in the background so slow shells (e.g. PowerShell
             // on Windows with Defender/AMSI cold start) do not block Tauri setup.
-            std::thread::spawn(|| {
+            let app_data_dir = app.path().app_local_data_dir().ok();
+            std::thread::spawn(move || {
                 if let Err(e) = modules::env_loader::load_shell_env() {
                     log::warn!("failed to load shell environment: {e}");
+                }
+                if let Some(dir) = app_data_dir {
+                    modules::shell_command::install_on_start(&dir);
                 }
             });
 
