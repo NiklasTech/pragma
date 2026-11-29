@@ -181,6 +181,11 @@ impl AcpSessionManager {
                             write_text_file: true,
                         }),
                         terminal: true,
+                        // Claude then reports its commands' output like Codex does.
+                        meta: Some(serde_json::json!({
+                            "terminal_output": true,
+                            "terminal_output_delta": true,
+                        })),
                         ..Default::default()
                     },
                 })?),
