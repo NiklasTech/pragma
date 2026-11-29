@@ -18,6 +18,8 @@ export interface RuntimeInfo {
   version: string;
   available: boolean;
   daemon_error: string | null;
+  /** The runtime that answered, such as "OrbStack" or "context colima". */
+  endpoint: string | null;
   compose_available: boolean;
   compose_file: string | null;
   compose_project_name: string | null;
