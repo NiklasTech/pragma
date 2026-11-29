@@ -30,7 +30,10 @@ pub struct AcpClientConfig {
 
 #[derive(Debug, Clone, Default)]
 pub struct RequestOptions {
+    /// Replaces the client's request timeout.
     pub timeout_ms: Option<u64>,
+    /// Waits for the answer without a time limit, as a prompt turn runs as long as it takes.
+    pub no_timeout: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -186,7 +189,11 @@ impl AcpClient {
             .await
             .map_err(|_| AcpError::ConnectionClosed)?;
 
-        let timeout_ms = options.timeout_ms.or(self.inner.request_timeout_ms);
+        let timeout_ms = if options.no_timeout {
+            None
+        } else {
+            options.timeout_ms.or(self.inner.request_timeout_ms)
+        };
         match timeout_ms {
             Some(ms) => match timeout(Duration::from_millis(ms), rx).await {
                 Ok(Ok(result)) => result,
@@ -492,6 +499,44 @@ mod tests {
         assert_eq!(first.id, Some(Value::from(2u64)));
         assert_eq!(second.id, Some(Value::from(1u64)));
         assert!(matches!(second.body, JsonRpcResponseBody::Result(v) if v == "exited"));
+    }
+
+    #[tokio::test]
+    async fn a_request_without_time_limit_outlasts_the_request_timeout() {
+        let (client_read, mut server_write) = tokio::io::duplex(1024);
+        let (server_read, client_write) = tokio::io::duplex(1024);
+        let (client, _notifications, _reverse_requests) =
+            AcpClient::with_io(client_read, client_write, Some(50))
+                .await
+                .unwrap();
+
+        let turn = tokio::spawn(async move {
+            client
+                .request(
+                    "session/prompt",
+                    None,
+                    RequestOptions {
+                        no_timeout: true,
+                        ..Default::default()
+                    },
+                )
+                .await
+        });
+        let mut lines = BufReader::new(server_read).lines();
+        let request: JsonRpcRequest =
+            serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap();
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        let response = JsonRpcResponse {
+            jsonrpc: JSONRPC_VERSION.to_string(),
+            id: request.id,
+            body: JsonRpcResponseBody::Result(Value::from("end_turn")),
+        };
+        server_write
+            .write_all(format!("{}\n", serde_json::to_string(&response).unwrap()).as_bytes())
+            .await
+            .unwrap();
+
+        assert_eq!(turn.await.unwrap(), Ok(Value::from("end_turn")));
     }
 
     #[tokio::test]
