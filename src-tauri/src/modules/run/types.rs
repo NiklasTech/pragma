@@ -37,6 +37,42 @@ pub struct RunConfig {
     pub detect: Option<String>,
     #[serde(default)]
     pub debug: Option<DebugConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<RunKind>,
+}
+
+/// Whether a process keeps running (a dev server) or runs once (tests, a build).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RunKind {
+    Server,
+    Task,
+}
+
+impl RunKind {
+    /// Guesses from a script or target name: `dev`, `start`, `serve`, `watch` and the like keep
+    /// running, everything else (`test`, `build`, `lint`, ...) runs once.
+    pub fn for_name(name: &str) -> Self {
+        const SERVER_WORDS: [&str; 9] = [
+            "dev",
+            "start",
+            "serve",
+            "server",
+            "watch",
+            "preview",
+            "storybook",
+            "run",
+            "up",
+        ];
+        let server = name
+            .split([':', '-', '_', ' ', '/', '.'])
+            .any(|word| SERVER_WORDS.contains(&word.to_ascii_lowercase().as_str()));
+        if server {
+            Self::Server
+        } else {
+            Self::Task
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize)]

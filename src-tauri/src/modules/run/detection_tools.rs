@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use super::types::{DebugConfig, RunConfig};
+use super::types::{DebugConfig, RunConfig, RunKind};
 
 // Large Makefiles or justfiles would flood the suggestion list.
 const MAX_TARGETS: usize = 20;
@@ -25,6 +25,7 @@ fn suggestion(
     detect: &str,
     debug: Option<DebugConfig>,
 ) -> RunConfig {
+    let kind = Some(RunKind::for_name(&name));
     RunConfig {
         id: None,
         name,
@@ -36,6 +37,7 @@ fn suggestion(
         icon: Some(icon.to_string()),
         detect: Some(detect.to_string()),
         debug,
+        kind,
     }
 }
 

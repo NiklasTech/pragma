@@ -1,6 +1,7 @@
 mod cmdline;
 mod commands;
 mod detection;
+mod detection_js;
 mod detection_tools;
 mod manager;
 mod process;
@@ -13,7 +14,7 @@ pub use commands::{
     run_save_configs, run_start, run_stop, run_write,
 };
 pub use manager::RunManager;
-pub use types::{DebugConfig, RunConfig, RunStatus};
+pub use types::{DebugConfig, RunConfig, RunKind, RunStatus};
 
 #[doc(hidden)]
 pub use commands::{
