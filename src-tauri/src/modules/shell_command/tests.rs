@@ -56,7 +56,6 @@ fn the_first_start_installs_the_command_and_puts_it_on_the_path() {
     let script = std::fs::read_to_string(home.command()).unwrap();
     assert!(script.contains(MARKER));
     assert!(script.contains("APP='/Applications/Pragma.app'"));
-    #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(home.command())
@@ -162,7 +161,6 @@ fn each_shell_gets_its_own_profile() {
     }
 }
 
-#[cfg(unix)]
 #[test]
 fn the_command_runs_the_app_even_with_a_quote_in_its_path() {
     use std::os::unix::fs::PermissionsExt;
@@ -195,7 +193,6 @@ fn the_command_runs_the_app_even_with_a_quote_in_its_path() {
     assert!(String::from_utf8_lossy(&gone.stderr).contains("no longer exists"));
 }
 
-#[cfg(unix)]
 #[test]
 fn the_appimage_command_passes_version_through() {
     use std::os::unix::fs::PermissionsExt;

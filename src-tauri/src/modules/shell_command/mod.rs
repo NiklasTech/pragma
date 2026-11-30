@@ -122,5 +122,6 @@ pub fn install_on_start(app_data_dir: &Path) {
     }
 }
 
-#[cfg(test)]
+// The command exists only on macOS and Linux, and the tests use Unix paths.
+#[cfg(all(test, unix))]
 mod tests;
