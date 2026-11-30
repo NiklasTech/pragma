@@ -26,6 +26,13 @@ const LABELS: Record<string, { label: string; detailKey?: string }> = {
   browser_click: { label: "Click in browser", detailKey: "text" },
   browser_type: { label: "Type in browser", detailKey: "text" },
   browser_network: { label: "Check failed requests" },
+  process_list: { label: "List processes" },
+  process_start: { label: "Start process", detailKey: "name" },
+  process_stop: { label: "Stop process", detailKey: "name" },
+  process_restart: { label: "Restart process", detailKey: "name" },
+  process_output: { label: "Read process output", detailKey: "name" },
+  process_run_task: { label: "Run task", detailKey: "name" },
+  process_add: { label: "Add process", detailKey: "name" },
   ask_user: { label: "Ask you", detailKey: "question" },
   notify_user: { label: "Notify you", detailKey: "message" },
 };

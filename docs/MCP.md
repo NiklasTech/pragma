@@ -83,6 +83,20 @@ Agents reach only sessions of their own project.
 | `local_history`         | `path`, `entry?` | The file's versions Pragma knows (snapshots from saves in the editor and edits of Pragma's own agent, plus git commits); with `entry`, that version's diff. Changes a coding CLI writes itself have no snapshot |
 | `local_history_restore` | `path`, `entry`  | Restores the file to that version; follows the setting for edits                                                                                                                                                |
 
+### Processes
+
+The project's processes from the Processes view: saved run configurations and the detected servers and tasks. Starting, stopping, restarting, running a task and adding a process ask the user unless all agent actions are approved automatically.
+
+| Tool               | Arguments                             | What it does                                                                                                   |
+| ------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `process_list`     |                                       | Every process with its command, folder, server or task, and whether it runs                                    |
+| `process_start`    | `name`                                | Starts the process and returns right away; it shows in the Processes view                                      |
+| `process_stop`     | `name`                                | Stops the process and everything it started                                                                    |
+| `process_restart`  | `name`                                | Stops the process if it runs and starts it again                                                               |
+| `process_output`   | `name`, `lines?`, `contains?`         | The end of the output as plain text (100 lines by default, up to 500), optionally only lines containing a text |
+| `process_run_task` | `name`, `timeout_seconds?`            | Runs a task and waits for it (600 s by default, up to 840 s); returns the exit code and the last 60 lines      |
+| `process_add`      | `name`, `command`, `folder?`, `kind?` | Saves a new process in `.pragma/run.json`; the folder must be inside the project                               |
+
 ### The user
 
 | Tool          | Arguments             | What it does                                                                                                                                                                                             |

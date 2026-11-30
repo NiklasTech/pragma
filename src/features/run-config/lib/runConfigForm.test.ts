@@ -54,6 +54,11 @@ describe("configFromForm", () => {
     expect(config?.id).toBeTruthy();
   });
 
+  it("keeps a parent folder path instead of cutting its leading dot", () => {
+    const form = { ...emptyForm(), name: "x", command: "make", folder: "../shared" };
+    expect(configFromForm(form, null, []).config?.cwd).toBe("${workspaceRoot}/../shared");
+  });
+
   it("keeps an absolute folder as it is", () => {
     const form = { ...emptyForm(), name: "x", command: "make", folder: "/srv/app/" };
     expect(configFromForm(form, null, []).config?.cwd).toBe("/srv/app");

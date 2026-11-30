@@ -62,7 +62,8 @@ interface RunConfigActions {
   removeConfig: (id: string) => void;
   acceptDetectedConfig: (index: number) => void;
   rejectDetectedConfig: (index: number) => void;
-  startConfig: (config: RunConfig) => Promise<string | undefined>;
+  /** Starts the config in `rootPath`, the open folder by default. */
+  startConfig: (config: RunConfig, rootPath?: string) => Promise<string | undefined>;
   stopProcess: (processId: string) => Promise<void>;
   restartProcess: (processId: string) => Promise<void>;
   setActiveProcess: (processId: string | null) => void;
@@ -205,8 +206,8 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
       set({ detectedConfigs: detectedConfigs.filter((_, i) => i !== index) });
     },
 
-    startConfig: async (config) => {
-      const { workspaceRoot, processes } = get();
+    startConfig: async (config, rootPath) => {
+      const workspaceRoot = rootPath ?? get().workspaceRoot;
       if (!workspaceRoot) return undefined;
 
       const port = extractPort(config.command);
@@ -256,7 +257,7 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
         };
 
         set({
-          processes: [...processes, newProcess],
+          processes: [...get().processes, newProcess],
           activeProcessId: processId,
         });
 

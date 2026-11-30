@@ -85,7 +85,7 @@ export function configFromForm(
 
   const folder = form.folder
     .trim()
-    .replace(/^\.\/?/, "")
+    .replace(/^\.([\\/]|$)/, "")
     .replace(/[\\/]+$/, "");
   const cwd = !folder ? undefined : isAbsolute(folder) ? folder : `${ROOT}/${folder}`;
   return {
