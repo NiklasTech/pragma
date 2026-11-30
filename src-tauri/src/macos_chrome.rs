@@ -4,7 +4,6 @@ use tauri::{WebviewWindow, Window, WindowEvent};
 
 pub const HEADER_HEIGHT: f64 = 40.0;
 pub const TRAFFIC_LIGHT_X: f64 = 14.0;
-pub const TRAFFIC_LIGHT_Y: f64 = HEADER_HEIGHT - 16.0;
 
 /// The height of the webview header, which changes with density and UI scale.
 static HEADER_HEIGHT_PX: AtomicU32 = AtomicU32::new(HEADER_HEIGHT as u32);

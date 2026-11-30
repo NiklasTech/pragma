@@ -14,10 +14,6 @@ fn apply_window_chrome<'a, R: tauri::Runtime, M: Manager<R>>(
             .decorations(true)
             .title_bar_style(tauri::TitleBarStyle::Overlay)
             .hidden_title(true)
-            .traffic_light_position(tauri::LogicalPosition::new(
-                crate::macos_chrome::TRAFFIC_LIGHT_X,
-                crate::macos_chrome::TRAFFIC_LIGHT_Y,
-            ))
     }
     #[cfg(target_os = "windows")]
     {

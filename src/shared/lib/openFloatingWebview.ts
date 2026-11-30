@@ -1,6 +1,5 @@
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { LogicalPosition } from "@tauri-apps/api/dpi";
 import { getIsMac } from "@/shared/lib/shortcuts";
 
 export async function openFloatingWebview(options: {
@@ -41,7 +40,6 @@ export async function openFloatingWebview(options: {
       ? {
           titleBarStyle: "overlay",
           hiddenTitle: true,
-          trafficLightPosition: new LogicalPosition(16, 36),
         }
       : {}),
     resizable: true,
