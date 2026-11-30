@@ -2,6 +2,7 @@ mod cmdline;
 mod commands;
 mod detection;
 mod detection_js;
+mod detection_langs;
 mod detection_tools;
 mod manager;
 mod output_log;
