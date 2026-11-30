@@ -18,7 +18,7 @@ const COMPOSE_NAMES: [&str; 4] = [
 ];
 const JUST_KEYWORDS: [&str; 6] = ["set", "alias", "export", "import", "mod", "unexport"];
 
-fn suggestion(
+pub(super) fn suggestion(
     name: String,
     command: String,
     icon: &str,
@@ -42,7 +42,7 @@ fn suggestion(
 }
 
 /// Matches directory entries exactly, so case-insensitive file systems report the real name.
-fn first_existing<'a>(root: &Path, names: &[&'a str]) -> Option<(&'a str, String)> {
+pub(super) fn first_existing<'a>(root: &Path, names: &[&'a str]) -> Option<(&'a str, String)> {
     let entries: Vec<String> = std::fs::read_dir(root)
         .ok()?
         .filter_map(|e| e.ok())
@@ -291,6 +291,11 @@ fn indentation(line: &str) -> usize {
 
 /// Service names under the top-level `services:` key of a Compose file.
 fn compose_services(content: &str) -> Vec<String> {
+    section_keys(content, "services:")
+}
+
+/// The keys one level under a top-level YAML key such as `services:` or `tasks:`.
+pub(super) fn section_keys(content: &str, section: &str) -> Vec<String> {
     let mut services = Vec::new();
     let mut in_services = false;
     let mut service_indent: Option<usize> = None;
@@ -300,7 +305,7 @@ fn compose_services(content: &str) -> Vec<String> {
             continue;
         }
         if indentation(trimmed) == 0 {
-            in_services = trimmed.starts_with("services:");
+            in_services = trimmed.starts_with(section);
             service_indent = None;
             continue;
         }
