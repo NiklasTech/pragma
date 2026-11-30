@@ -62,6 +62,7 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
     let resizeObserver: ResizeObserver | null = null;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let unregisterOutput: (() => void) | null = null;
+    let disposeInput: (() => void) | null = null;
 
     async function setup() {
       if (!containerRef.current) return;
@@ -101,6 +102,21 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
       const processId = session.processId;
       if (!processId) return;
 
+      // The process runs in a terminal: keys answer its prompts, the view's size becomes its size.
+      // A hidden tab measures no real size; it sends its size once it is shown and fitted.
+      const sendSize = () => {
+        if (!containerRef.current?.checkVisibility()) return;
+        void invoke("run_resize", { processId, cols: t.cols, rows: t.rows }).catch(() => {});
+      };
+      const input = t.onData(
+        (data) => void invoke("run_write", { processId, data }).catch(() => {}),
+      );
+      const resize = t.onResize(sendSize);
+      disposeInput = () => {
+        input.dispose();
+        resize.dispose();
+      };
+
       unlistenOutput = await listen<RunOutputEvent>("run_output", (event) => {
         if (event.payload.process_id === processId) {
           t.write(event.payload.data);
@@ -121,6 +137,7 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
         return;
       }
       fit.fit();
+      sendSize();
 
       resizeObserver = new ResizeObserver(() => {
         if (resizeTimer) clearTimeout(resizeTimer);
@@ -143,6 +160,7 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
       void unlistenQuietly(unlistenOutput);
       void unlistenQuietly(unlistenStatus);
       resizeObserver?.disconnect();
+      disposeInput?.();
       unregisterOutput?.();
       termRef.current?.dispose();
       termRef.current = null;

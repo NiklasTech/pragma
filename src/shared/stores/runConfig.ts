@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { crossWindowSync } from "./sync/crossWindowSync";
-import { appendCapped, createRunOutputBatcher } from "./runOutput";
+import { appendCapped, createRunLineSplitter, createRunOutputBatcher } from "./runOutput";
 import { getWindowScope, isWorkspaceWindow } from "@/shared/lib/windowScope";
 
 export interface RunConfig {
@@ -358,8 +358,11 @@ export function initRunConfigListeners() {
     useRunConfigStore.getState().appendOutput(processId, lines);
   });
 
+  const lines = createRunLineSplitter();
+
   void listen<{ process_id: string; data: string }>("run_output", (event) => {
-    queueOutput(event.payload.process_id, event.payload.data);
+    const { process_id: processId, data } = event.payload;
+    for (const line of lines.push(processId, data)) queueOutput(processId, line);
   });
 
   void listen<{
@@ -367,6 +370,10 @@ export function initRunConfigListeners() {
     status: RunStatus;
     exit_code: number | null;
   }>("run_status_changed", (event) => {
+    const processId = event.payload.process_id;
+    if (event.payload.status !== "running") {
+      for (const line of lines.flush(processId)) queueOutput(processId, line);
+    }
     useRunConfigStore
       .getState()
       .setProcessStatus(event.payload.process_id, event.payload.status, event.payload.exit_code);

@@ -273,6 +273,8 @@ const COMMANDS: &[&str] = &[
     "run_save_configs",
     "run_start",
     "run_stop",
+    "run_write",
+    "run_resize",
     "search_workspace",
     "set_attention_badge",
     "set_onboarding_completed",

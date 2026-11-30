@@ -341,6 +341,8 @@ pub fn run() {
             modules::run::kill_process_by_port,
             modules::run::run_start,
             modules::run::run_stop,
+            modules::run::run_write,
+            modules::run::run_resize,
             modules::stt::stt_status,
             modules::stt::stt_download,
             modules::stt::stt_cancel_download,

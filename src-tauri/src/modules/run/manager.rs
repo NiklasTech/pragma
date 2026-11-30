@@ -1,12 +1,37 @@
 use std::collections::HashMap;
+use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use super::process::kill_process_group;
+use portable_pty::MasterPty;
+
+use super::process::kill_process_tree;
+
+/// The PTY a process runs in: input goes to its writer, the view's size to its master.
+pub(super) struct RunTerminal {
+    pub(super) master: Box<dyn MasterPty + Send>,
+    pub(super) writer: Box<dyn Write + Send>,
+}
 
 pub(super) struct RunInstance {
     pub(super) pgid: i32,
     pub(super) stop_requested: Arc<AtomicBool>,
+    pub(super) terminal: Option<Arc<Mutex<RunTerminal>>>,
+}
+
+impl RunInstance {
+    /// The process group in the PTY's foreground, which an interactive shell gives the command.
+    #[cfg(unix)]
+    pub(super) fn foreground_group(&self) -> Option<i32> {
+        let terminal = self.terminal.as_ref()?;
+        let terminal = terminal.lock().ok()?;
+        terminal.master.process_group_leader()
+    }
+
+    #[cfg(not(unix))]
+    pub(super) fn foreground_group(&self) -> Option<i32> {
+        None
+    }
 }
 
 pub struct RunManager {
@@ -30,7 +55,7 @@ impl RunManager {
         let processes = self.processes.lock().unwrap_or_else(|e| e.into_inner());
         for instance in processes.values() {
             instance.stop_requested.store(true, Ordering::SeqCst);
-            kill_process_group(instance.pgid);
+            kill_process_tree(instance.pgid, instance.foreground_group());
         }
     }
 }
@@ -63,6 +88,7 @@ mod tests {
                 RunInstance {
                     pgid: child.id() as i32,
                     stop_requested: Arc::clone(&stop_requested),
+                    terminal: None,
                 },
             );
             children.push(child);

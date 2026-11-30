@@ -1,18 +1,15 @@
-use std::io::{BufRead, BufReader};
-#[cfg(unix)]
-use std::os::unix::process::CommandExt;
-use std::process::{Child, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 #[cfg(windows)]
 use crate::platform::new_std_command;
-use crate::platform::{new_std_command_for_program, resolve_program};
+use portable_pty::Child;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::cmdline::{parse_command, resolve_cwd};
-use super::manager::RunManager;
+use super::cmdline::resolve_cwd;
+use super::manager::{RunManager, RunTerminal};
+use super::pty_spawn::{spawn, spawn_reader, RunPty};
 use super::types::{RunConfig, RunStatus};
 
 #[derive(Debug, Clone, Serialize)]
@@ -54,25 +51,29 @@ pub(super) fn emit_status(
     );
 }
 
+/// Ends the process and everything it started: its own group and the group an interactive shell
+/// put the command in (the PTY's foreground group).
 #[cfg(unix)]
-pub(super) fn set_process_group() -> std::io::Result<()> {
-    unsafe {
-        libc::setpgid(0, 0);
-    }
-    Ok(())
-}
-
-#[cfg(unix)]
-pub(super) fn kill_process_group(pgid: i32) {
-    unsafe {
-        libc::killpg(pgid, libc::SIGTERM);
-        std::thread::sleep(std::time::Duration::from_millis(200));
-        libc::killpg(pgid, libc::SIGKILL);
+pub(super) fn kill_process_tree(pgid: i32, foreground: Option<i32>) {
+    let groups: Vec<i32> = std::iter::once(pgid)
+        .chain(foreground.filter(|group| *group != pgid && *group > 1))
+        .filter(|group| *group > 1)
+        .collect();
+    for signal in [libc::SIGTERM, libc::SIGKILL] {
+        for group in &groups {
+            // SAFETY: plain signal delivery to process groups this process started.
+            unsafe {
+                libc::killpg(*group, signal);
+            }
+        }
+        if signal == libc::SIGTERM {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        }
     }
 }
 
 #[cfg(windows)]
-pub(super) fn kill_process_group(pgid: i32) {
+pub(super) fn kill_process_tree(pgid: i32, _foreground: Option<i32>) {
     // Use taskkill to terminate the process tree rooted at the given PID.
     // This is a pragmatic fallback until a JobObject-based implementation
     // is added for cleaner process-tree management.
@@ -81,53 +82,18 @@ pub(super) fn kill_process_group(pgid: i32) {
         .output();
 }
 
-pub(super) fn spawn_output_reader(
-    app: AppHandle,
-    process_id: String,
-    output: std::process::ChildStdout,
-) {
-    std::thread::spawn(move || {
-        let reader = BufReader::new(output);
-        for line in reader.lines().map_while(Result::ok) {
-            emit_output(&app, &process_id, format!("{line}\n"));
-        }
-    });
-}
-
-pub(super) fn spawn_error_reader(
-    app: AppHandle,
-    process_id: String,
-    output: std::process::ChildStderr,
-) {
-    std::thread::spawn(move || {
-        let reader = BufReader::new(output);
-        for line in reader.lines().map_while(Result::ok) {
-            emit_output(&app, &process_id, format!("{line}\n"));
-        }
-    });
-}
-
-fn build_child_command(config: &RunConfig, cwd: &str) -> Result<std::process::Command, String> {
-    let (program, args) = parse_command(&config.command);
-    let resolved_program =
-        resolve_program(&program).map_err(|e| format!("{e}. Command: {}", config.command))?;
-    let mut cmd = new_std_command_for_program(&resolved_program);
-    cmd.args(&args)
-        .current_dir(cwd)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .stdin(Stdio::null());
-
-    #[cfg(unix)]
-    unsafe {
-        cmd.pre_exec(set_process_group);
-    }
-
-    for (key, value) in &config.env {
-        cmd.env(key, value);
-    }
-
-    Ok(cmd)
+/// Hands a started PTY's output to the frontend and returns its terminal for input and resizing.
+pub(super) fn attach(
+    app: &AppHandle,
+    process_id: &str,
+    pty: RunPty,
+) -> (Box<dyn Child + Send + Sync>, i32, Arc<Mutex<RunTerminal>>) {
+    spawn_reader(app.clone(), process_id.to_string(), pty.reader);
+    let terminal = Arc::new(Mutex::new(RunTerminal {
+        master: pty.master,
+        writer: pty.writer,
+    }));
+    (pty.child, pty.pid, terminal)
 }
 
 fn restart_delay_ms(attempt: u32) -> u64 {
@@ -140,17 +106,20 @@ pub(super) fn wait_loop(
     workspace_root: String,
     config: RunConfig,
     process_id: String,
-    mut child: Child,
+    mut child: Box<dyn Child + Send + Sync>,
     stop_requested: Arc<AtomicBool>,
 ) {
     let mut attempt: u32 = 0;
 
     loop {
         let status = child.wait();
-        let exit_code = status.ok().and_then(|s| s.code());
+        let exit_code = status
+            .ok()
+            .map(|status| i32::try_from(status.exit_code()).unwrap_or(i32::MAX));
         let failed = exit_code != Some(0);
 
-        if !failed {
+        // A process the user stopped ends on a signal, which is not a failure.
+        if !failed || stop_requested.load(Ordering::SeqCst) {
             emit_status(&app, &process_id, RunStatus::Stopped, exit_code);
             break;
         }
@@ -160,7 +129,7 @@ pub(super) fn wait_loop(
             &app,
             &process_id,
             format!(
-                "Process exited with code {}\n",
+                "Process exited with code {}\r\n",
                 exit_code
                     .map(|c| c.to_string())
                     .unwrap_or_else(|| "unknown".to_string())
@@ -180,58 +149,43 @@ pub(super) fn wait_loop(
         }
 
         let cwd = resolve_cwd(config.cwd.as_deref(), &workspace_root);
-        let mut cmd = match build_child_command(&config, &cwd) {
-            Ok(cmd) => cmd,
+        let pty = match spawn(&config, &cwd) {
+            Ok(pty) => pty,
             Err(e) => {
                 emit_status(&app, &process_id, RunStatus::Failed, None);
                 emit_output(
                     &app,
                     &process_id,
-                    format!("Failed to restart process: {e}\n"),
+                    format!("Failed to restart process: {e}\r\n"),
                 );
                 break;
             }
         };
+        let mut new_child = pty.child;
+        let new_pgid = pty.pid;
+        let state = app.state::<RunManager>();
+        let mut processes = state.processes.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(instance) = processes.get_mut(&process_id) else {
+            // Process was stopped while sleeping; kill the orphan we just spawned.
+            drop(processes);
+            let _ = new_child.kill();
+            let _ = new_child.wait();
+            break;
+        };
+        let (new_child, _, terminal) = attach(
+            &app,
+            &process_id,
+            RunPty {
+                child: new_child,
+                ..pty
+            },
+        );
+        instance.pgid = new_pgid;
+        instance.terminal = Some(terminal);
+        drop(processes);
 
-        match cmd.spawn() {
-            Ok(mut new_child) => {
-                let new_pgid = new_child.id() as i32;
-                let state = app.state::<RunManager>();
-                let mut processes = state.processes.lock().unwrap_or_else(|e| e.into_inner());
-                if let Some(instance) = processes.get_mut(&process_id) {
-                    instance.pgid = new_pgid;
-                } else {
-                    // Process was stopped while sleeping; kill the orphan we just spawned.
-                    let _ = new_child.kill();
-                    let _ = new_child.wait();
-                    break;
-                }
-                drop(processes);
-
-                let stdout = match new_child.stdout.take() {
-                    Some(out) => out,
-                    None => break,
-                };
-                let stderr = match new_child.stderr.take() {
-                    Some(err) => err,
-                    None => break,
-                };
-
-                emit_status(&app, &process_id, RunStatus::Running, None);
-                spawn_output_reader(app.clone(), process_id.clone(), stdout);
-                spawn_error_reader(app.clone(), process_id.clone(), stderr);
-                child = new_child;
-            }
-            Err(e) => {
-                emit_status(&app, &process_id, RunStatus::Failed, None);
-                emit_output(
-                    &app,
-                    &process_id,
-                    format!("Failed to restart process: {e}\n"),
-                );
-                break;
-            }
-        }
+        emit_status(&app, &process_id, RunStatus::Running, None);
+        child = new_child;
     }
 }
 
