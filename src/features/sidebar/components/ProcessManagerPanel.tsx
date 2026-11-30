@@ -4,7 +4,10 @@ import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowClockwise,
   Circle,
+  Copy,
+  PencilSimple,
   Play,
+  Plus,
   Spinner,
   Stop,
   Terminal,
@@ -29,6 +32,7 @@ import {
 import { otherRepositoryProcesses, repositoryProcesses } from "@/shared/stores/runProcesses";
 import { OtherRepositoryProcesses } from "./OtherRepositoryProcesses";
 import { DetectedConfigs } from "./DetectedConfigs";
+import { useRunConfigDialog } from "@/features/run-config/components";
 import { findConfigStatus } from "./processConfigs";
 
 function StatusDot({ status }: { status: RunStatus }) {
@@ -87,6 +91,8 @@ function SavedConfigRow({
   onToggleAutoRestart,
   onRemove,
   onOpenLogs,
+  onEdit,
+  onDuplicate,
 }: {
   config: RunConfig;
   status: RunStatus;
@@ -98,6 +104,8 @@ function SavedConfigRow({
   onToggleAutoRestart: () => void;
   onRemove: () => void;
   onOpenLogs: () => void;
+  onEdit: () => void;
+  onDuplicate: () => void;
 }) {
   const isRunning = status === "running";
   const isActive = processId !== undefined && activeProcessId === processId;
@@ -137,6 +145,8 @@ function SavedConfigRow({
             <ProcessActionButton icon={Play} title="Start" busy={false} onClick={onStart} />
           )}
           <ProcessActionButton icon={Terminal} title="Logs" busy={false} onClick={onOpenLogs} />
+          <ProcessActionButton icon={PencilSimple} title="Edit" busy={false} onClick={onEdit} />
+          <ProcessActionButton icon={Copy} title="Duplicate" busy={false} onClick={onDuplicate} />
           <ProcessActionButton icon={Trash} title="Remove" busy={false} onClick={onRemove} />
         </div>
         <label className="flex items-center gap-1.5 text-ui-xs text-fg-muted">
@@ -217,6 +227,8 @@ export function ProcessManagerPanel() {
     addRunSession(process.id, process.configName, process.command, resolveDefaultTerminalPanelId());
   };
 
+  const configDialog = useRunConfigDialog();
+
   const startAndShow = async (config: RunConfig) => {
     const processId = await startConfig(config);
     if (!processId) return;
@@ -237,21 +249,34 @@ export function ProcessManagerPanel() {
             : undefined
         }
         actions={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Refresh"
-            onClick={refresh}
-            disabled={isDetecting}
-            title="Refresh"
-            className="text-fg-muted sm:size-7"
-          >
-            {isDetecting ? (
-              <Spinner size={12} className="animate-spin" />
-            ) : (
-              <ArrowClockwise size={12} />
-            )}
-          </Button>
+          <>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Add process"
+              onClick={configDialog.openAdd}
+              disabled={!workspaceRoot}
+              title="Add process"
+              className="text-fg-muted sm:size-7"
+            >
+              <Plus size={12} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Refresh"
+              onClick={refresh}
+              disabled={isDetecting}
+              title="Refresh"
+              className="text-fg-muted sm:size-7"
+            >
+              {isDetecting ? (
+                <Spinner size={12} className="animate-spin" />
+              ) : (
+                <ArrowClockwise size={12} />
+              )}
+            </Button>
+          </>
         }
       />
 
@@ -289,7 +314,7 @@ export function ProcessManagerPanel() {
                   <PanelEmptyState
                     icon={Terminal}
                     title="No processes configured"
-                    description="Detected configs will appear above, or add a run configuration manually."
+                    description="Pick a detected one above, or add your own with the + button."
                     className="py-4"
                   />
                 ) : (
@@ -311,6 +336,8 @@ export function ProcessManagerPanel() {
                             updateConfig(config.id, { autoRestart: !config.autoRestart })
                           }
                           onRemove={() => config.id && removeConfig(config.id)}
+                          onEdit={() => configDialog.openEdit(config)}
+                          onDuplicate={() => configDialog.openDuplicate(config)}
                           onOpenLogs={() => {
                             if (processId) {
                               setActiveProcess(processId);
@@ -342,6 +369,7 @@ export function ProcessManagerPanel() {
           />
         </div>
       </ScrollArea>
+      {configDialog.dialog}
     </div>
   );
 }
