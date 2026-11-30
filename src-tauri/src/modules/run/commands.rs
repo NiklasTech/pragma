@@ -8,10 +8,8 @@ use portable_pty::PtySize;
 use tauri::{AppHandle, State};
 
 use super::cmdline::resolve_cwd;
-use super::detection::{
-    detect_package_json_suggestions, detect_python_suggestion, detect_tauri_suggestion,
-    detect_vite_suggestion,
-};
+use super::detection::{detect_python_suggestion, detect_tauri_suggestion, detect_vite_suggestion};
+use super::detection_js::detect_js_suggestions;
 use super::detection_tools::{
     detect_cargo_suggestions, detect_compose_suggestions, detect_go_suggestions,
     detect_just_suggestions, detect_make_suggestions,
@@ -61,7 +59,7 @@ pub fn run_detect_configs(workspace_root: String) -> Result<Vec<RunConfig>, Stri
     }
 
     let mut suggestions = Vec::new();
-    suggestions.extend(detect_package_json_suggestions(&workspace_root));
+    suggestions.extend(detect_js_suggestions(&workspace_root));
 
     if let Some(s) = detect_vite_suggestion(&workspace_root) {
         suggestions.push(s);

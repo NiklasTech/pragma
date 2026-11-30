@@ -16,6 +16,8 @@ export interface RunConfig {
   autoRestart: boolean;
   icon?: string;
   detect?: string;
+  /** A server keeps running; a task (tests, a build) runs once. */
+  kind?: "server" | "task";
   debug?: {
     adapter: string;
     request?: "launch" | "attach";

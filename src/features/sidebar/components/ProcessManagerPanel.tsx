@@ -5,7 +5,6 @@ import {
   ArrowClockwise,
   Circle,
   Play,
-  Plus,
   Spinner,
   Stop,
   Terminal,
@@ -29,6 +28,8 @@ import {
 } from "@/shared/stores/runConfig";
 import { otherRepositoryProcesses, repositoryProcesses } from "@/shared/stores/runProcesses";
 import { OtherRepositoryProcesses } from "./OtherRepositoryProcesses";
+import { DetectedConfigs } from "./DetectedConfigs";
+import { findConfigStatus } from "./processConfigs";
 
 function StatusDot({ status }: { status: RunStatus }) {
   const colorClass =
@@ -72,52 +73,6 @@ function ProcessActionButton({
     >
       {busy ? <Spinner size={12} className="animate-spin" /> : <Icon size={12} />}
     </Button>
-  );
-}
-
-function DetectedConfigRow({
-  config,
-  onAccept,
-  onReject,
-}: {
-  config: RunConfig;
-  onAccept: () => void;
-  onReject: () => void;
-}) {
-  return (
-    <div className="group flex items-center justify-between gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-ui-sm font-medium text-fg-default">{config.name}</span>
-        <span className="truncate text-ui-xs text-fg-muted" title={config.command}>
-          {config.command}
-        </span>
-        {config.detect && (
-          <span className="text-ui-xs text-fg-subtle">Detected: {config.detect}</span>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-0.5">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Add process"
-          onClick={onAccept}
-          title="Add process"
-          className="text-fg-muted hover:text-status-success"
-        >
-          <Plus size={12} weight="bold" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Ignore suggestion"
-          onClick={onReject}
-          title="Ignore suggestion"
-          className="text-fg-muted hover:text-status-error"
-        >
-          <Trash size={12} />
-        </Button>
-      </div>
-    </div>
   );
 }
 
@@ -197,28 +152,6 @@ function SavedConfigRow({
   );
 }
 
-function findConfigStatus(
-  config: RunConfig,
-  processes: RunProcess[],
-): { status: RunStatus; processId: string | undefined } {
-  const matches = processes.filter((p) => p.configName === config.name);
-  if (matches.length === 0) {
-    return { status: "stopped", processId: undefined };
-  }
-
-  const running = matches.find((p) => p.status === "running");
-  if (running) {
-    return { status: "running", processId: running.id };
-  }
-
-  const failed = matches.find((p) => p.status === "failed");
-  if (failed) {
-    return { status: "failed", processId: failed.id };
-  }
-
-  return { status: "stopped", processId: matches[matches.length - 1]?.id };
-}
-
 export function ProcessManagerPanel() {
   const {
     configs,
@@ -284,6 +217,13 @@ export function ProcessManagerPanel() {
     addRunSession(process.id, process.configName, process.command, resolveDefaultTerminalPanelId());
   };
 
+  const startAndShow = async (config: RunConfig) => {
+    const processId = await startConfig(config);
+    if (!processId) return;
+    if (terminal.mode === "hidden") setTerminalMode("docked-bottom");
+    addRunSession(processId, config.name, config.command, resolveDefaultTerminalPanelId());
+  };
+
   const refresh = () => {
     void detectConfigs();
   };
@@ -329,26 +269,14 @@ export function ProcessManagerPanel() {
             />
           ) : (
             <>
-              {detectedConfigs.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between px-1">
-                    <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-                      Detected
-                    </span>
-                    <span className="text-ui-xs text-fg-muted">{detectedConfigs.length}</span>
-                  </div>
-                  <div className="space-y-0.5">
-                    {detectedConfigs.map((config, index) => (
-                      <DetectedConfigRow
-                        key={`detected-${config.name}`}
-                        config={config}
-                        onAccept={() => acceptDetectedConfig(index)}
-                        onReject={() => rejectDetectedConfig(index)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <DetectedConfigs
+                configs={detectedConfigs}
+                processes={ownProcesses}
+                onRun={(config) => void startAndShow(config)}
+                onStop={(processId) => void stopProcess(processId)}
+                onAccept={acceptDetectedConfig}
+                onReject={rejectDetectedConfig}
+              />
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between px-1">
@@ -375,20 +303,7 @@ export function ProcessManagerPanel() {
                           status={status}
                           activeProcessId={activeProcessId}
                           processId={processId}
-                          onStart={async () => {
-                            const processId = await startConfig(config);
-                            if (processId) {
-                              if (terminal.mode === "hidden") {
-                                setTerminalMode("docked-bottom");
-                              }
-                              addRunSession(
-                                processId,
-                                config.name,
-                                config.command,
-                                resolveDefaultTerminalPanelId(),
-                              );
-                            }
-                          }}
+                          onStart={() => void startAndShow(config)}
                           onStop={() => processId && stopProcess(processId)}
                           onRestart={() => processId && restartProcess(processId)}
                           onToggleAutoRestart={() =>
