@@ -1,15 +1,6 @@
 import { spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { homedir } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { existsSync, renameSync, rmSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -20,11 +11,6 @@ const bundle = join(targetDir, "release/bundle/macos/Pragma.app");
 const target = "/Applications/Pragma.app";
 const staging = "/Applications/.Pragma.app.staging";
 const previous = "/Applications/.Pragma.app.previous";
-
-const shimSource = join(__dirname, "macos/pragma");
-const shimMarker = "pragma-cli-shim";
-const binDir = join(homedir(), ".local/bin");
-const shimTarget = join(binDir, "pragma");
 
 function fail(message) {
   console.error(`\ninstall:local: ${message}`);
@@ -66,25 +52,7 @@ function installApp() {
   }
   rmSync(previous, { recursive: true, force: true });
   console.log(`\nInstalled ${target}. Restart Pragma if it is running.`);
-}
-
-function installShim() {
-  if (existsSync(shimTarget) && !readFileSync(shimTarget, "utf-8").includes(shimMarker)) {
-    console.warn(
-      `Skipped the pragma command: ${shimTarget} exists and was not created by install:local.`,
-    );
-    return;
-  }
-  mkdirSync(binDir, { recursive: true });
-  writeFileSync(shimTarget, readFileSync(shimSource, "utf-8"));
-  chmodSync(shimTarget, 0o755);
-  console.log(`Installed the pragma command at ${shimTarget}.`);
-
-  const pathEntries = (process.env.PATH ?? "").split(delimiter);
-  if (!pathEntries.includes(binDir)) {
-    console.log(`${binDir} is not on your PATH. Add this line to your shell profile:`);
-    console.log('  export PATH="$HOME/.local/bin:$PATH"');
-  }
+  console.log("Pragma installs the pragma command into ~/.local/bin when it starts.");
 }
 
 if (process.platform !== "darwin") {
@@ -101,4 +69,3 @@ try {
     `could not install into /Applications: ${error instanceof Error ? error.message : String(error)}`,
   );
 }
-installShim();

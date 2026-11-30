@@ -1,5 +1,13 @@
 use crate::platform::new_std_command;
 use std::path::Path;
+use std::sync::OnceLock;
+
+static LOGIN_SHELL_PATH: OnceLock<String> = OnceLock::new();
+
+/// The login shell's own PATH, before Pragma appended its extra folders.
+pub fn login_shell_path() -> Option<&'static str> {
+    LOGIN_SHELL_PATH.get().map(String::as_str)
+}
 
 #[cfg(unix)]
 const SHELL_ENVS_TO_IMPORT: &[&str] = &[
@@ -125,6 +133,7 @@ pub fn load_shell_env() -> Result<(), String> {
                 match key {
                     "PATH" => {
                         if !value.is_empty() {
+                            let _ = LOGIN_SHELL_PATH.set(value.to_string());
                             std::env::set_var(key, value);
                         }
                     }
