@@ -10,6 +10,7 @@ export interface RunConfigForm {
   /** One `KEY=value` per line. */
   env: string;
   kind: "server" | "task";
+  autostart: boolean;
   autoRestart: boolean;
 }
 
@@ -22,6 +23,7 @@ export function emptyForm(): RunConfigForm {
     folder: "",
     env: "",
     kind: "server",
+    autostart: false,
     autoRestart: false,
   };
 }
@@ -37,6 +39,7 @@ export function formFromConfig(config: RunConfig): RunConfigForm {
       .map(([key, value]) => `${key}=${value}`)
       .join("\n"),
     kind: config.kind ?? "server",
+    autostart: config.autostart,
     autoRestart: config.autoRestart,
   };
 }
@@ -94,7 +97,7 @@ export function configFromForm(
       cwd,
       env,
       kind: form.kind,
-      autostart: base?.autostart ?? false,
+      autostart: form.autostart,
       autoRestart: form.autoRestart,
     },
     errors,
