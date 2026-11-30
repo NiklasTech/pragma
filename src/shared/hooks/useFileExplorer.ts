@@ -6,6 +6,7 @@ import { useFileExplorerStore, type FileSystemNode } from "@/shared/stores/fileE
 import { useEditorStore } from "@/shared/stores/editor";
 import { useEditorPanelId } from "@/shared/hooks/useEditorPanelId";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
+import { autostartProcesses } from "@/shared/stores/runAutostart";
 import { useGitStore } from "@/shared/stores/git";
 import { useDockerStore } from "@/shared/stores/docker";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
@@ -102,7 +103,7 @@ export function useFileExplorer() {
       const git = useGitStore.getState();
       if (git.repoPath !== rootPath) git.setRepoPath(rootPath);
       useDockerStore.getState().setWorkspaceRoot(rootPath);
-      void runConfig.loadConfigs();
+      void runConfig.loadConfigs().then(() => autostartProcesses(rootPath));
       void runConfig.detectConfigs();
     }
   }, [rootPath]);

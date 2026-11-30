@@ -146,14 +146,24 @@ export function RunConfigDialog({
                 { value: "task", label: "Task" },
               ]}
             />
-            <label className="flex items-center gap-2 text-ui-sm text-fg-default">
-              <Switch
-                size="sm"
-                checked={form.autoRestart}
-                onCheckedChange={(checked) => update("autoRestart", checked)}
-              />
-              Restart on crash
-            </label>
+            <div className="flex items-center gap-4">
+              <label className="flex items-center gap-2 text-ui-sm text-fg-default">
+                <Switch
+                  size="sm"
+                  checked={form.autostart}
+                  onCheckedChange={(checked) => update("autostart", checked)}
+                />
+                Start with project
+              </label>
+              <label className="flex items-center gap-2 text-ui-sm text-fg-default">
+                <Switch
+                  size="sm"
+                  checked={form.autoRestart}
+                  onCheckedChange={(checked) => update("autoRestart", checked)}
+                />
+                Restart on crash
+              </label>
+            </div>
           </div>
           <DialogFooter className="mt-4">
             <Button type="button" variant="outline" onClick={onClose}>

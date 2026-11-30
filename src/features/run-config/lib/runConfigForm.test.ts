@@ -22,6 +22,7 @@ describe("formFromConfig", () => {
       folder: "apps/web",
       env: "PORT=3000\nDEBUG=a=b",
       kind: "server",
+      autostart: true,
       autoRestart: false,
     });
   });
