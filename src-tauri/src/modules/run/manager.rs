@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use portable_pty::MasterPty;
 
+use super::output_log::OutputLogs;
 use super::process::kill_process_tree;
 
 /// The PTY a process runs in: input goes to its writer, the view's size to its master.
@@ -36,6 +37,7 @@ impl RunInstance {
 
 pub struct RunManager {
     pub(super) processes: Mutex<HashMap<String, RunInstance>>,
+    pub(super) output: Mutex<OutputLogs>,
 }
 
 impl Default for RunManager {
@@ -48,6 +50,7 @@ impl RunManager {
     pub fn new() -> Self {
         Self {
             processes: Mutex::new(HashMap::new()),
+            output: Mutex::new(OutputLogs::default()),
         }
     }
 

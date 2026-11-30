@@ -275,6 +275,7 @@ const COMMANDS: &[&str] = &[
     "run_stop",
     "run_write",
     "run_resize",
+    "run_output_snapshot",
     "search_workspace",
     "set_attention_badge",
     "set_onboarding_completed",

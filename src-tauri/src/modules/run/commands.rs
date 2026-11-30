@@ -15,6 +15,7 @@ use super::detection_tools::{
     detect_just_suggestions, detect_make_suggestions,
 };
 use super::manager::{RunInstance, RunManager};
+use super::output_log::OutputSnapshot;
 use super::process::{attach, emit_output, emit_status, kill_process_tree, wait_loop};
 use super::pty_spawn::spawn;
 use super::types::{RunConfig, RunConfigFile, RunStatus};
@@ -176,6 +177,16 @@ pub fn run_stop(state: State<'_, RunManager>, process_id: String) -> Result<(), 
         kill_process_tree(instance.pgid, instance.foreground_group());
     }
     Ok(())
+}
+
+/// The output a process printed so far, for a run tab that opens after it started.
+#[tauri::command(async)]
+pub fn run_output_snapshot(
+    state: State<'_, RunManager>,
+    process_id: String,
+) -> Result<OutputSnapshot, String> {
+    let output = state.output.lock().map_err(|e| e.to_string())?;
+    Ok(output.snapshot(&process_id))
 }
 
 const MAX_INPUT_BYTES: usize = 64 * 1024;

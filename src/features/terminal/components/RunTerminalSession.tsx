@@ -24,10 +24,13 @@ import { TerminalFindBar } from "./TerminalFindBar";
 import { pathLinkProvider, urlLinkHandler } from "@/features/terminal/lib/terminalLinkProvider";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
+import { useRunConfigStore } from "@/shared/stores/runConfig";
+import { createRunOutputReplay } from "../runOutputReplay";
 
 interface RunOutputEvent {
   process_id: string;
   data: string;
+  seq: number;
 }
 
 interface RunStatusEvent {
@@ -117,20 +120,30 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
         resize.dispose();
       };
 
+      const output = createRunOutputReplay((data) => t.write(data));
+      let statusShown = false;
+      const showStatus = (status: string, exitCode: number | null) => {
+        statusShown = true;
+        const codeText = exitCode !== null ? ` (exit code ${exitCode})` : "";
+        t.writeln(`\r\n[process ${status}${codeText}]`);
+      };
+
       unlistenOutput = await listen<RunOutputEvent>("run_output", (event) => {
         if (event.payload.process_id === processId) {
-          t.write(event.payload.data);
+          output.live(event.payload);
         }
       });
 
       unlistenStatus = await listen<RunStatusEvent>("run_status_changed", (event) => {
         if (event.payload.process_id === processId) {
-          const { status, exit_code } = event.payload;
-          const codeText = exit_code !== null ? ` (exit code ${exit_code})` : "";
-          t.writeln(`\r\n[process ${status}${codeText}]`);
+          showStatus(event.payload.status, event.payload.exit_code);
         }
       });
 
+      // Output from before the tab listened, e.g. a task that already finished.
+      const snapshot = await invoke<{ data: string; seq: number }>("run_output_snapshot", {
+        processId,
+      }).catch(() => ({ data: "", seq: 0 }));
       if (disposed) {
         void unlistenQuietly(unlistenOutput);
         void unlistenQuietly(unlistenStatus);
@@ -138,6 +151,11 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
       }
       fit.fit();
       sendSize();
+      output.replay(snapshot);
+      const ended = useRunConfigStore.getState().processes.find((p) => p.id === processId);
+      if (!statusShown && ended && ended.status !== "running") {
+        showStatus(ended.status, ended.exitCode);
+      }
 
       resizeObserver = new ResizeObserver(() => {
         if (resizeTimer) clearTimeout(resizeTimer);
