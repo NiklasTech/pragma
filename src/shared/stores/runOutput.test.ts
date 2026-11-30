@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { appendCapped, createRunOutputBatcher } from "./runOutput";
+import { appendCapped, createRunLineSplitter, createRunOutputBatcher } from "./runOutput";
 
 describe("appendCapped", () => {
   it("appends while below the limit", () => {
@@ -50,5 +50,29 @@ describe("createRunOutputBatcher", () => {
     vi.runAllTimers();
 
     expect(flush).toHaveBeenNthCalledWith(2, "p1", ["b"]);
+  });
+});
+
+describe("createRunLineSplitter", () => {
+  const ESC = String.fromCharCode(0x1b);
+
+  it("waits for the end of a line and strips colors", () => {
+    const lines = createRunLineSplitter();
+    expect(lines.push("p", `${ESC}[32mready${ESC}[0m in 120 `)).toEqual([]);
+    expect(lines.push("p", "ms\r\nnext")).toEqual(["ready in 120 ms"]);
+    expect(lines.flush("p")).toEqual(["next"]);
+    expect(lines.flush("p")).toEqual([]);
+  });
+
+  it("keeps only the last redraw of a progress line", () => {
+    const lines = createRunLineSplitter();
+    expect(lines.push("p", "10%\r50%\r100%\r\n")).toEqual(["100%"]);
+  });
+
+  it("keeps each process's unfinished line apart", () => {
+    const lines = createRunLineSplitter();
+    lines.push("a", "from a");
+    expect(lines.push("b", "from b\n")).toEqual(["from b"]);
+    expect(lines.push("a", "\n")).toEqual(["from a"]);
   });
 });

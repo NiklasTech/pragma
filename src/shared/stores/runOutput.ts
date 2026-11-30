@@ -1,3 +1,5 @@
+import { stripAnsi } from "@/shared/lib/ansi";
+
 export const MAX_RUN_OUTPUT_LINES = 5000;
 
 const FLUSH_INTERVAL_MS = 50;
@@ -31,5 +33,27 @@ export function createRunOutputBatcher(
     if (lines) lines.push(line);
     else pending.set(processId, [line]);
     timer ??= setTimeout(flushAll, FLUSH_INTERVAL_MS);
+  };
+}
+
+/** Turns a process's terminal output into plain lines; an unfinished line waits for the rest. */
+export function createRunLineSplitter() {
+  const partial = new Map<string, string>();
+  // A carriage return redraws the line (progress bars): only the text after the last one stays.
+  const toLine = (raw: string) => {
+    const text = stripAnsi(raw).replace(/\r+$/, "");
+    return text.slice(text.lastIndexOf("\r") + 1);
+  };
+  return {
+    push(processId: string, data: string): string[] {
+      const parts = ((partial.get(processId) ?? "") + data).split("\n");
+      partial.set(processId, parts.pop() ?? "");
+      return parts.map(toLine);
+    },
+    flush(processId: string): string[] {
+      const rest = partial.get(processId);
+      partial.delete(processId);
+      return rest ? [toLine(rest)] : [];
+    },
   };
 }

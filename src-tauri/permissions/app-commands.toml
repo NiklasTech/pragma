@@ -275,6 +275,8 @@ permissions = [
   "allow-run-save-configs",
   "allow-run-start",
   "allow-run-stop",
+  "allow-run-write",
+  "allow-run-resize",
   "allow-search-workspace",
   "allow-set-attention-badge",
   "allow-set-onboarding-completed",

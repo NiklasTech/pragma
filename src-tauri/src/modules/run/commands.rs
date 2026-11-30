@@ -1,15 +1,13 @@
+use std::io::Write;
 use std::path::Path;
-use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use crate::modules::workspace_trust::require_trusted;
-use crate::platform::{new_std_command_for_program, resolve_program};
-#[cfg(unix)]
-use std::os::unix::process::CommandExt;
+use portable_pty::PtySize;
 use tauri::{AppHandle, State};
 
-use super::cmdline::{parse_command, resolve_cwd};
+use super::cmdline::resolve_cwd;
 use super::detection::{
     detect_package_json_suggestions, detect_python_suggestion, detect_tauri_suggestion,
     detect_vite_suggestion,
@@ -19,12 +17,8 @@ use super::detection_tools::{
     detect_just_suggestions, detect_make_suggestions,
 };
 use super::manager::{RunInstance, RunManager};
-#[cfg(unix)]
-use super::process::set_process_group;
-use super::process::{
-    emit_output, emit_status, kill_process_group, spawn_error_reader, spawn_output_reader,
-    wait_loop,
-};
+use super::process::{attach, emit_output, emit_status, kill_process_tree, wait_loop};
+use super::pty_spawn::spawn;
 use super::types::{RunConfig, RunConfigFile, RunStatus};
 
 #[tauri::command(async)]
@@ -134,49 +128,12 @@ pub fn run_start(
     require_trusted(&app, &workspace_root, "run configurations")?;
     let process_id = uuid::Uuid::new_v4().to_string();
     let cwd = resolve_cwd(config.cwd.as_deref(), &workspace_root);
-    let (program, args) = parse_command(&config.command);
-
-    if program.is_empty() {
+    if config.command.trim().is_empty() {
         return Err("Empty command".to_string());
     }
 
-    let resolved_program =
-        resolve_program(&program).map_err(|e| format!("{e}. Command: {}", config.command))?;
-
-    let mut cmd = new_std_command_for_program(&resolved_program);
-    cmd.args(&args)
-        .current_dir(&cwd)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .stdin(Stdio::null());
-
-    // Set up process group so we can kill the whole tree later
-    #[cfg(unix)]
-    unsafe {
-        cmd.pre_exec(set_process_group);
-    }
-
-    for (key, value) in &config.env {
-        cmd.env(key, value);
-    }
-
-    let mut child = cmd.spawn().map_err(|e| {
-        let path = std::env::var("PATH").unwrap_or_else(|_| String::from("<not set>"));
-        format!(
-            "Failed to start process: {e}\nResolved program: {}\nPATH: {path}",
-            resolved_program.display()
-        )
-    })?;
-
-    // Get the process group ID (same as child PID on Unix since we called setpgid)
-    #[cfg(unix)]
-    let pgid = child.id() as i32;
-    #[cfg(windows)]
-    let pgid = child.id() as i32;
-
-    let stdout = child.stdout.take().ok_or("Failed to capture stdout")?;
-    let stderr = child.stderr.take().ok_or("Failed to capture stderr")?;
-
+    let pty = spawn(&config, &cwd)?;
+    let (child, pgid, terminal) = attach(&app, &process_id, pty);
     let stop_requested = Arc::new(AtomicBool::new(false));
 
     {
@@ -186,18 +143,16 @@ pub fn run_start(
             RunInstance {
                 pgid,
                 stop_requested: stop_requested.clone(),
+                terminal: Some(terminal),
             },
         );
     }
-
-    spawn_output_reader(app.clone(), process_id.clone(), stdout);
-    spawn_error_reader(app.clone(), process_id.clone(), stderr);
 
     emit_status(&app, &process_id, RunStatus::Running, None);
     emit_output(
         &app,
         &process_id,
-        format!("> {} (in {})\n", resolved_program.display(), cwd),
+        format!("> {} (in {})\r\n", config.command.trim(), cwd),
     );
 
     let app_handle = app.clone();
@@ -220,9 +175,62 @@ pub fn run_stop(state: State<'_, RunManager>, process_id: String) -> Result<(), 
 
     if let Some(instance) = instance {
         instance.stop_requested.store(true, Ordering::SeqCst);
-        kill_process_group(instance.pgid);
+        kill_process_tree(instance.pgid, instance.foreground_group());
     }
     Ok(())
+}
+
+const MAX_INPUT_BYTES: usize = 64 * 1024;
+
+/// Types into a running process, e.g. to answer a prompt.
+#[tauri::command(async)]
+pub fn run_write(
+    state: State<'_, RunManager>,
+    process_id: String,
+    data: String,
+) -> Result<(), String> {
+    if data.len() > MAX_INPUT_BYTES {
+        return Err("Input is too large".to_string());
+    }
+    let terminal = terminal_of(&state, &process_id)?;
+    let mut terminal = terminal.lock().map_err(|e| e.to_string())?;
+    terminal
+        .writer
+        .write_all(data.as_bytes())
+        .and_then(|()| terminal.writer.flush())
+        .map_err(|e| e.to_string())
+}
+
+/// Matches the process's terminal to the view that shows it.
+#[tauri::command(async)]
+pub fn run_resize(
+    state: State<'_, RunManager>,
+    process_id: String,
+    cols: u16,
+    rows: u16,
+) -> Result<(), String> {
+    let terminal = terminal_of(&state, &process_id)?;
+    let terminal = terminal.lock().map_err(|e| e.to_string())?;
+    terminal
+        .master
+        .resize(PtySize {
+            rows: rows.clamp(2, 500),
+            cols: cols.clamp(10, 1000),
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .map_err(|e| e.to_string())
+}
+
+fn terminal_of(
+    state: &RunManager,
+    process_id: &str,
+) -> Result<Arc<std::sync::Mutex<super::manager::RunTerminal>>, String> {
+    let processes = state.processes.lock().map_err(|e| e.to_string())?;
+    processes
+        .get(process_id)
+        .and_then(|instance| instance.terminal.clone())
+        .ok_or_else(|| format!("No running process {process_id}"))
 }
 
 #[cfg(test)]
