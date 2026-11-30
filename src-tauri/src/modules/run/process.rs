@@ -16,6 +16,7 @@ use super::types::{RunConfig, RunStatus};
 struct RunOutputEvent {
     process_id: String,
     data: String,
+    seq: u64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -26,11 +27,16 @@ struct RunStatusEvent {
 }
 
 pub(super) fn emit_output(app: &AppHandle, process_id: &str, data: String) {
+    let state = app.state::<RunManager>();
+    // Numbering and sending under one lock keeps the events in the order of their numbers.
+    let mut output = state.output.lock().unwrap_or_else(|e| e.into_inner());
+    let seq = output.append(process_id, &data);
     let _ = app.emit(
         "run_output",
         RunOutputEvent {
             process_id: process_id.to_string(),
             data,
+            seq,
         },
     );
 }
