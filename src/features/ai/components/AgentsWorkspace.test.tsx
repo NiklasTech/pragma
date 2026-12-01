@@ -54,6 +54,8 @@ vi.mock("./ChatPanel", () => ({
   ChatPanel: () => <div data-region="chat-panel" />,
 }));
 
+vi.mock("../preview/useAgentFilePreview", () => ({ useAgentFilePreview: () => {} }));
+vi.mock("../preview/AgentPreviewButton", () => ({ AgentPreviewButton: () => null }));
 vi.mock("../panes/store", () => ({
   useAgentsPanesStore: (selector: (state: typeof panes.state) => unknown) => selector(panes.state),
   selectRoot: () => panes.root,

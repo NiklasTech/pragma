@@ -2,6 +2,8 @@ export interface Leaf {
   id: string;
   sessionId: string | null;
   browser?: true;
+  /** A preview pane shows this file live: a Markdown document or an HTML page. */
+  preview?: string;
 }
 
 export interface TabsNode {
@@ -52,6 +54,10 @@ export function createBrowserLeaf(id = generatePaneId("leaf")): Leaf {
   return { id, sessionId: null, browser: true };
 }
 
+export function createPreviewLeaf(path: string, id = generatePaneId("leaf")): Leaf {
+  return { id, sessionId: null, preview: path };
+}
+
 export function createTabs(
   children: Leaf[],
   activeLeafId = children[0]?.id ?? "",
@@ -94,6 +100,16 @@ export function findLeafBySession(root: PaneRoot, sessionId: string): Leaf | nul
   }
   for (const child of root.children) {
     const found = findLeafBySession(child, sessionId);
+    if (found) return found;
+  }
+  return null;
+}
+
+export function findPreviewLeaf(root: PaneRoot): Leaf | null {
+  if (!root) return null;
+  if (root.type === "tabs") return root.children.find((leaf) => leaf.preview) ?? null;
+  for (const child of root.children) {
+    const found = findPreviewLeaf(child);
     if (found) return found;
   }
   return null;
@@ -175,6 +191,17 @@ export function assignLeafSession(root: PaneRoot, leafId: string, sessionId: str
     children: current.children.map((leaf) =>
       leaf.id === leafId ? { id: leaf.id, sessionId } : leaf,
     ),
+  }));
+}
+
+/** The tree with one leaf replaced, e.g. a preview pane pointed at another file. */
+export function replaceLeaf(root: PaneRoot, leafId: string, next: Leaf): PaneRoot {
+  if (!root) return root;
+  const group = findLeafGroup(root, leafId);
+  if (!group) return root;
+  return updateGroup(root, group.id, (current) => ({
+    ...current,
+    children: current.children.map((leaf) => (leaf.id === leafId ? next : leaf)),
   }));
 }
 
