@@ -12,6 +12,7 @@ import { ExternalPanelApp } from "@/shell/external/ExternalPanelApp";
 import { getFloatingContext } from "@/shared/lib/windowScope";
 import { initRunConfigListeners } from "@/shared/stores/runConfig";
 import { initRunAutostart } from "@/shared/stores/runAutostart";
+import { initRunCrashNotices } from "@/features/run-config/crashNotice";
 import { initDebugListeners } from "@/features/debug/client";
 import { useFontStore } from "@/shared/stores/fonts";
 
@@ -21,6 +22,7 @@ function isTauri(): boolean {
 
 initRunConfigListeners();
 initRunAutostart();
+initRunCrashNotices();
 initDebugListeners();
 void useFontStore.getState().loadFonts();
 
