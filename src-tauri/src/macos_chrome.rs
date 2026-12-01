@@ -3,8 +3,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use tauri::{WebviewWindow, Window, WindowEvent};
 
 pub const HEADER_HEIGHT: f64 = 40.0;
-pub const TRAFFIC_LIGHT_X: f64 = 14.0;
-pub const TRAFFIC_LIGHT_Y: f64 = HEADER_HEIGHT - 16.0;
+
+/// Above this header height the taller native toolbar fits better than the compact one.
+const COMPACT_TOOLBAR_MAX: f64 = 44.0;
 
 /// The height of the webview header, which changes with density and UI scale.
 static HEADER_HEIGHT_PX: AtomicU32 = AtomicU32::new(HEADER_HEIGHT as u32);
@@ -19,65 +20,43 @@ fn header_height() -> f64 {
 
 pub fn align_webview(window: &WebviewWindow) {
     if let Ok(ptr) = window.ns_window() {
-        unsafe { align_ptr(ptr) }
+        unsafe { install_toolbar(ptr) }
     }
 }
 
 pub fn on_window_event(window: &Window, event: &WindowEvent) {
-    match event {
-        WindowEvent::Resized(_)
-        | WindowEvent::ScaleFactorChanged { .. }
-        | WindowEvent::ThemeChanged(_)
-        | WindowEvent::Focused(true) => {
-            if let Ok(ptr) = window.ns_window() {
-                unsafe { align_ptr(ptr) }
-            }
+    if let WindowEvent::Focused(true) | WindowEvent::ScaleFactorChanged { .. } = event {
+        if let Ok(ptr) = window.ns_window() {
+            unsafe { install_toolbar(ptr) }
         }
-        _ => {}
     }
 }
 
-unsafe fn align_ptr(ns_window: *mut std::ffi::c_void) {
+/// Gives the window an empty native toolbar. macOS then draws a taller title bar and places
+/// and centers the traffic lights itself, during live resize and around fullscreen too, so
+/// nothing has to move them back after AppKit's layout.
+unsafe fn install_toolbar(ns_window: *mut std::ffi::c_void) {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSToolbar, NSWindow, NSWindowToolbarStyle};
+
     if ns_window.is_null() {
         return;
     }
-
-    use objc2_app_kit::{NSButton, NSView, NSWindow, NSWindowButton};
-
+    let Some(mtm) = MainThreadMarker::new() else {
+        return;
+    };
     let window = &*ns_window.cast::<NSWindow>();
-    let Some(close) = window.standardWindowButton(NSWindowButton::CloseButton) else {
-        return;
-    };
-    let Some(miniaturize) = window.standardWindowButton(NSWindowButton::MiniaturizeButton) else {
-        return;
-    };
-    let zoom = window.standardWindowButton(NSWindowButton::ZoomButton);
-
-    let Some(button_bar) = close.superview() else {
-        return;
-    };
-    let Some(title_bar) = button_bar.superview() else {
-        return;
-    };
-
-    let header_height = header_height();
-    let close_rect = NSView::frame(&close);
-    let mut title_bar_rect = title_bar.frame();
-    title_bar_rect.size.height = header_height;
-    title_bar_rect.origin.y = window.frame().size.height - header_height;
-    title_bar.setFrame(title_bar_rect);
-
-    let y = ((header_height - close_rect.size.height) / 2.0).round();
-    let space = NSView::frame(&miniaturize).origin.x - close_rect.origin.x;
-
-    let mut buttons: Vec<&NSButton> = vec![&close, &miniaturize];
-    if let Some(ref zoom) = zoom {
-        buttons.push(zoom);
+    if window.toolbar().is_none() {
+        let toolbar = NSToolbar::new(mtm);
+        toolbar.setAllowsUserCustomization(false);
+        window.setToolbar(Some(&toolbar));
     }
-    for (i, button) in buttons.into_iter().enumerate() {
-        let mut rect = NSView::frame(button);
-        rect.origin.x = TRAFFIC_LIGHT_X + i as f64 * space;
-        rect.origin.y = y;
-        button.setFrameOrigin(rect.origin);
+    let style = if header_height() > COMPACT_TOOLBAR_MAX {
+        NSWindowToolbarStyle::Unified
+    } else {
+        NSWindowToolbarStyle::UnifiedCompact
+    };
+    if window.toolbarStyle() != style {
+        window.setToolbarStyle(style);
     }
 }
