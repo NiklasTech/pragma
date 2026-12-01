@@ -279,6 +279,7 @@ permissions = [
   "allow-run-write",
   "allow-run-resize",
   "allow-run-output-snapshot",
+  "allow-run-usage",
   "allow-search-workspace",
   "allow-set-attention-badge",
   "allow-set-onboarding-completed",

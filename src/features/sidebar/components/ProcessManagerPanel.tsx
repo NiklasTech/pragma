@@ -35,6 +35,7 @@ import { DetectedConfigs } from "./DetectedConfigs";
 import { useRunConfigDialog } from "@/features/run-config/components";
 import { findConfigStatus, taskResult } from "./processConfigs";
 import { ServerUrlLink } from "./ServerUrlLink";
+import { formatUsage, useRunUsage, type RunUsage } from "./runUsage";
 import { TaskResultLabel } from "./TaskResultLabel";
 
 function StatusDot({ status }: { status: RunStatus }) {
@@ -90,6 +91,7 @@ function SavedConfigRow({
   url,
   rootPath,
   last,
+  usage,
   onStart,
   onStop,
   onRestart,
@@ -106,6 +108,7 @@ function SavedConfigRow({
   url: string | undefined;
   rootPath: string;
   last: RunProcess | undefined;
+  usage: RunUsage | undefined;
   onStart: () => void;
   onStop: () => void;
   onRestart: () => void;
@@ -132,6 +135,11 @@ function SavedConfigRow({
           {config.name}
         </span>
         {result ? <TaskResultLabel result={result} /> : <ConfigStatus status={status} />}
+        {isRunning && usage && (
+          <span className="ml-auto shrink-0 text-ui-xs tabular-nums text-fg-muted">
+            {formatUsage(usage)}
+          </span>
+        )}
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-ui-xs text-fg-muted" title={config.command}>
@@ -226,6 +234,7 @@ export function ProcessManagerPanel() {
     () => repositoryProcesses(processes, workspaceRoot),
     [processes, workspaceRoot],
   );
+  const usage = useRunUsage(ownProcesses.some((p) => p.status === "running"));
   const otherProcesses = useMemo(
     () => otherRepositoryProcesses(processes, workspaceRoot),
     [processes, workspaceRoot],
@@ -307,6 +316,7 @@ export function ProcessManagerPanel() {
               <DetectedConfigs
                 configs={detectedConfigs}
                 processes={ownProcesses}
+                usage={usage}
                 rootPath={workspaceRoot}
                 onRun={(config) => void startAndShow(config)}
                 onStop={(processId) => void stopProcess(processId)}
@@ -345,6 +355,7 @@ export function ProcessManagerPanel() {
                           url={url}
                           rootPath={workspaceRoot}
                           last={last}
+                          usage={processId ? usage[processId] : undefined}
                           onStart={() => void startAndShow(config)}
                           onStop={() => processId && stopProcess(processId)}
                           onRestart={() => processId && restartProcess(processId)}
