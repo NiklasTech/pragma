@@ -8,6 +8,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::cmdline::resolve_cwd;
+use super::job::ProcessJob;
 use super::manager::{RunManager, RunTerminal};
 use super::pty_spawn::{spawn, spawn_reader, RunPty};
 use super::types::{RunConfig, RunStatus};
@@ -80,9 +81,7 @@ pub(super) fn kill_process_tree(pgid: i32, foreground: Option<i32>) {
 
 #[cfg(windows)]
 pub(super) fn kill_process_tree(pgid: i32, _foreground: Option<i32>) {
-    // Use taskkill to terminate the process tree rooted at the given PID.
-    // This is a pragmatic fallback until a JobObject-based implementation
-    // is added for cleaner process-tree management.
+    // The job object ends the tree first; this covers a process that got no job.
     let _ = new_std_command("taskkill")
         .args(["/T", "/F", "/PID", &pgid.to_string()])
         .output();
@@ -100,6 +99,14 @@ pub(super) fn attach(
         writer: pty.writer,
     }));
     (pty.child, pty.pid, terminal)
+}
+
+/// A job for a started process. Without one, stopping falls back to `taskkill /T`.
+pub(super) fn process_job(pid: i32) -> Option<ProcessJob> {
+    let pid = u32::try_from(pid).ok()?;
+    ProcessJob::for_process(pid)
+        .map_err(|e| log::warn!("[Run] no job object for {pid}: {e}"))
+        .ok()
 }
 
 fn restart_delay_ms(attempt: u32) -> u64 {
@@ -188,6 +195,7 @@ pub(super) fn wait_loop(
         );
         instance.pgid = new_pgid;
         instance.terminal = Some(terminal);
+        instance.job = process_job(new_pgid);
         drop(processes);
 
         emit_status(&app, &process_id, RunStatus::Running, None);
