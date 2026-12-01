@@ -339,6 +339,7 @@ pub fn run() {
             modules::run::run_save_configs,
             modules::run::check_port_in_use,
             modules::run::kill_process_by_port,
+            modules::preview_server::preview_url,
             modules::run::run_start,
             modules::run::run_stop,
             modules::run::run_write,
