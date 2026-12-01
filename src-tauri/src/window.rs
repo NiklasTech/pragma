@@ -14,10 +14,6 @@ fn apply_window_chrome<'a, R: tauri::Runtime, M: Manager<R>>(
             .decorations(true)
             .title_bar_style(tauri::TitleBarStyle::Overlay)
             .hidden_title(true)
-            .traffic_light_position(tauri::LogicalPosition::new(
-                crate::macos_chrome::TRAFFIC_LIGHT_X,
-                crate::macos_chrome::TRAFFIC_LIGHT_Y,
-            ))
     }
     #[cfg(target_os = "windows")]
     {
@@ -43,7 +39,7 @@ fn validate_header_height(height: u32) -> Result<(), String> {
     }
 }
 
-/// Centers the macOS traffic lights in the webview header of every window.
+/// Picks the native toolbar height of every window that fits the webview header (macOS).
 #[tauri::command]
 #[cfg_attr(not(target_os = "macos"), allow(unused_variables))]
 pub fn set_window_header_height(app: AppHandle, height: u32) -> Result<(), String> {
