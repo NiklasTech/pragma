@@ -7,6 +7,7 @@ import {
   Browser,
   ChatCircle,
   DotsThree,
+  Eye,
   PencilSimple,
   Plus,
   Robot,
@@ -59,6 +60,7 @@ import { MAX_PANES_TITLE, type Leaf } from "./operations";
 import { PaneRepositoryLabel } from "./PaneRepositoryLabel";
 import { usePaneHeaderDrag } from "./paneDrag";
 import { useAgentMenu } from "./useAgentMenu";
+import { AgentPreviewButton } from "../preview/AgentPreviewButton";
 import { agentPaneState, terminalPaneLabel, terminalPaneState } from "./paneState";
 import type { SplitDirection } from "./split";
 
@@ -86,6 +88,7 @@ function PaneMark({
 }) {
   const icon = "shrink-0 text-fg-muted";
   if (leaf.browser) return <Browser size={ICON_SIZE.sm} className={icon} aria-hidden="true" />;
+  if (leaf.preview) return <Eye size={ICON_SIZE.sm} className={icon} aria-hidden="true" />;
   if (!session) return null;
   if (shell && !manifest) {
     return <TerminalWindow size={ICON_SIZE.sm} className={icon} aria-hidden="true" />;
@@ -111,6 +114,7 @@ function paneTitle(
   shell: boolean,
 ): string {
   if (leaf.browser) return "Browser";
+  if (leaf.preview) return `Preview: ${leaf.preview.split(/[\\/]/).pop() ?? leaf.preview}`;
   if (!session) return "Empty pane";
   // A renamed shell keeps its name; otherwise it is named after the CLI running in it.
   if (shell) return session.title !== SHELL_TITLE ? session.title : (manifest?.name ?? SHELL_TITLE);
@@ -283,6 +287,9 @@ export function PaneHeader({
             >
               {stateLabel.toLowerCase()}
             </span>
+          )}
+          {session && rootPath && (
+            <AgentPreviewButton sessionId={session.id} rootPath={session.rootPath} />
           )}
           <CiBadge environmentId={worktree?.id} className="@max-[340px]/pane-header:hidden" />
           <PaneUsageMeter

@@ -14,6 +14,7 @@ import {
   findLeaf,
   findLeafBySession,
   firstLeaf,
+  replaceLeaf,
   MAX_PANES,
   updateSplitSizes,
   type Leaf,
@@ -54,6 +55,8 @@ interface AgentsPanesState {
   /** Resolves once the pane is gone, after its exit animation. */
   closeLeaf: (rootPath: string, leafId: string) => Promise<void>;
   addPane: (rootPath: string, leaf: Leaf, focus: boolean) => void;
+  /** Points a preview pane at another file. */
+  setPreviewPath: (rootPath: string, leafId: string, path: string) => void;
   swapPanes: (rootPath: string, sourceLeafId: string, targetLeafId: string) => void;
   /** Opens an empty pane beside a pane: "horizontal" to its right, "vertical" below it. */
   splitPane: (rootPath: string, leafId: string, direction: SplitDirection) => void;
@@ -269,6 +272,19 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
             };
           }),
         ),
+
+      setPreviewPath: (rootPath, leafId, path) =>
+        set((state) => {
+          const entry = getEntry(state.trees, rootPath);
+          const leaf = findLeaf(entry.root, leafId);
+          if (!leaf?.preview || leaf.preview === path) return {};
+          return {
+            trees: setEntry(state.trees, rootPath, {
+              ...entry,
+              root: replaceLeaf(entry.root, leafId, { ...leaf, preview: path }),
+            }),
+          };
+        }),
 
       swapPanes: (rootPath, sourceLeafId, targetLeafId) =>
         animatePanes(() =>
