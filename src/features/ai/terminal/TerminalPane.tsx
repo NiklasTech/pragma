@@ -30,9 +30,11 @@ import {
   getTerminalSize,
   getTerminalStatus,
   resizeTerminal,
+  restartTerminal,
   subscribeTerminalOutput,
   writeTerminal,
 } from "./runner";
+import { EndedBar } from "./EndedBar";
 import { forceTerminalRedraw } from "@/shared/lib/terminalRedraw";
 import { pathLinkProvider, urlLinkHandler } from "@/features/terminal/lib/terminalLinkProvider";
 import { isPaneShortcut } from "../panes/paneCommands";
@@ -59,7 +61,20 @@ export function TerminalPane({ session }: TerminalPaneProps) {
     ? cliManifests.find((item) => item.id === session.cliProviderId)
     : undefined;
   const shellSession = isShellSession(session);
-  const ended = useTerminalStatus(session.id).status !== "running";
+  const terminalStatus = useTerminalStatus(session.id);
+  const ended = terminalStatus.status !== "running";
+  const endedRef = useRef(ended);
+  endedRef.current = ended;
+  const [restartKey, setRestartKey] = useState(0);
+  // A restart from the ended bar may ask for a new conversation instead of the old one.
+  const freshStartRef = useRef(false);
+  const restart = (resume: boolean) => {
+    freshStartRef.current = !resume;
+    restartTerminal(session.id);
+    setRestartKey((key) => key + 1);
+  };
+  const restartRef = useRef(restart);
+  restartRef.current = restart;
   // The shell is read once at start; changing the setting applies to the next shell pane.
   const shellPath = useSettingsStore((state) => state.terminal.shell);
   const shellRef = useRef(shellPath);
@@ -145,6 +160,11 @@ export function TerminalPane({ session }: TerminalPaneProps) {
     const drawnSize = getTerminalSize(session.id);
     let replaying = replay !== "";
     const dataDisposable = term.onData((data) => {
+      // An ended program reads no input; Enter starts it again, going on with its conversation.
+      if (endedRef.current) {
+        if (data === "\r") restartRef.current(true);
+        return;
+      }
       void writeTerminal(session.id, data);
     });
 
@@ -181,7 +201,9 @@ export function TerminalPane({ session }: TerminalPaneProps) {
         rows: initialSize.rows,
       });
     // A terminal of an earlier run goes on with its conversation instead of starting a new one.
-    if (resumableCliSession(session) && getTerminalEntryStatus(session.id) === null) {
+    const fresh = freshStartRef.current;
+    freshStartRef.current = false;
+    if (!fresh && resumableCliSession(session) && getTerminalEntryStatus(session.id) === null) {
       void resumeCommand(session, command).then((resume) => {
         if (!disposed) void startTerminal(resume);
       });
@@ -222,7 +244,7 @@ export function TerminalPane({ session }: TerminalPaneProps) {
       term.dispose();
       termRef.current = null;
     };
-  }, [session.id, command, cwd, fontSize, terminalFontFamily, scrollback]);
+  }, [session.id, command, cwd, fontSize, terminalFontFamily, scrollback, restartKey]);
 
   useEffect(() => {
     const term = termRef.current;
@@ -275,6 +297,15 @@ export function TerminalPane({ session }: TerminalPaneProps) {
           ended && "overflow-x-auto overflow-y-hidden",
         )}
       />
+      {ended && command && (
+        <EndedBar
+          name={shellSession ? SHELL_TITLE : (manifest?.name ?? "The program")}
+          exitCode={terminalStatus.exitCode}
+          canResume={resumableCliSession(session) !== null}
+          onResume={() => restart(true)}
+          onRestart={() => restart(false)}
+        />
+      )}
     </div>
   );
 }
