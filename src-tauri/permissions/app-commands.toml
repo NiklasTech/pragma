@@ -273,6 +273,7 @@ permissions = [
   "allow-run-detect-configs",
   "allow-run-list-configs",
   "allow-run-save-configs",
+  "allow-preview-url",
   "allow-run-start",
   "allow-run-stop",
   "allow-run-write",

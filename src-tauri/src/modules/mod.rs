@@ -20,6 +20,7 @@ pub mod mcp;
 pub mod microphone_permission;
 pub mod notification_permission;
 pub mod parakeet;
+pub mod preview_server;
 pub mod process_end;
 pub mod pty;
 pub mod pty_foreground;

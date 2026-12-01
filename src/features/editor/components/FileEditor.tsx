@@ -82,6 +82,7 @@ export function FileEditor({
   const lspDocumentSymbolsCompartmentRef = useRef(new Compartment());
   const lspInlayHintsCompartmentRef = useRef(new Compartment());
   const [editorView, setEditorView] = useState<EditorView | null>(null);
+  const getEditorView = useCallback(() => editorView, [editorView]);
   const { themeId, resolvedMode } = useTheme();
   const [hasSelection, setHasSelection] = useState(false);
   const { handleBlur } = useAutoSave();
@@ -335,7 +336,7 @@ export function FileEditor({
   return (
     <div className="flex h-full w-full flex-col">
       <div className="relative min-h-0 flex-1">
-        <StickyLinesOverlay view={editorView} enabled={stickyLines} />
+        <StickyLinesOverlay getView={getEditorView} enabled={stickyLines} />
         <div
           ref={containerRef}
           data-file-path={filePath}
