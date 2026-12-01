@@ -417,6 +417,21 @@ export function cancelTerminal(sessionId: string): void {
   }
 }
 
+/**
+ * Clears an ended terminal so the pane can start its program again; the status listeners stay,
+ * so the pane hears that the terminal runs again.
+ */
+export function restartTerminal(sessionId: string): void {
+  const entry = entries.get(sessionId);
+  if (!entry || entry.status === "running") return;
+  if (entry.ptyId) {
+    void invoke("kill_pty", { id: entry.ptyId }).catch(() => {});
+  }
+  entries.delete(sessionId);
+  starting.delete(sessionId);
+  notifyStatus(sessionId);
+}
+
 export function disposeTerminal(sessionId: string): void {
   const entry = entries.get(sessionId);
   if (entry?.ptyId) {

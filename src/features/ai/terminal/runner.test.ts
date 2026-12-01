@@ -14,7 +14,10 @@ import {
   ensureTerminal,
   getTerminalCliSessionId,
   getTerminalSize,
+  getTerminalStatus,
   resizeTerminal,
+  restartTerminal,
+  subscribeTerminalStatus,
   subscribeTerminalAttention,
   subscribeTerminalLimit,
   writeTerminal,
@@ -143,5 +146,30 @@ describe("terminal attention", () => {
     cancelTerminal("session");
     exit(nextPtyId, 137);
     expect(events).toEqual([]);
+  });
+
+  it("starts an ended program again and tells the pane it runs", async () => {
+    const ptyId = await start("session");
+    exit(ptyId, 130);
+    expect(getTerminalStatus("session")).toEqual({ status: "exited", exitCode: 130 });
+
+    const changes: string[] = [];
+    const stop = subscribeTerminalStatus("session", () =>
+      changes.push(getTerminalStatus("session").status),
+    );
+    restartTerminal("session");
+    expect(changes).toEqual(["running"]);
+
+    const nextPtyId = await start("session");
+    expect(nextPtyId).not.toBe(ptyId);
+    expect(getTerminalStatus("session").status).toBe("running");
+    stop();
+  });
+
+  it("leaves a running program alone", async () => {
+    const ptyId = await start("session");
+    restartTerminal("session");
+    expect(invokeMock).not.toHaveBeenCalledWith("kill_pty", { id: ptyId });
+    expect(getTerminalStatus("session").status).toBe("running");
   });
 });
