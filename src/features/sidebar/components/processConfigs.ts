@@ -3,7 +3,7 @@ import type { RunConfig, RunProcess, RunStatus } from "@/shared/stores/runConfig
 export function findConfigStatus(
   config: RunConfig,
   processes: RunProcess[],
-): { status: RunStatus; processId: string | undefined } {
+): { status: RunStatus; processId: string | undefined; url?: string } {
   const matches = processes.filter((p) => p.configName === config.name);
   if (matches.length === 0) {
     return { status: "stopped", processId: undefined };
@@ -11,7 +11,7 @@ export function findConfigStatus(
 
   const running = matches.find((p) => p.status === "running");
   if (running) {
-    return { status: "running", processId: running.id };
+    return { status: "running", processId: running.id, url: running.url };
   }
 
   const failed = matches.find((p) => p.status === "failed");

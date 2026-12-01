@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { crossWindowSync } from "./sync/crossWindowSync";
 import { appendCapped, createRunLineSplitter, createRunOutputBatcher } from "./runOutput";
+import { findServerUrl } from "./serverUrl";
 import { getWindowScope, isWorkspaceWindow } from "@/shared/lib/windowScope";
 
 export interface RunConfig {
@@ -40,6 +41,8 @@ export interface RunProcess {
   status: RunStatus;
   exitCode: number | null;
   output: string[];
+  /** The local address a server printed when it was ready. */
+  url?: string;
 }
 
 interface RunConfigState {
@@ -322,7 +325,13 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
     appendOutput: (processId, lines) => {
       set({
         processes: get().processes.map((p) =>
-          p.id === processId ? { ...p, output: appendCapped(p.output, lines) } : p,
+          p.id === processId
+            ? {
+                ...p,
+                output: appendCapped(p.output, lines),
+                url: p.url ?? findServerUrl(lines) ?? undefined,
+              }
+            : p,
         ),
       });
     },

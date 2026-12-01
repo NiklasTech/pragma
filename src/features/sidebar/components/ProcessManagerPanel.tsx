@@ -34,6 +34,7 @@ import { OtherRepositoryProcesses } from "./OtherRepositoryProcesses";
 import { DetectedConfigs } from "./DetectedConfigs";
 import { useRunConfigDialog } from "@/features/run-config/components";
 import { findConfigStatus } from "./processConfigs";
+import { ServerUrlLink } from "./ServerUrlLink";
 
 function StatusDot({ status }: { status: RunStatus }) {
   const colorClass =
@@ -85,6 +86,8 @@ function SavedConfigRow({
   status,
   activeProcessId,
   processId,
+  url,
+  rootPath,
   onStart,
   onStop,
   onRestart,
@@ -98,6 +101,8 @@ function SavedConfigRow({
   status: RunStatus;
   activeProcessId: string | null;
   processId: string | undefined;
+  url: string | undefined;
+  rootPath: string;
   onStart: () => void;
   onStop: () => void;
   onRestart: () => void;
@@ -129,6 +134,7 @@ function SavedConfigRow({
           {config.command}
         </span>
       </div>
+      {isRunning && url && <ServerUrlLink url={url} rootPath={rootPath} />}
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1">
           {isRunning ? (
@@ -297,6 +303,7 @@ export function ProcessManagerPanel() {
               <DetectedConfigs
                 configs={detectedConfigs}
                 processes={ownProcesses}
+                rootPath={workspaceRoot}
                 onRun={(config) => void startAndShow(config)}
                 onStop={(processId) => void stopProcess(processId)}
                 onAccept={acceptDetectedConfig}
@@ -320,7 +327,7 @@ export function ProcessManagerPanel() {
                 ) : (
                   <div className="space-y-0.5">
                     {configs.map((config) => {
-                      const { status, processId } = findConfigStatus(config, ownProcesses);
+                      const { status, processId, url } = findConfigStatus(config, ownProcesses);
                       return (
                         <SavedConfigRow
                           key={config.id ?? config.name}
@@ -328,6 +335,8 @@ export function ProcessManagerPanel() {
                           status={status}
                           activeProcessId={activeProcessId}
                           processId={processId}
+                          url={url}
+                          rootPath={workspaceRoot}
                           onStart={() => void startAndShow(config)}
                           onStop={() => processId && stopProcess(processId)}
                           onRestart={() => processId && restartProcess(processId)}
