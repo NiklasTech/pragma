@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use portable_pty::MasterPty;
 
+use super::job::ProcessJob;
 use super::output_log::OutputLogs;
 use super::process::kill_process_tree;
 
@@ -18,9 +19,19 @@ pub(super) struct RunInstance {
     pub(super) pgid: i32,
     pub(super) stop_requested: Arc<AtomicBool>,
     pub(super) terminal: Option<Arc<Mutex<RunTerminal>>>,
+    /// The Windows job holding the process tree; `None` where the job could not be made.
+    pub(super) job: Option<ProcessJob>,
 }
 
 impl RunInstance {
+    /// Ends the process and everything it started.
+    pub(super) fn kill(&self) {
+        if let Some(job) = &self.job {
+            job.terminate();
+        }
+        kill_process_tree(self.pgid, self.foreground_group());
+    }
+
     /// The process group in the PTY's foreground, which an interactive shell gives the command.
     #[cfg(unix)]
     pub(super) fn foreground_group(&self) -> Option<i32> {
@@ -58,7 +69,7 @@ impl RunManager {
         let processes = self.processes.lock().unwrap_or_else(|e| e.into_inner());
         for instance in processes.values() {
             instance.stop_requested.store(true, Ordering::SeqCst);
-            kill_process_tree(instance.pgid, instance.foreground_group());
+            instance.kill();
         }
     }
 }
@@ -92,6 +103,7 @@ mod tests {
                     pgid: child.id() as i32,
                     stop_requested: Arc::clone(&stop_requested),
                     terminal: None,
+                    job: None,
                 },
             );
             children.push(child);

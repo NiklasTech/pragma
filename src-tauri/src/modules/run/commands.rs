@@ -18,7 +18,7 @@ use super::detection_tools::{
 use super::detection_vscode::detect_vscode_suggestions;
 use super::manager::{RunInstance, RunManager};
 use super::output_log::OutputSnapshot;
-use super::process::{attach, emit_output, emit_status, kill_process_tree, wait_loop};
+use super::process::{attach, emit_output, emit_status, process_job, wait_loop};
 use super::pty_spawn::spawn;
 use super::types::{RunConfig, RunConfigFile, RunStatus};
 
@@ -147,6 +147,7 @@ pub fn run_start(
                 pgid,
                 stop_requested: stop_requested.clone(),
                 terminal: Some(terminal),
+                job: process_job(pgid),
             },
         );
     }
@@ -178,7 +179,7 @@ pub fn run_stop(state: State<'_, RunManager>, process_id: String) -> Result<(), 
 
     if let Some(instance) = instance {
         instance.stop_requested.store(true, Ordering::SeqCst);
-        kill_process_tree(instance.pgid, instance.foreground_group());
+        instance.kill();
     }
     Ok(())
 }
