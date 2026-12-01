@@ -4,7 +4,12 @@ import { type SyntaxNode } from "@lezer/common";
 import { type EditorView } from "@codemirror/view";
 
 interface StickyLinesOverlayProps {
-  view: EditorView | null;
+  /**
+   * Returns the editor. A getter, not the view itself: React's development profiler walks
+   * object props, and from the view it reaches `window` and the frames of the page, where a
+   * cross-origin frame (an HTML preview) throws and stops rendering.
+   */
+  getView: () => EditorView | null;
   enabled: boolean;
 }
 
@@ -69,12 +74,13 @@ function getContextLine(view: EditorView, line: number): { text: string; line: n
   return null;
 }
 
-export function StickyLinesOverlay({ view, enabled }: StickyLinesOverlayProps) {
+export function StickyLinesOverlay({ getView, enabled }: StickyLinesOverlayProps) {
   const [context, setContext] = useState<{ text: string; line: number } | null>(null);
   const [gutterWidth, setGutterWidth] = useState(40);
   const rafRef = useRef<number>(0);
 
   useEffect(() => {
+    const view = getView();
     if (!view || !enabled) {
       setContext(null);
       return;
@@ -103,7 +109,7 @@ export function StickyLinesOverlay({ view, enabled }: StickyLinesOverlayProps) {
       scroller.removeEventListener("scroll", update);
       cancelAnimationFrame(rafRef.current);
     };
-  }, [view, enabled]);
+  }, [getView, enabled]);
 
   if (!enabled || !context) return null;
 
