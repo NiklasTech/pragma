@@ -33,8 +33,9 @@ import { otherRepositoryProcesses, repositoryProcesses } from "@/shared/stores/r
 import { OtherRepositoryProcesses } from "./OtherRepositoryProcesses";
 import { DetectedConfigs } from "./DetectedConfigs";
 import { useRunConfigDialog } from "@/features/run-config/components";
-import { findConfigStatus } from "./processConfigs";
+import { findConfigStatus, taskResult } from "./processConfigs";
 import { ServerUrlLink } from "./ServerUrlLink";
+import { TaskResultLabel } from "./TaskResultLabel";
 
 function StatusDot({ status }: { status: RunStatus }) {
   const colorClass =
@@ -88,6 +89,7 @@ function SavedConfigRow({
   processId,
   url,
   rootPath,
+  last,
   onStart,
   onStop,
   onRestart,
@@ -103,6 +105,7 @@ function SavedConfigRow({
   processId: string | undefined;
   url: string | undefined;
   rootPath: string;
+  last: RunProcess | undefined;
   onStart: () => void;
   onStop: () => void;
   onRestart: () => void;
@@ -114,6 +117,7 @@ function SavedConfigRow({
 }) {
   const isRunning = status === "running";
   const isActive = processId !== undefined && activeProcessId === processId;
+  const result = config.kind === "task" ? taskResult(last) : null;
 
   return (
     <div
@@ -127,7 +131,7 @@ function SavedConfigRow({
         <span className="truncate text-ui-sm font-medium text-fg-default" title={config.name}>
           {config.name}
         </span>
-        <ConfigStatus status={status} />
+        {result ? <TaskResultLabel result={result} /> : <ConfigStatus status={status} />}
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-ui-xs text-fg-muted" title={config.command}>
@@ -327,7 +331,10 @@ export function ProcessManagerPanel() {
                 ) : (
                   <div className="space-y-0.5">
                     {configs.map((config) => {
-                      const { status, processId, url } = findConfigStatus(config, ownProcesses);
+                      const { status, processId, url, last } = findConfigStatus(
+                        config,
+                        ownProcesses,
+                      );
                       return (
                         <SavedConfigRow
                           key={config.id ?? config.name}
@@ -337,6 +344,7 @@ export function ProcessManagerPanel() {
                           processId={processId}
                           url={url}
                           rootPath={workspaceRoot}
+                          last={last}
                           onStart={() => void startAndShow(config)}
                           onStop={() => processId && stopProcess(processId)}
                           onRestart={() => processId && restartProcess(processId)}
