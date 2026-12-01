@@ -2,10 +2,13 @@ import { Play, Plus, Stop, Trash } from "@phosphor-icons/react";
 import { Button } from "@/shared/components/ui/button";
 import type { RunConfig, RunProcess } from "@/shared/stores/runConfig";
 import { findConfigStatus, groupDetected } from "./processConfigs";
+import { ServerUrlLink } from "./ServerUrlLink";
 
 function DetectedConfigRow({
   config,
   runningProcessId,
+  url,
+  rootPath,
   onRun,
   onStop,
   onAccept,
@@ -13,6 +16,8 @@ function DetectedConfigRow({
 }: {
   config: RunConfig;
   runningProcessId: string | undefined;
+  url: string | undefined;
+  rootPath: string;
   onRun: () => void;
   onStop: () => void;
   onAccept: () => void;
@@ -28,6 +33,7 @@ function DetectedConfigRow({
         {config.detect && (
           <span className="text-ui-xs text-fg-subtle">Detected: {config.detect}</span>
         )}
+        {runningProcessId && url && <ServerUrlLink url={url} rootPath={rootPath} />}
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         {runningProcessId ? (
@@ -82,6 +88,7 @@ function DetectedConfigRow({
 export function DetectedConfigs({
   configs,
   processes,
+  rootPath,
   onRun,
   onStop,
   onAccept,
@@ -89,6 +96,7 @@ export function DetectedConfigs({
 }: {
   configs: RunConfig[];
   processes: RunProcess[];
+  rootPath: string;
   onRun: (config: RunConfig) => void;
   onStop: (processId: string) => void;
   onAccept: (index: number) => void;
@@ -106,12 +114,14 @@ export function DetectedConfigs({
           </div>
           <div className="space-y-0.5">
             {group.items.map(({ config, index }) => {
-              const { status, processId } = findConfigStatus(config, processes);
+              const { status, processId, url } = findConfigStatus(config, processes);
               return (
                 <DetectedConfigRow
                   key={`${config.detect ?? ""}:${config.cwd ?? ""}:${config.name}`}
                   config={config}
                   runningProcessId={status === "running" ? processId : undefined}
+                  url={url}
+                  rootPath={rootPath}
                   onRun={() => onRun(config)}
                   onStop={() => processId && onStop(processId)}
                   onAccept={() => onAccept(index)}
