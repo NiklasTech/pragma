@@ -33,6 +33,7 @@ fn serves_files_inside_the_folder_and_nothing_outside() {
         resolve(&roots, "/t/my%20page.html"),
         Some(root.join("my page.html"))
     );
+    assert!(dir.path().join("secret.txt").is_file());
     assert_eq!(resolve(&roots, "/t/../secret.txt"), None);
     assert_eq!(resolve(&roots, "/t/%2e%2e/secret.txt"), None);
     assert_eq!(resolve(&roots, "/t//etc/passwd"), None);
