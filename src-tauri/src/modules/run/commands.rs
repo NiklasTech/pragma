@@ -15,6 +15,7 @@ use super::detection_tools::{
     detect_cargo_suggestions, detect_compose_suggestions, detect_go_suggestions,
     detect_just_suggestions, detect_make_suggestions,
 };
+use super::detection_vscode::detect_vscode_suggestions;
 use super::manager::{RunInstance, RunManager};
 use super::output_log::OutputSnapshot;
 use super::process::{attach, emit_output, emit_status, kill_process_tree, wait_loop};
@@ -78,6 +79,7 @@ pub fn run_detect_configs(workspace_root: String) -> Result<Vec<RunConfig>, Stri
     suggestions.extend(detect_just_suggestions(&workspace_root));
     suggestions.extend(detect_compose_suggestions(&workspace_root));
     suggestions.extend(detect_language_suggestions(&workspace_root));
+    suggestions.extend(detect_vscode_suggestions(&workspace_root));
 
     Ok(suggestions)
 }

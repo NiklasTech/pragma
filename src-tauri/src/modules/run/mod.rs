@@ -4,6 +4,7 @@ mod detection;
 mod detection_js;
 mod detection_langs;
 mod detection_tools;
+mod detection_vscode;
 mod manager;
 mod output_log;
 mod process;

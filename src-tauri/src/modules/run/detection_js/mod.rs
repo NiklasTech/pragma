@@ -216,8 +216,8 @@ fn deno_suggestions(root: &Path) -> Vec<RunConfig> {
     suggestions
 }
 
-/// Removes `//` and `/* */` comments outside strings, for `deno.jsonc`.
-fn strip_json_comments(text: &str) -> String {
+/// Removes `//` and `/* */` comments outside strings, for `deno.jsonc` and VS Code files.
+pub(super) fn strip_json_comments(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     let mut in_string = false;
