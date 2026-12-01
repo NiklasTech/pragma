@@ -11,6 +11,7 @@ mod output_log;
 mod process;
 mod pty_spawn;
 mod types;
+mod usage;
 
 pub(crate) use cmdline::{parse_command, resolve_cwd};
 pub use commands::{
@@ -19,6 +20,7 @@ pub use commands::{
 };
 pub use manager::RunManager;
 pub use types::{DebugConfig, RunConfig, RunKind, RunStatus};
+pub use usage::run_usage;
 
 #[doc(hidden)]
 pub use commands::{
@@ -31,3 +33,5 @@ pub use commands::{
     __tauri_command_name_run_save_configs, __tauri_command_name_run_start,
     __tauri_command_name_run_stop, __tauri_command_name_run_write,
 };
+#[doc(hidden)]
+pub use usage::{__cmd__run_usage, __tauri_command_name_run_usage};

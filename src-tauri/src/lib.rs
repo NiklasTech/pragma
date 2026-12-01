@@ -345,6 +345,7 @@ pub fn run() {
             modules::run::run_write,
             modules::run::run_resize,
             modules::run::run_output_snapshot,
+            modules::run::run_usage,
             modules::stt::stt_status,
             modules::stt::stt_download,
             modules::stt::stt_cancel_download,

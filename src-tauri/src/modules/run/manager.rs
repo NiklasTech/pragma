@@ -49,6 +49,8 @@ impl RunInstance {
 pub struct RunManager {
     pub(super) processes: Mutex<HashMap<String, RunInstance>>,
     pub(super) output: Mutex<OutputLogs>,
+    /// Kept between usage reads, since CPU use is measured from one refresh to the next.
+    pub(super) usage: Mutex<Option<sysinfo::System>>,
 }
 
 impl Default for RunManager {
@@ -62,6 +64,7 @@ impl RunManager {
         Self {
             processes: Mutex::new(HashMap::new()),
             output: Mutex::new(OutputLogs::default()),
+            usage: Mutex::new(None),
         }
     }
 

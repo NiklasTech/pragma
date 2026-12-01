@@ -4,6 +4,7 @@ import type { RunConfig, RunProcess } from "@/shared/stores/runConfig";
 import { findConfigStatus, groupDetected, taskResult } from "./processConfigs";
 import { ServerUrlLink } from "./ServerUrlLink";
 import { TaskResultLabel } from "./TaskResultLabel";
+import { formatUsage, type RunUsage } from "./runUsage";
 
 function DetectedConfigRow({
   config,
@@ -11,6 +12,7 @@ function DetectedConfigRow({
   url,
   rootPath,
   last,
+  usage,
   onRun,
   onStop,
   onAccept,
@@ -21,6 +23,7 @@ function DetectedConfigRow({
   url: string | undefined;
   rootPath: string;
   last: RunProcess | undefined;
+  usage: RunUsage | undefined;
   onRun: () => void;
   onStop: () => void;
   onAccept: () => void;
@@ -36,6 +39,9 @@ function DetectedConfigRow({
         </span>
         {config.detect && (
           <span className="text-ui-xs text-fg-subtle">Detected: {config.detect}</span>
+        )}
+        {runningProcessId && usage && (
+          <span className="text-ui-xs tabular-nums text-fg-muted">{formatUsage(usage)}</span>
         )}
         {runningProcessId && url && <ServerUrlLink url={url} rootPath={rootPath} />}
         {result && <TaskResultLabel result={result} />}
@@ -93,6 +99,7 @@ function DetectedConfigRow({
 export function DetectedConfigs({
   configs,
   processes,
+  usage,
   rootPath,
   onRun,
   onStop,
@@ -101,6 +108,7 @@ export function DetectedConfigs({
 }: {
   configs: RunConfig[];
   processes: RunProcess[];
+  usage: Record<string, RunUsage>;
   rootPath: string;
   onRun: (config: RunConfig) => void;
   onStop: (processId: string) => void;
@@ -128,6 +136,7 @@ export function DetectedConfigs({
                   url={url}
                   rootPath={rootPath}
                   last={last}
+                  usage={status === "running" && processId ? usage[processId] : undefined}
                   onRun={() => onRun(config)}
                   onStop={() => processId && onStop(processId)}
                   onAccept={() => onAccept(index)}
