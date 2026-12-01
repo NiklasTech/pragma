@@ -1,14 +1,16 @@
 import { Play, Plus, Stop, Trash } from "@phosphor-icons/react";
 import { Button } from "@/shared/components/ui/button";
 import type { RunConfig, RunProcess } from "@/shared/stores/runConfig";
-import { findConfigStatus, groupDetected } from "./processConfigs";
+import { findConfigStatus, groupDetected, taskResult } from "./processConfigs";
 import { ServerUrlLink } from "./ServerUrlLink";
+import { TaskResultLabel } from "./TaskResultLabel";
 
 function DetectedConfigRow({
   config,
   runningProcessId,
   url,
   rootPath,
+  last,
   onRun,
   onStop,
   onAccept,
@@ -18,11 +20,13 @@ function DetectedConfigRow({
   runningProcessId: string | undefined;
   url: string | undefined;
   rootPath: string;
+  last: RunProcess | undefined;
   onRun: () => void;
   onStop: () => void;
   onAccept: () => void;
   onReject: () => void;
 }) {
+  const result = config.kind === "task" ? taskResult(last) : null;
   return (
     <div className="group flex items-center justify-between gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -34,6 +38,7 @@ function DetectedConfigRow({
           <span className="text-ui-xs text-fg-subtle">Detected: {config.detect}</span>
         )}
         {runningProcessId && url && <ServerUrlLink url={url} rootPath={rootPath} />}
+        {result && <TaskResultLabel result={result} />}
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         {runningProcessId ? (
@@ -114,7 +119,7 @@ export function DetectedConfigs({
           </div>
           <div className="space-y-0.5">
             {group.items.map(({ config, index }) => {
-              const { status, processId, url } = findConfigStatus(config, processes);
+              const { status, processId, url, last } = findConfigStatus(config, processes);
               return (
                 <DetectedConfigRow
                   key={`${config.detect ?? ""}:${config.cwd ?? ""}:${config.name}`}
@@ -122,6 +127,7 @@ export function DetectedConfigs({
                   runningProcessId={status === "running" ? processId : undefined}
                   url={url}
                   rootPath={rootPath}
+                  last={last}
                   onRun={() => onRun(config)}
                   onStop={() => processId && onStop(processId)}
                   onAccept={() => onAccept(index)}

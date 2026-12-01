@@ -43,6 +43,9 @@ export interface RunProcess {
   output: string[];
   /** The local address a server printed when it was ready. */
   url?: string;
+  /** When the run started and, once it is over, when it ended (ms since epoch). */
+  startedAt?: number;
+  endedAt?: number;
 }
 
 interface RunConfigState {
@@ -257,6 +260,7 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
           status: "running",
           exitCode: null,
           output: [],
+          startedAt: Date.now(),
         };
 
         set({
@@ -339,7 +343,17 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
     setProcessStatus: (processId, status, exitCode) => {
       set({
         processes: get().processes.map((p) =>
-          p.id === processId ? { ...p, status, exitCode } : p,
+          p.id === processId
+            ? {
+                ...p,
+                status,
+                exitCode,
+                // An auto-restart runs again under the same id; its time starts over.
+                startedAt:
+                  status === "running" && p.status !== "running" ? Date.now() : p.startedAt,
+                endedAt: status === "running" ? undefined : Date.now(),
+              }
+            : p,
         ),
       });
     },
