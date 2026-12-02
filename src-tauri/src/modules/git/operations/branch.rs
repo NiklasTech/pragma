@@ -19,21 +19,33 @@ pub fn get_branches(repo_root: &str) -> Result<Vec<GitBranch>> {
 
     let lines = git_stdout_lines(
         &repo_root.to_string_lossy(),
-        ["branch", "--format=%(refname:short)"],
+        ["branch", "--format=%(refname:short)%09%(worktreepath)"],
     )?;
+    let own_root = std::fs::canonicalize(&repo_root).unwrap_or_else(|_| repo_root.clone());
 
     let mut branches = Vec::new();
     for line in lines {
-        if line.is_empty() {
+        let (name, worktree) = line.split_once('\t').unwrap_or((line.as_str(), ""));
+        if name.is_empty() {
             continue;
         }
-        let is_head = head.as_ref().map(|h| h == &line).unwrap_or(false);
+        let is_head = head.as_deref() == Some(name);
         branches.push(GitBranch {
-            name: line,
+            name: name.to_string(),
             is_head,
+            worktree_path: other_worktree(worktree, &own_root),
         });
     }
     Ok(branches)
+}
+
+/// The worktree a branch is checked out in, unless it is this repository's own checkout.
+fn other_worktree(path: &str, own_root: &std::path::Path) -> Option<String> {
+    if path.is_empty() {
+        return None;
+    }
+    let canonical = std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+    (canonical != own_root).then(|| path.to_string())
 }
 
 /// A name starting with `-` would reach git as an option instead of a branch.
@@ -148,6 +160,28 @@ mod tests {
         let head: Vec<_> = branches.iter().filter(|b| b.is_head).collect();
         assert_eq!(head.len(), 1);
         assert_eq!(head[0].name, "main");
+    }
+
+    #[test]
+    fn get_branches_names_the_worktree_a_branch_is_checked_out_in() {
+        let repo = TestRepo::new();
+        let worktree = tempfile::tempdir().unwrap();
+        let worktree_path = worktree.path().join("feature");
+        repo.git(&[
+            "worktree",
+            "add",
+            "-b",
+            "feature",
+            worktree_path.to_str().unwrap(),
+        ]);
+
+        let branches = get_branches(&repo.root).unwrap();
+
+        let main = branches.iter().find(|b| b.name == "main").unwrap();
+        assert_eq!(main.worktree_path, None);
+        let feature = branches.iter().find(|b| b.name == "feature").unwrap();
+        let reported = std::fs::canonicalize(feature.worktree_path.as_deref().unwrap()).unwrap();
+        assert_eq!(reported, std::fs::canonicalize(&worktree_path).unwrap());
     }
 
     #[test]

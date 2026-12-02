@@ -41,7 +41,8 @@ async function commitStaged(): Promise<void> {
 async function switchToBranch(branchName: string): Promise<void> {
   const git = useGitStore.getState();
   if (branchName === git.snapshot?.repo.branch) return;
-  if (!(await git.hasUncommittedChanges())) {
+  const inWorktree = git.branches.some((b) => b.name === branchName && b.worktree_path);
+  if (inWorktree || !(await git.hasUncommittedChanges())) {
     await git.checkoutBranch(branchName);
     return;
   }
@@ -78,7 +79,11 @@ async function pickBranch(): Promise<void> {
     items: branches.map((branch) => ({
       id: branch.name,
       label: branch.name,
-      detail: branch.is_head ? "current" : undefined,
+      detail: branch.is_head
+        ? "current"
+        : branch.worktree_path
+          ? `in worktree ${branch.worktree_path}`
+          : undefined,
     })),
     onSelect: (item) => void switchToBranch(item.id),
   });
