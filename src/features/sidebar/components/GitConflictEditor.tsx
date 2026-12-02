@@ -61,7 +61,7 @@ export function GitConflictEditor() {
 
   return (
     <Dialog open={path !== null} onOpenChange={(open) => !open && closeConflict()}>
-      <DialogContent className="flex h-[80vh] max-w-6xl flex-col gap-3 overflow-hidden p-0">
+      <DialogContent className="flex h-[85vh] w-[95vw] flex-col gap-3 overflow-hidden p-0 sm:max-w-6xl">
         <DialogHeader className="shrink-0 px-4 pt-4">
           <DialogTitle className="flex items-center gap-2 text-ui-base">
             <Warning size={16} className="text-status-error" />
@@ -96,7 +96,7 @@ export function GitConflictEditor() {
           )}
 
           {!loading && sides && hunks.length > 0 && (
-            <div className="max-h-44 shrink-0 overflow-y-auto rounded border border-border p-2">
+            <div className="max-h-[40%] shrink-0 overflow-y-auto rounded border border-border p-2">
               <div className="mb-1 flex items-center justify-between">
                 <span className="text-ui-xs text-fg-subtle">
                   {hunks.length} conflict {hunks.length === 1 ? "hunk" : "hunks"}
@@ -118,10 +118,10 @@ export function GitConflictEditor() {
                       {hunk.base !== null ? " · includes base" : ""}
                     </div>
                     <div className="mb-1.5 grid grid-cols-2 gap-2 text-ui-xs">
-                      <pre className="max-h-20 overflow-auto whitespace-pre-wrap rounded bg-status-success/5 p-1 font-mono text-fg-default/90">
+                      <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded bg-status-success/5 p-1 font-mono text-fg-default/90">
                         {hunk.current || "(empty)"}
                       </pre>
-                      <pre className="max-h-20 overflow-auto whitespace-pre-wrap rounded bg-status-info/5 p-1 font-mono text-fg-default/90">
+                      <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded bg-status-info/5 p-1 font-mono text-fg-default/90">
                         {hunk.incoming || "(empty)"}
                       </pre>
                     </div>
@@ -155,7 +155,7 @@ export function GitConflictEditor() {
           )}
         </div>
 
-        <DialogFooter className="shrink-0 border-t border-border/60 px-4 py-3">
+        <DialogFooter className="shrink-0 flex-wrap border-t border-border/60 px-4 py-3">
           <Button variant="ghost" size="sm" onClick={closeConflict}>
             Cancel
           </Button>
