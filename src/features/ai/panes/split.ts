@@ -19,15 +19,21 @@ function groupFor(leaf: Leaf): TabsNode {
   return createTabs([leaf], leaf.id, `group-${leaf.id}`);
 }
 
-/** Places `leaf` after the pane of `targetLeafId`, side by side ("horizontal") or stacked. */
+export type SplitPlacement = "before" | "after";
+
+/** Places `leaf` beside the pane of `targetLeafId`, side by side ("horizontal") or stacked. */
 export function splitBeside(
   root: PaneRoot,
   targetLeafId: string,
   leaf: Leaf,
   direction: SplitDirection,
+  placement: SplitPlacement = "after",
 ): PaneRoot {
   if (!root) return root;
-  if (holds(root, targetLeafId)) return createSplit(direction, [root, groupFor(leaf)]);
+  if (holds(root, targetLeafId)) {
+    const pair = placement === "before" ? [groupFor(leaf), root] : [root, groupFor(leaf)];
+    return createSplit(direction, pair);
+  }
   if (root.type === "tabs") return root;
 
   const index = root.children.findIndex((child) => holds(child, targetLeafId));
@@ -35,7 +41,7 @@ export function splitBeside(
     // Same direction: the new pane takes half of the target's share instead of nesting.
     const half = (root.sizes[index] ?? 100 / root.children.length) / 2;
     const children = [...root.children];
-    children.splice(index + 1, 0, groupFor(leaf));
+    children.splice(placement === "before" ? index : index + 1, 0, groupFor(leaf));
     const sizes = [...root.sizes];
     sizes.splice(index, 1, half, half);
     return { ...root, children, sizes };
@@ -43,7 +49,7 @@ export function splitBeside(
 
   let changed = false;
   const children = root.children.map((child) => {
-    const next = splitBeside(child, targetLeafId, leaf, direction) ?? child;
+    const next = splitBeside(child, targetLeafId, leaf, direction, placement) ?? child;
     if (next !== child) changed = true;
     return next;
   });
