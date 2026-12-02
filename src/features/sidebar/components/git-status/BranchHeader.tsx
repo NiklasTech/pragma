@@ -121,7 +121,7 @@ export function BranchHeader({
                             : [
                                 {
                                   key: "o",
-                                  label: "checkout",
+                                  label: branch.worktree_path ? "open worktree" : "checkout",
                                   onSelect: () => onCheckout(branch.name),
                                 },
                                 {
@@ -192,6 +192,14 @@ export function BranchHeader({
                           <GitBranchIcon size={12} className="shrink-0 text-fg-muted" />
                         )}
                         <span className="truncate">{branch.name}</span>
+                        {branch.worktree_path && !isCurrent && (
+                          <span
+                            className="ml-auto shrink-0 font-mono text-ui-2xs text-fg-subtle"
+                            title={branch.worktree_path}
+                          >
+                            worktree
+                          </span>
+                        )}
                       </Button>
                     </div>
                   </ActionContextMenu>

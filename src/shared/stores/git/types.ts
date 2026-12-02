@@ -30,6 +30,7 @@ export interface GitStatusSnapshot {
 export interface GitBranch {
   name: string;
   is_head: boolean;
+  worktree_path: string | null;
 }
 
 export interface GitTag {

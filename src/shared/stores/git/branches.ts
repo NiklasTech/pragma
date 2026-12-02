@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { saveWorkspace, loadWorkspace } from "../workspace";
 import type { GitActions, GitBranch, GitSlice } from "./types";
 import { errorText } from "@/shared/lib/errorText";
+import { branchWorktree, offerBranchWorktree, worktreeFromCheckoutError } from "./branchWorktree";
 
 export const createBranchesSlice: GitSlice<
   Pick<
@@ -29,8 +30,13 @@ export const createBranchesSlice: GitSlice<
   },
 
   checkoutBranch: async (branchName: string) => {
-    const { repoPath, snapshot } = get();
+    const { repoPath, snapshot, branches } = get();
     if (!repoPath) return;
+    const worktree = branchWorktree(branches, branchName);
+    if (worktree) {
+      offerBranchWorktree(branchName, worktree);
+      return;
+    }
 
     const currentBranch = snapshot?.repo.branch;
 
@@ -43,15 +49,22 @@ export const createBranchesSlice: GitSlice<
       await loadWorkspace(repoPath, branchName);
       await get().refreshAll();
     } catch (err) {
-      set({ error: String(err) });
+      const elsewhere = worktreeFromCheckoutError(errorText(err));
+      if (elsewhere) offerBranchWorktree(branchName, elsewhere);
+      else set({ error: String(err) });
     } finally {
       set({ actionBusy: null });
     }
   },
 
   smartCheckout: async (branchName: string) => {
-    const { repoPath, snapshot } = get();
+    const { repoPath, snapshot, branches } = get();
     if (!repoPath) return;
+    const worktree = branchWorktree(branches, branchName);
+    if (worktree) {
+      offerBranchWorktree(branchName, worktree);
+      return;
+    }
 
     const currentBranch = snapshot?.repo.branch;
 

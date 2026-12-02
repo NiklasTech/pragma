@@ -40,6 +40,8 @@ pub struct GitStatusSnapshot {
 pub struct GitBranch {
     pub name: String,
     pub is_head: bool,
+    /// Set when the branch is checked out in another worktree, where git refuses to check it out again.
+    pub worktree_path: Option<String>,
 }
 
 #[derive(Serialize)]
