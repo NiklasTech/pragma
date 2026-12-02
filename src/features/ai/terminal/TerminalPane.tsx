@@ -36,7 +36,11 @@ import {
 } from "./runner";
 import { EndedBar } from "./EndedBar";
 import { forceTerminalRedraw } from "@/shared/lib/terminalRedraw";
-import { pathLinkProvider, urlLinkHandler } from "@/features/terminal/lib/terminalLinkProvider";
+import {
+  pathLinkProvider,
+  urlLinkHandler,
+  hyperlinkHandler,
+} from "@/features/terminal/lib/terminalLinkProvider";
 import { isPaneShortcut } from "../panes/paneCommands";
 import { resumableCliSession, resumeCommand } from "./resume";
 import { isShellSession, SHELL_TITLE } from "./shell";
@@ -114,6 +118,7 @@ export function TerminalPane({ session }: TerminalPaneProps) {
       scrollback,
       theme: getXtermTheme(),
       allowProposedApi: true,
+      linkHandler: hyperlinkHandler((url) => void invoke("open_external_url", { url })),
     });
     const fit = new FitAddon();
     term.loadAddon(fit);
