@@ -2,11 +2,13 @@ import type { UIMessage } from "@ai-sdk/react";
 
 import { AGENT_TOOL_NAMES } from "@/features/agent/tools";
 import { getToolInvocation, type ToolInvocationLike } from "@/shared/lib/ai/protocol";
+import { readSubagentData, type SubagentData } from "@/shared/lib/ai/subagentTracker";
 
 export type TimelineItem =
   | { kind: "reasoning"; key: string; text: string }
   | { kind: "text"; key: string; text: string }
-  | { kind: "tool"; key: string; invocation: ToolInvocationLike };
+  | { kind: "tool"; key: string; invocation: ToolInvocationLike }
+  | { kind: "subagent"; key: string; subagent: SubagentData };
 
 const REASONING_TAGS = [
   { open: "<thinking>", close: "</thinking>" },
@@ -50,7 +52,11 @@ export function splitInlineReasoning(text: string): Segment[] {
 
 function pushItem(items: TimelineItem[], item: TimelineItem): void {
   const last = items[items.length - 1];
-  if (item.kind !== "tool" && last && last.kind === item.kind) {
+  if (
+    (item.kind === "text" || item.kind === "reasoning") &&
+    (last?.kind === "text" || last?.kind === "reasoning") &&
+    last.kind === item.kind
+  ) {
     items[items.length - 1] = { ...last, text: `${last.text}${item.text}` };
     return;
   }
@@ -74,6 +80,11 @@ export function buildAssistantTimeline(message: UIMessage): TimelineItem[] {
           text: segment.text,
         });
       });
+      return;
+    }
+    if (part.type === "data-subagent") {
+      const subagent = readSubagentData(part.data);
+      if (subagent) items.push({ kind: "subagent", key: `sa-${subagent.id}`, subagent });
       return;
     }
     const invocation = getToolInvocation(part);

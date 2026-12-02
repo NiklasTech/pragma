@@ -157,6 +157,7 @@ When showing file contents, preserve the full code and include the language tag.
                         tool_results: None,
                         usage: None,
                         tool_details: None,
+                        subagent: None,
                     });
                     failed = true;
                     break;

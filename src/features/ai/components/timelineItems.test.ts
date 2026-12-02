@@ -74,3 +74,20 @@ describe("tool steps with inline reasoning", () => {
     expect(items.map((item) => item.kind)).toEqual(["reasoning", "tool"]);
   });
 });
+
+describe("buildAssistantTimeline with subagents", () => {
+  it("puts a subagent card between the texts around it", () => {
+    const items = buildAssistantTimeline(
+      assistant([
+        { type: "text", text: "Before" },
+        {
+          type: "data-subagent",
+          id: "c1",
+          data: { id: "c1", status: "running", text: "", tools: [] },
+        },
+        { type: "text", text: "After" },
+      ]),
+    );
+    expect(items.map((item) => item.kind)).toEqual(["text", "subagent", "text"]);
+  });
+});

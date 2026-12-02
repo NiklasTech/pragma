@@ -8,6 +8,7 @@ import { readSpawnOutput } from "@/features/ai/children/spawnOutput";
 import { buildAssistantTimeline, taskCompleteSummary, type TimelineItem } from "./timelineItems";
 import { MessageResponse } from "./Message";
 import { ReasoningBlock } from "./ReasoningBlock";
+import { SubagentCard } from "./SubagentCard";
 import { ToolInvocationBlock } from "./ToolInvocationBlock";
 import { WorkingIndicator } from "./WorkingIndicator";
 import { useSessionFolder } from "./useSessionFolder";
@@ -53,6 +54,10 @@ export function AssistantTimeline({ message, streaming, showThinking }: Assistan
               {item.text}
             </MessageResponse>
           );
+        }
+
+        if (item.kind === "subagent") {
+          return <SubagentCard key={item.key} subagent={item.subagent} />;
         }
 
         const summary = taskCompleteSummary(item.invocation);

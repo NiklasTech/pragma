@@ -23,6 +23,7 @@ use super::session_info::{SessionInfo, SessionInfoSink, SharedSessionInfo};
 use super::sign_in::{
     auth_methods, is_auth_required, AuthMethodInfo, EndOnError, SIGN_IN_TIMEOUT_MS,
 };
+use super::subagents::{Routed, Subagents};
 use super::terminals::{is_terminal_method, AcpTerminals, TerminalScope, TERMINAL_EVENT};
 use super::tool_calls::{tool_call_chunk, ToolCallReport};
 use super::tools_bridge::handle_tool_call;
@@ -181,6 +182,7 @@ impl AcpSessionManager {
                             write_text_file: true,
                         }),
                         terminal: true,
+                        subagents: Some(serde_json::json!({})),
                         // Claude then reports its commands' output like Codex does.
                         meta: Some(serde_json::json!({
                             "terminal_output": true,
@@ -702,6 +704,7 @@ fn spawn_notification_handler(
     mut tool_terminals: ToolCallTerminals,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
+        let mut subagents = Subagents::new(&acp_session_id);
         while let Some(notification) = notifications.recv().await {
             if notification.method != "session/update" {
                 continue;
@@ -717,19 +720,26 @@ fn spawn_notification_handler(
                 }
             };
 
-            if update.session_id != acp_session_id {
-                continue;
-            }
+            let mut detail = match subagents.route(update) {
+                Routed::Own(detail) => detail,
+                Routed::Subagent(chunk) => {
+                    if let Some(tx) = chunk_tx.lock().await.as_ref() {
+                        let _ = tx.send(chunk).await;
+                    }
+                    continue;
+                }
+                Routed::Dropped => continue,
+            };
 
-            if let SessionUpdateDetail::ConfigOptionUpdate { config_options } = &update.update {
+            if let SessionUpdateDetail::ConfigOptionUpdate { config_options } = &detail {
                 config_sink.replace(config_options).await;
                 continue;
             }
-            if let SessionUpdateDetail::CurrentModeUpdate { current_mode_id } = &update.update {
+            if let SessionUpdateDetail::CurrentModeUpdate { current_mode_id } = &detail {
                 config_sink.set_mode(current_mode_id).await;
                 continue;
             }
-            match &update.update {
+            match &detail {
                 SessionUpdateDetail::AvailableCommandsUpdate { available_commands } => {
                     info_sink.set_commands(available_commands).await;
                     continue;
@@ -741,7 +751,6 @@ fn spawn_notification_handler(
                 _ => {}
             }
 
-            let mut detail = update.update;
             tool_terminals.apply(&mut detail);
             let chunk = session_update_to_chunk(detail);
             if let Some(tx) = chunk_tx.lock().await.as_ref() {
@@ -751,7 +760,7 @@ fn spawn_notification_handler(
     })
 }
 
-fn session_update_to_chunk(payload: SessionUpdateDetail) -> StreamChunk {
+pub(super) fn session_update_to_chunk(payload: SessionUpdateDetail) -> StreamChunk {
     match payload {
         SessionUpdateDetail::AgentMessageChunk { content } => StreamChunk {
             text: Some(extract_text(content)),
@@ -818,11 +827,13 @@ fn session_update_to_chunk(payload: SessionUpdateDetail) -> StreamChunk {
         | SessionUpdateDetail::AvailableCommandsUpdate { .. }
         | SessionUpdateDetail::Plan { .. }
         | SessionUpdateDetail::UserMessageChunk { .. }
+        | SessionUpdateDetail::SubagentUpdate { .. }
+        | SessionUpdateDetail::SessionMessage { .. }
         | SessionUpdateDetail::Other => StreamChunk::default(),
     }
 }
 
-fn extract_text(block: ContentBlock) -> String {
+pub(super) fn extract_text(block: ContentBlock) -> String {
     match block {
         ContentBlock::Text { text } => text,
         ContentBlock::Image { .. } => String::new(),

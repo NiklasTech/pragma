@@ -68,6 +68,9 @@ pub struct ClientCapabilities {
     pub mcp_capabilities: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session_capabilities: Option<Value>,
+    /// Asks agents to report the subagents they start as sessions of their own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subagents: Option<Value>,
     /// Extensions, such as showing the output that agents running commands themselves report.
     #[serde(rename = "_meta", skip_serializing_if = "Option::is_none")]
     pub meta: Option<Value>,
@@ -285,6 +288,30 @@ pub enum SessionUpdateDetail {
         #[serde(default)]
         size: Option<u64>,
     },
+    /// Announces a subagent session of the update's session, or reports its state.
+    #[serde(rename = "subagent_update")]
+    SubagentUpdate {
+        #[serde(rename = "sessionId")]
+        session_id: String,
+        #[serde(default)]
+        title: Option<String>,
+        #[serde(default)]
+        description: Option<String>,
+        #[serde(default)]
+        state: Option<SubagentState>,
+    },
+    /// A message between two sessions, like a subagent's task or its report, in one of their views.
+    #[serde(rename = "session_message")]
+    SessionMessage {
+        #[serde(default, rename = "messageId")]
+        message_id: Option<String>,
+        #[serde(default, rename = "senderSessionId")]
+        sender_session_id: Option<String>,
+        #[serde(default, rename = "recipientSessionId")]
+        recipient_session_id: Option<String>,
+        #[serde(default)]
+        content: Vec<ContentBlock>,
+    },
     #[serde(rename = "turn_ended")]
     TurnEnded {
         #[serde(default)]
@@ -294,6 +321,14 @@ pub enum SessionUpdateDetail {
     Error { message: String },
     #[serde(other)]
     Other,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SubagentState {
+    pub state: String,
+    #[serde(default)]
+    pub stop_reason: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

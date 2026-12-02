@@ -16,6 +16,7 @@ import {
   type StreamUsage,
 } from "./protocol";
 import { errorText } from "@/shared/lib/errorText";
+import { SubagentTracker } from "./subagentTracker";
 import { ToolCallTracker } from "./toolCallTracker";
 
 export function createStreamTransport(
@@ -63,6 +64,8 @@ export function createStreamTransport(
 
           let hadToolCalls = false;
           const toolCalls = new ToolCallTracker();
+          const subagents = new SubagentTracker();
+          const shownSubagents = new Set<string>();
           // Open parts; text, thinking and tool calls get parts in the order they arrive.
           let textId: string | null = null;
           let reasoningId: string | null = null;
@@ -105,6 +108,17 @@ export function createStreamTransport(
               safeEnqueue({ type: "start-step" });
               textId = chunkId;
               safeEnqueue({ type: "text-start", id: chunkId });
+            }
+
+            if (chunk.subagent) {
+              // A subagent's card takes its place in the answer where it started.
+              if (!shownSubagents.has(chunk.subagent.id)) {
+                shownSubagents.add(chunk.subagent.id);
+                endReasoning();
+                endText();
+              }
+              const data = subagents.report(chunk.subagent);
+              safeEnqueue({ type: "data-subagent", id: data.id, data });
             }
 
             if (chunk.text) {

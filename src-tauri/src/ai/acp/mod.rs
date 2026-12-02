@@ -10,6 +10,7 @@ pub mod modes;
 pub mod reported_terminals;
 pub mod session_info;
 pub mod sign_in;
+mod subagents;
 pub mod terminals;
 pub mod tool_calls;
 pub mod tools_bridge;

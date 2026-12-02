@@ -102,6 +102,27 @@ pub struct StreamChunk {
     pub usage: Option<StreamUsage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tool_details: Option<Vec<ToolCallDetails>>,
+    /// Progress of a subagent the agent started; its own output rides in `update`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subagent: Option<SubagentReport>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize)]
+pub struct SubagentReport {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stop_reason: Option<String>,
+    /// The task the parent handed the subagent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update: Option<Box<StreamChunk>>,
 }
 
 /// Token counts of one model response. ACP agents may instead report the
