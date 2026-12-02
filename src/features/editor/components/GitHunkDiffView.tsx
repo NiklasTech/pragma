@@ -162,7 +162,7 @@ export const GitHunkDiffView = memo(function GitHunkDiffView({
                     <Button
                       variant="ghost"
                       size="xs"
-                      className="font-sans text-ui-xs"
+                      className="text-ui-xs"
                       disabled={busy}
                       onClick={() => applyToHunk(hunk, "unstage")}
                     >
@@ -174,7 +174,7 @@ export const GitHunkDiffView = memo(function GitHunkDiffView({
                       <Button
                         variant="ghost"
                         size="xs"
-                        className="font-sans text-ui-xs hover:text-status-error"
+                        className="text-ui-xs hover:text-status-error"
                         disabled={busy}
                         onClick={() => applyToHunk(hunk, "discard")}
                       >
@@ -184,7 +184,7 @@ export const GitHunkDiffView = memo(function GitHunkDiffView({
                       <Button
                         variant="ghost"
                         size="xs"
-                        className="font-sans text-ui-xs"
+                        className="text-ui-xs"
                         disabled={busy}
                         onClick={() => applyToHunk(hunk, "stage")}
                       >
