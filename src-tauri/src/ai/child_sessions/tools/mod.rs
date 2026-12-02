@@ -4,6 +4,7 @@
 mod agents;
 mod browser;
 mod code;
+mod debug;
 mod docker;
 mod editor;
 mod processes;
@@ -25,6 +26,7 @@ pub fn definitions() -> Vec<Value> {
     tools.extend(workspace::definitions());
     tools.extend(processes::definitions());
     tools.extend(docker::definitions());
+    tools.extend(debug::definitions());
     tools
 }
 

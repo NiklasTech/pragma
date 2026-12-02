@@ -9,6 +9,7 @@ import { sessionCwd } from "../worktree/cwd";
 import { BROWSER_TOOLS } from "./browserTools";
 import { CODE_TOOLS } from "./codeTools";
 import { DOCKER_TOOLS } from "./dockerTools";
+import { DEBUG_TOOLS } from "./debugTools";
 import { EDITOR_TOOLS } from "./editorTools";
 import { PROCESS_TOOLS } from "./processTools";
 import { SESSION_TOOLS } from "./sessionTools";
@@ -30,6 +31,7 @@ export const PRAGMA_TOOLS: Record<string, PragmaToolHandler> = {
   ...WORKSPACE_TOOLS,
   ...PROCESS_TOOLS,
   ...DOCKER_TOOLS,
+  ...DEBUG_TOOLS,
 };
 
 interface PragmaToolEvent {
