@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { CaretRight, CaretDown, Spinner } from "@phosphor-icons/react";
+import { CaretRight, Spinner } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { parentPath } from "@/shared/lib/fileDisk";
 import { PRAGMA_PATH_MIME, PRAGMA_PATHS_MIME } from "@/shared/lib/pragma-drag";
@@ -225,10 +225,15 @@ export function FileTreeNode({
         {node.isDirectory &&
           (showDirLoading ? (
             <Spinner size={11} className="animate-spin" />
-          ) : isExpanded ? (
-            <CaretDown size={9} weight="fill" />
           ) : (
-            <CaretRight size={9} weight="fill" />
+            <CaretRight
+              size={9}
+              weight="fill"
+              className={cn(
+                "transition-transform duration-(--motion-fast) ease-(--motion-ease-out)",
+                isExpanded && "rotate-90",
+              )}
+            />
           ))}
       </span>
 

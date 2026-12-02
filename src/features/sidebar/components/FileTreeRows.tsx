@@ -11,6 +11,8 @@ import { movePaths } from "@/features/sidebar/lib/fileTreeActions";
 import { useFileTreeDrop } from "@/features/sidebar/hooks/useFileTreeDrop";
 import { treeGuides } from "@/features/sidebar/lib/treeGuides";
 import { useUiSize } from "@/theme/useUiMetrics";
+import { cn } from "@/shared/lib/utils";
+import { useTreeRowMotion } from "@/features/sidebar/hooks/useTreeRowMotion";
 
 import { FileTreeNode } from "./FileTreeNode";
 
@@ -68,10 +70,12 @@ export function FileTreeRows({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const rowHeight = useUiSize()(ROW_HEIGHT);
+  const motion = useTreeRowMotion(nodes);
   const virtualizer = useVirtualizer({
     count: nodes.length,
     getScrollElement: () => containerRef.current,
     estimateSize: () => rowHeight,
+    getItemKey: (index) => nodes[index]?.node.path ?? index,
     overscan: OVERSCAN,
   });
 
@@ -95,7 +99,12 @@ export function FileTreeRows({
             return (
               <div
                 key={virtualItem.key}
-                className="absolute left-0 right-0 overflow-hidden"
+                className={cn(
+                  "absolute left-0 right-0 overflow-hidden",
+                  motion.slide &&
+                    "transition-transform duration-(--motion-fast) ease-(--motion-ease-out)",
+                  motion.isRevealed(node.path) && "animate-in fade-in duration-(--motion-base)",
+                )}
                 style={{
                   height: `${rowHeight}px`,
                   transform: `translateY(${virtualItem.start}px)`,
