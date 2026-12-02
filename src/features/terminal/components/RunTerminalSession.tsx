@@ -21,7 +21,11 @@ import { useTerminalFind } from "../hooks/useTerminalFind";
 import { useTerminalHeaderEvents } from "../hooks/useTerminalHeaderEvents";
 import { useCopyOnSelect } from "../hooks/useTerminalPreferences";
 import { TerminalFindBar } from "./TerminalFindBar";
-import { pathLinkProvider, urlLinkHandler } from "@/features/terminal/lib/terminalLinkProvider";
+import {
+  pathLinkProvider,
+  urlLinkHandler,
+  hyperlinkHandler,
+} from "@/features/terminal/lib/terminalLinkProvider";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
@@ -85,6 +89,7 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
         scrollback,
         theme: getXtermTheme(),
         allowProposedApi: true,
+        linkHandler: hyperlinkHandler((url) => void invoke("open_external_url", { url })),
       });
       const fit = new FitAddon();
       fitRef.current = fit;

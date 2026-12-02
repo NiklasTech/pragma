@@ -22,7 +22,11 @@ import { createOutputWriter } from "../cursorQueries";
 import { attachPtyOutput, ensurePtyOutputListener, releasePtyOutput, startPty } from "../ptyOutput";
 import { replayWithoutReplies } from "../replayOutput";
 import { forceTerminalRedraw } from "@/shared/lib/terminalRedraw";
-import { pathLinkProvider, urlLinkHandler } from "@/features/terminal/lib/terminalLinkProvider";
+import {
+  pathLinkProvider,
+  urlLinkHandler,
+  hyperlinkHandler,
+} from "@/features/terminal/lib/terminalLinkProvider";
 import { TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
 import { isMotionReduced } from "@/theme/useReducedMotion";
 
@@ -91,6 +95,7 @@ export function useTerminalSetup({
         scrollback,
         theme: getXtermTheme(),
         allowProposedApi: true,
+        linkHandler: hyperlinkHandler((url) => void invoke("open_external_url", { url })),
       });
       const fit = new FitAddon();
       fitRef.current = fit;

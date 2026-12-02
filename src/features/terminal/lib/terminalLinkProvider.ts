@@ -1,4 +1,4 @@
-import type { IBufferLine, ILink, ILinkProvider, Terminal } from "@xterm/xterm";
+import type { IBufferLine, ILink, ILinkHandler, ILinkProvider, Terminal } from "@xterm/xterm";
 import { getIsMac } from "@/shared/lib/shortcuts";
 import { findPathLinks, isLinkModifier } from "@/shared/lib/terminalLinks";
 import { openTerminalPath } from "./openTerminalPath";
@@ -84,4 +84,10 @@ export function urlLinkHandler(
     event.preventDefault();
     open(url);
   };
+}
+
+/** OSC 8 hyperlinks from CLIs; xterm's default handler calls window.open, which the webview ignores. */
+export function hyperlinkHandler(open: (url: string) => void): ILinkHandler {
+  const activate = urlLinkHandler(open);
+  return { activate: (event, text) => activate(event, text), allowNonHttpProtocols: false };
 }
