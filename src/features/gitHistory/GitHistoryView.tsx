@@ -185,7 +185,7 @@ export function GitHistoryView() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search commits"
               aria-label="Search commits"
-              className="h-full min-w-0 flex-1 bg-transparent px-0 text-ui-sm ring-0 hover:ring-0 focus-visible:ring-0"
+              className="h-full min-w-0 flex-1 bg-transparent px-0 font-mono text-ui-xs ring-0 hover:ring-0 focus-visible:ring-0"
             />
           </label>
           <Button

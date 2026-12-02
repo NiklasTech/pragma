@@ -491,8 +491,9 @@
   height: calc(var(--chrome-tab-h) - 8px);
   padding: 0 8px 0 10px;
   border-radius: var(--radius-sm);
-  font-size: var(--text-ui-sm);
-  line-height: var(--leading-ui-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-ui-xs);
+  line-height: var(--leading-ui-xs);
   font-weight: 500;
   white-space: nowrap;
   user-select: none;

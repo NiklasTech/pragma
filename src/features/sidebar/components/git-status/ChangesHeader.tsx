@@ -68,7 +68,7 @@ function RepositorySwitcher() {
             variant="outline"
             size="sm"
             title={active.path}
-            className="min-w-0 max-w-36 shrink-[4] gap-1.5 px-2"
+            className="min-w-10 max-w-36 shrink-[4] justify-start gap-1.5 px-2"
           >
             {chip}
             <CaretDown size={10} className="shrink-0 text-fg-subtle" />

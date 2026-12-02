@@ -107,7 +107,7 @@ export function FileRow({
       <div className="flex min-w-0 flex-1 items-baseline gap-1.5 leading-none">
         <span
           className={cn(
-            "truncate text-ui-sm leading-tight",
+            "truncate font-mono text-ui-xs leading-tight",
             deleted ? "text-fg-subtle line-through" : "text-fg-default",
           )}
         >

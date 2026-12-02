@@ -159,8 +159,10 @@ export function CommitDetail({ sha, stat, agent, onDone }: CommitDetailProps) {
     <>
       <div className="flex shrink-0 flex-col gap-2.5 px-5 pt-5 pb-3.5 select-text">
         {agent && <AgentHeadline worktree={agent.worktree} count={agent.count} />}
-        <h3 className="text-[15px] leading-snug font-semibold text-fg-default">{title}</h3>
-        <div className="flex flex-wrap items-center gap-2 text-ui-sm text-fg-muted">
+        <h3 className="font-mono text-ui-base leading-snug font-semibold text-fg-default">
+          {title}
+        </h3>
+        <div className="flex flex-wrap items-center gap-2 font-mono text-ui-xs text-fg-muted">
           <Avatar author={shown.author} />
           <span title={shown.author_email}>
             {shown.author} · {relativeTime(shown.timestamp_secs, Date.now() / 1000)}
@@ -178,7 +180,7 @@ export function CommitDetail({ sha, stat, agent, onDone }: CommitDetailProps) {
           </p>
         )}
       </div>
-      <div className="border-t border-border-subtle px-5 pt-3 pb-1 text-ui-xs font-medium text-fg-subtle">
+      <div className="border-t border-border-subtle px-5 pt-3 pb-1 font-mono text-ui-xs font-medium text-fg-subtle">
         {shown.files.length === 0 && shown.parents.length > 1
           ? "A merge commit; its changes are on the merged branch"
           : `${shown.files.length} ${shown.files.length === 1 ? "file" : "files"} · +${stat.added} −${stat.removed}`}

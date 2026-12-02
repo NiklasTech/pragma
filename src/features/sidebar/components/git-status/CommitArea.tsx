@@ -50,7 +50,7 @@ export function CommitArea({
             placeholder="describe your changes"
             aria-label="Commit message"
             rows={2}
-            className="max-h-[200px] min-h-10 resize-none rounded-none bg-transparent p-0 leading-5 ring-0 hover:ring-0 focus-visible:ring-0"
+            className="max-h-[200px] min-h-10 resize-none rounded-none bg-transparent p-0 font-mono text-ui-sm leading-5 ring-0 hover:ring-0 focus-visible:ring-0"
           />
         </div>
         <div className="flex items-center gap-2 px-2 pt-1.5 pb-2 @max-[18rem]:flex-col @max-[18rem]:items-stretch">
