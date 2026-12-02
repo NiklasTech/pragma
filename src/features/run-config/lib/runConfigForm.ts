@@ -12,6 +12,8 @@ export interface RunConfigForm {
   kind: "server" | "task";
   autostart: boolean;
   autoRestart: boolean;
+  /** Names of the processes that must be ready first. */
+  dependsOn: string[];
 }
 
 export type RunConfigFormErrors = Partial<Record<"name" | "command" | "env", string>>;
@@ -25,6 +27,7 @@ export function emptyForm(): RunConfigForm {
     kind: "server",
     autostart: false,
     autoRestart: false,
+    dependsOn: [],
   };
 }
 
@@ -41,6 +44,7 @@ export function formFromConfig(config: RunConfig): RunConfigForm {
     kind: config.kind ?? "server",
     autostart: config.autostart,
     autoRestart: config.autoRestart,
+    dependsOn: config.dependsOn ?? [],
   };
 }
 
@@ -88,6 +92,7 @@ export function configFromForm(
     .replace(/^\.([\\/]|$)/, "")
     .replace(/[\\/]+$/, "");
   const cwd = !folder ? undefined : isAbsolute(folder) ? folder : `${ROOT}/${folder}`;
+  const dependsOn = form.dependsOn.filter((dependency) => takenNames.includes(dependency));
   return {
     config: {
       ...base,
@@ -99,6 +104,7 @@ export function configFromForm(
       kind: form.kind,
       autostart: form.autostart,
       autoRestart: form.autoRestart,
+      dependsOn: dependsOn.length > 0 ? dependsOn : undefined,
     },
     errors,
   };

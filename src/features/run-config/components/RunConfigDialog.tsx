@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Check } from "@phosphor-icons/react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -136,6 +137,40 @@ export function RunConfigDialog({
             />
             <FieldError message={errors.env} />
           </div>
+          {takenNames.length > 0 && (
+            <div className="space-y-1.5">
+              <Label>Starts after</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {takenNames.map((name) => {
+                  const selected = form.dependsOn.includes(name);
+                  return (
+                    <Button
+                      key={name}
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      aria-pressed={selected}
+                      onClick={() =>
+                        update(
+                          "dependsOn",
+                          selected
+                            ? form.dependsOn.filter((dependency) => dependency !== name)
+                            : [...form.dependsOn, name],
+                        )
+                      }
+                      className="font-mono aria-pressed:bg-accent/10 aria-pressed:ring-accent/60"
+                    >
+                      {selected && <Check size={10} />}
+                      {name}
+                    </Button>
+                  );
+                })}
+              </div>
+              <p className="text-ui-xs text-fg-muted">
+                These start first. A server must be up, a task must pass.
+              </p>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SegmentedControl
               label="Kind"

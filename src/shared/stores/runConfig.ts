@@ -19,6 +19,8 @@ export interface RunConfig {
   detect?: string;
   /** A server keeps running; a task (tests, a build) runs once. */
   kind?: "server" | "task";
+  /** Names of the processes that must be ready before this one starts. */
+  dependsOn?: string[];
   debug?: {
     adapter: string;
     request?: "launch" | "attach";
@@ -191,7 +193,16 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
 
     removeConfig: (id) => {
       const { configs, saveConfigs } = get();
-      set({ configs: configs.filter((c) => c.id !== id) });
+      const removed = configs.find((c) => c.id === id)?.name;
+      set({
+        configs: configs
+          .filter((c) => c.id !== id)
+          .map((c) =>
+            removed && c.dependsOn?.includes(removed)
+              ? { ...c, dependsOn: c.dependsOn.filter((name) => name !== removed) }
+              : c,
+          ),
+      });
       void saveConfigs();
     },
 

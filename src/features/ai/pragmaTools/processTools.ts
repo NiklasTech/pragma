@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { readNumberInput, readStringInput } from "@/features/agent/toolInput";
 import { useRunConfigStore, type RunConfig, type RunProcess } from "@/shared/stores/runConfig";
+import { startWithDependencies } from "@/shared/stores/runStack";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { getAgentSettings } from "@/shared/stores/workspaceSettings/effective";
 
@@ -75,7 +76,9 @@ async function allowed(
 }
 
 async function startProcess(config: RunConfig, rootPath: string): Promise<RunProcess> {
-  const processId = await useRunConfigStore.getState().startConfig(config, rootPath);
+  const result = await startWithDependencies(config, rootPath, await projectConfigs(rootPath));
+  if (!result.ok && result.failed !== config.name) throw new Error(result.error);
+  const processId = result.started.get(config.name);
   const process = useRunConfigStore.getState().processes.find((p) => p.id === processId);
   if (!processId || !process) {
     const tried = projectProcesses(rootPath, config.name);

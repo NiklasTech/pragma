@@ -39,6 +39,9 @@ pub struct RunConfig {
     pub debug: Option<DebugConfig>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<RunKind>,
+    /// Names of the processes that must be ready before this one starts.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub depends_on: Vec<String>,
 }
 
 /// Whether a process keeps running (a dev server) or runs once (tests, a build).

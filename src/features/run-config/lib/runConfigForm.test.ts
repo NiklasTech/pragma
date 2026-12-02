@@ -24,11 +24,19 @@ describe("formFromConfig", () => {
       kind: "server",
       autostart: true,
       autoRestart: false,
+      dependsOn: [],
     });
   });
 });
 
 describe("configFromForm", () => {
+  it("keeps only dependencies that are other processes and drops an empty list", () => {
+    const form = { ...emptyForm(), name: "web", command: "npm run dev" };
+    const withDeps = configFromForm({ ...form, dependsOn: ["api", "gone"] }, null, ["api"]);
+    expect(withDeps.config?.dependsOn).toEqual(["api"]);
+    expect(configFromForm(form, null, ["api"]).config?.dependsOn).toBeUndefined();
+  });
+
   it("round-trips a saved config and keeps fields the form does not show", () => {
     const { config, errors } = configFromForm(formFromConfig(saved), saved, []);
     expect(errors).toEqual({});
