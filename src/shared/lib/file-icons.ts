@@ -18,10 +18,12 @@ export function getFileIconPath(name: string): string {
     return `${BASE_PATH}/${fileNameIcon}.svg`;
   }
 
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  const extIcon = theme.fileExtensions?.[ext];
-  if (extIcon) {
-    return `${BASE_PATH}/${extIcon}.svg`;
+  // Longest extension first, so "x.d.ts" gets the declaration icon before the plain "ts" one.
+  for (let dot = lowerName.indexOf("."); dot !== -1; dot = lowerName.indexOf(".", dot + 1)) {
+    const extIcon = theme.fileExtensions?.[lowerName.slice(dot + 1)];
+    if (extIcon) {
+      return `${BASE_PATH}/${extIcon}.svg`;
+    }
   }
 
   const defaultIcon = theme.file ?? "file";

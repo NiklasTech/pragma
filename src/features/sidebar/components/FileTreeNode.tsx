@@ -1,5 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { CaretRight, Spinner } from "@phosphor-icons/react";
+import { CaretRight, Folder, FolderOpen, Spinner } from "@phosphor-icons/react";
+import { getFileIconPath } from "@/shared/lib/file-icons";
 import { cn } from "@/shared/lib/utils";
 import { parentPath } from "@/shared/lib/fileDisk";
 import { PRAGMA_PATH_MIME, PRAGMA_PATHS_MIME } from "@/shared/lib/pragma-drag";
@@ -238,6 +239,20 @@ export function FileTreeNode({
       </span>
 
       {node.repositoryRoot && <RepositoryColorDot path={node.path} />}
+      {node.isDirectory ? (
+        isExpanded ? (
+          <FolderOpen size={14} weight="fill" className="shrink-0 text-fg-subtle" />
+        ) : (
+          <Folder size={14} weight="fill" className="shrink-0 text-fg-subtle" />
+        )
+      ) : (
+        <img
+          src={getFileIconPath(node.name)}
+          alt=""
+          draggable={false}
+          className="size-3.5 shrink-0"
+        />
+      )}
       {node.isDirectory ? (
         <span className="min-w-0 truncate text-fg-default">
           {node.name}
