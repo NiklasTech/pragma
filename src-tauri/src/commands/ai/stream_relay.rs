@@ -45,6 +45,7 @@ impl StreamRelay {
             tool_results: None,
             usage: None,
             tool_details: None,
+            subagent: None,
         })
     }
 
@@ -62,6 +63,7 @@ impl StreamRelay {
             tool_results: None,
             usage: self.usage.map(Into::into),
             tool_details: None,
+            subagent: None,
         })
     }
 }

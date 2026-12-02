@@ -181,6 +181,7 @@ pub async fn cli_chat_stream(
                 tool_results: None,
                 usage: None,
                 tool_details: None,
+                subagent: None,
             })
             .is_err()
         {

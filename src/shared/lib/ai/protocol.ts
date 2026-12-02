@@ -91,6 +91,21 @@ export interface StreamChunk {
   usage?: StreamUsage;
   /** What coding CLIs tell about their tool calls: titles, file changes, files. */
   tool_details?: BackendToolDetails[];
+  /** Progress of a subagent the agent started on its own. */
+  subagent?: BackendSubagentReport;
+}
+
+export interface BackendSubagentReport {
+  id: string;
+  title?: string;
+  description?: string;
+  /** The ACP work state: running, requires_action, idle, failed or unknown. */
+  state?: string;
+  stop_reason?: string;
+  /** The task the parent handed the subagent. */
+  prompt?: string;
+  /** The subagent's own output. */
+  update?: StreamChunk;
 }
 
 export interface BackendToolDiff {

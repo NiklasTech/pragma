@@ -81,4 +81,22 @@ describe("createStreamTransport", () => {
       output: "a.ts",
     });
   });
+  it("shows a subagent as one part where it started, between the answer's text", async () => {
+    const message = await run([
+      { text: "Looking around." },
+      { subagent: { id: "c1", title: "Explore", state: "running" } },
+      { subagent: { id: "c1", update: { text: "Found it." } } },
+      { subagent: { id: "c1", state: "idle", stop_reason: "end_turn" } },
+      { text: "Done." },
+      { done: true },
+    ]);
+    const parts = message.parts.filter((part) => part.type !== "step-start");
+    expect(parts.map((part) => part.type)).toEqual(["text", "data-subagent", "text"]);
+    const card = parts[1];
+    expect(card?.type === "data-subagent" && card.data).toMatchObject({
+      id: "c1",
+      status: "done",
+      text: "Found it.",
+    });
+  });
 });

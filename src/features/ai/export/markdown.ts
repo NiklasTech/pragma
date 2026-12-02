@@ -75,6 +75,11 @@ function formatAssistant(message: UIMessage, options: MarkdownExportOptions): st
       if (item.text.trim()) blocks.push(item.text.trim());
     } else if (item.kind === "reasoning") {
       if (options.includeReasoning && item.text.trim()) blocks.push(quote(item.text));
+    } else if (item.kind === "subagent") {
+      const heading = `**Subagent: ${item.subagent.title ?? "Subagent"}**`;
+      blocks.push(
+        item.subagent.text.trim() ? `${heading}\n\n${quote(item.subagent.text)}` : heading,
+      );
     } else {
       blocks.push(formatTool(item.invocation, options.includeToolOutput));
     }
