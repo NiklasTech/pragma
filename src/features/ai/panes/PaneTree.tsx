@@ -54,6 +54,7 @@ import {
   type TabsNode,
 } from "./operations";
 import { usePaneDragStore } from "./paneDrag";
+import { PaneDropPreview } from "./PaneDropPreview";
 import {
   selectFocusedLeafId,
   selectLeafCount,
@@ -93,6 +94,7 @@ function PaneView({ node, totalLeaves }: { node: TabsNode; totalLeaves: number }
   const focusLeaf = useAgentsPanesStore((state) => state.focusLeaf);
   const closeLeaf = useAgentsPanesStore((state) => state.closeLeaf);
   const swapPanes = useAgentsPanesStore((state) => state.swapPanes);
+  const dockPane = useAgentsPanesStore((state) => state.dockPane);
   const splitPane = useAgentsPanesStore((state) => state.splitPane);
   const maximized = usePaneMaximizeStore((state) => state.maximized[rootPath] === node.id);
   const agentStatus = useAgentStore((state) => state.status);
@@ -102,8 +104,8 @@ function PaneView({ node, totalLeaves }: { node: TabsNode; totalLeaves: number }
   const dragging = usePaneDragStore(
     (state) => leaf !== undefined && state.sourceLeafId === leaf.id,
   );
-  const dropTarget = usePaneDragStore(
-    (state) => leaf !== undefined && state.targetLeafId === leaf.id,
+  const dropZone = usePaneDragStore((state) =>
+    leaf !== undefined && state.targetLeafId === leaf.id ? state.zone : null,
   );
   const waiting = useAgentStatesStore(selectAgentState(leaf?.sessionId ?? null)) === "needs-you";
   const cardRef = useRef<HTMLDivElement>(null);
@@ -202,7 +204,11 @@ function PaneView({ node, totalLeaves }: { node: TabsNode; totalLeaves: number }
         onCloseOthers={() => requestClose(otherLeafIds)}
         onToggleMaximize={() => togglePaneZoom(rootPath, leaf.id)}
         onSplit={(direction) => splitPane(rootPath, leaf.id, direction)}
-        onDropOn={(targetLeafId) => swapPanes(rootPath, leaf.id, targetLeafId)}
+        onDropOn={(targetLeafId, zone) =>
+          zone === "center"
+            ? swapPanes(rootPath, leaf.id, targetLeafId)
+            : dockPane(rootPath, leaf.id, targetLeafId, zone)
+        }
       />
 
       <div
@@ -224,12 +230,7 @@ function PaneView({ node, totalLeaves }: { node: TabsNode; totalLeaves: number }
         />
       </div>
 
-      {dropTarget && (
-        <div
-          className="pointer-events-none absolute inset-0 z-20 animate-in rounded-well bg-fg-default/5 ring-2 ring-fg-default/40 duration-(--motion-fast) ring-inset fade-in-0"
-          aria-hidden="true"
-        />
-      )}
+      {dropZone && <PaneDropPreview zone={dropZone} />}
 
       <AlertDialog
         open={pendingClose !== null}

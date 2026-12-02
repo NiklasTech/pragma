@@ -63,6 +63,7 @@ import { useAgentMenu } from "./useAgentMenu";
 import { AgentPreviewButton } from "../preview/AgentPreviewButton";
 import { agentPaneState, terminalPaneLabel, terminalPaneState } from "./paneState";
 import type { SplitDirection } from "./split";
+import type { PaneDropZone } from "./dropZone";
 
 const STATE_WORD_CLASSES: Record<AgentState, string> = {
   "needs-you": "font-semibold text-state-needs-you",
@@ -164,7 +165,7 @@ interface PaneHeaderProps {
   onCloseOthers: () => void;
   onToggleMaximize: () => void;
   onSplit: (direction: SplitDirection) => void;
-  onDropOn: (targetLeafId: string) => void;
+  onDropOn: (targetLeafId: string, zone: PaneDropZone) => void;
 }
 
 /** The pane's title line: state, agent and title; branch and actions show on focus or hover. */

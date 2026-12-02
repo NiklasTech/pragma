@@ -21,6 +21,7 @@ import {
   type PaneRoot,
 } from "./operations";
 import { showAgentsTabFor } from "./agentsTabFor";
+import { dockLeaf, type PaneDropZone } from "./dropZone";
 import { autoLayout, collectLeaves, swapLeaves } from "./layout";
 import {
   nextSplitDirection,
@@ -58,6 +59,13 @@ interface AgentsPanesState {
   /** Points a preview pane at another file. */
   setPreviewPath: (rootPath: string, leafId: string, path: string) => void;
   swapPanes: (rootPath: string, sourceLeafId: string, targetLeafId: string) => void;
+  /** Moves a pane to an edge of another pane and splits it there. */
+  dockPane: (
+    rootPath: string,
+    sourceLeafId: string,
+    targetLeafId: string,
+    zone: Exclude<PaneDropZone, "center">,
+  ) => void;
   /** Opens an empty pane beside a pane: "horizontal" to its right, "vertical" below it. */
   splitPane: (rootPath: string, leafId: string, direction: SplitDirection) => void;
   applyPreset: (rootPath: string, preset: PanePreset, sessionIds: string[]) => void;
@@ -299,6 +307,23 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
                 ...entry,
                 root,
                 focusedLeafId: sourceLeafId,
+              }),
+            };
+          }),
+        ),
+
+      dockPane: (rootPath, sourceLeafId, targetLeafId, zone) =>
+        animatePanes(() =>
+          set((state) => {
+            const entry = getEntry(state.trees, rootPath);
+            const root = dockLeaf(entry.root, sourceLeafId, targetLeafId, zone);
+            if (root === entry.root) return {};
+            return {
+              trees: setEntry(state.trees, rootPath, {
+                ...entry,
+                root,
+                focusedLeafId: sourceLeafId,
+                manual: true,
               }),
             };
           }),
