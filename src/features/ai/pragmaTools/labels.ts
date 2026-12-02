@@ -39,6 +39,12 @@ const LABELS: Record<string, { label: string; detailKey?: string }> = {
   docker_stop: { label: "Stop container", detailKey: "container" },
   docker_restart: { label: "Restart container", detailKey: "container" },
   docker_compose: { label: "Docker Compose", detailKey: "action" },
+  debug_state: { label: "Read debug state" },
+  debug_variables: { label: "Expand variable" },
+  debug_breakpoint: { label: "Set breakpoint", detailKey: "file" },
+  debug_start: { label: "Start debugging", detailKey: "name" },
+  debug_control: { label: "Control debugger", detailKey: "action" },
+  debug_evaluate: { label: "Evaluate expression", detailKey: "expression" },
   ask_user: { label: "Ask you", detailKey: "question" },
   notify_user: { label: "Notify you", detailKey: "message" },
 };
