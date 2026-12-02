@@ -60,7 +60,7 @@ function needsApproval(rootPath: string): boolean {
   return getAgentSettings(rootPath).autoApprove !== "all";
 }
 
-async function allowed(
+export async function allowed(
   context: PragmaToolContext,
   toolName: string,
   args: unknown,

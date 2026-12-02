@@ -33,6 +33,12 @@ const LABELS: Record<string, { label: string; detailKey?: string }> = {
   process_output: { label: "Read process output", detailKey: "name" },
   process_run_task: { label: "Run task", detailKey: "name" },
   process_add: { label: "Add process", detailKey: "name" },
+  docker_list: { label: "List containers" },
+  docker_logs: { label: "Read container log", detailKey: "container" },
+  docker_start: { label: "Start container", detailKey: "container" },
+  docker_stop: { label: "Stop container", detailKey: "container" },
+  docker_restart: { label: "Restart container", detailKey: "container" },
+  docker_compose: { label: "Docker Compose", detailKey: "action" },
   ask_user: { label: "Ask you", detailKey: "question" },
   notify_user: { label: "Notify you", detailKey: "message" },
 };

@@ -91,6 +91,7 @@ const COMMANDS: &[&str] = &[
     "docker_compose_restart",
     "docker_compose_up",
     "docker_compose_up_build",
+    "docker_container_logs",
     "docker_list_containers",
     "docker_restart_container",
     "docker_runtime_info",
