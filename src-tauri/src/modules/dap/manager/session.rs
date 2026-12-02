@@ -234,29 +234,6 @@ impl DapManager {
         let capabilities: DapCapabilities =
             serde_json::from_value(initialize_body).unwrap_or_default();
 
-        // The adapter signals readiness for configuration requests with the
-        // `initialized` event; some adapters accept them right away, so a
-        // timeout only delays the start instead of failing it.
-        let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized_rx).await;
-
-        for file in breakpoints {
-            if file.breakpoints.is_empty() {
-                continue;
-            }
-            client
-                .request(
-                    "setBreakpoints",
-                    Some(serde_json::json!({
-                        "source": { "path": file.path },
-                        "breakpoints": to_request_breakpoints(&file.breakpoints, capabilities),
-                        "sourceModified": false,
-                    })),
-                    None,
-                )
-                .await
-                .map_err(|e| e.to_string())?;
-        }
-
         let arguments = if launch.request == "attach" {
             build_attach_arguments(
                 launch.adapter,
@@ -276,6 +253,31 @@ impl DapManager {
                 launch.env,
             )?
         };
+
+        if launch.adapter == "python" {
+            // debugpy has no debug server before launch and sends `initialized` only then, so
+            // the breakpoints and configurationDone follow that event, as the DAP spec orders it.
+            let configure = async {
+                let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized_rx).await;
+                send_breakpoints(client, &breakpoints, capabilities).await?;
+                let _ = client.request("configurationDone", None, None).await;
+                Ok::<(), String>(())
+            };
+            let (started, configured) = tokio::join!(
+                client.request(launch.request, Some(arguments), None),
+                configure
+            );
+            started.map_err(|e| e.to_string())?;
+            configured?;
+            return Ok(capabilities);
+        }
+
+        // The adapter signals readiness for configuration requests with the
+        // `initialized` event; some adapters accept them right away, so a
+        // timeout only delays the start instead of failing it.
+        let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized_rx).await;
+        send_breakpoints(client, &breakpoints, capabilities).await?;
+
         if launch.adapter == "node" {
             // js-debug may answer the launch only after configurationDone.
             let (started, _) = tokio::join!(
@@ -290,9 +292,8 @@ impl DapManager {
                 .map_err(|e| e.to_string())?;
 
             // Not every adapter supports configurationDone; ignore its failure.
-            // It is sent after launch because some adapters (e.g. debugpy) start
-            // the debuggee on launch and expect configuration to be complete by
-            // the time they run.
+            // It is sent after launch because some adapters start the debuggee on
+            // launch and expect configuration to be complete by the time they run.
             let _ = client.request("configurationDone", None, None).await;
         }
 
@@ -404,4 +405,30 @@ impl DapManager {
             },
         );
     }
+}
+
+/// Sends the breakpoints of every file that has some.
+async fn send_breakpoints(
+    client: &DapClient,
+    breakpoints: &[DapFileBreakpoints],
+    capabilities: DapCapabilities,
+) -> std::result::Result<(), String> {
+    for file in breakpoints {
+        if file.breakpoints.is_empty() {
+            continue;
+        }
+        client
+            .request(
+                "setBreakpoints",
+                Some(serde_json::json!({
+                    "source": { "path": file.path },
+                    "breakpoints": to_request_breakpoints(&file.breakpoints, capabilities),
+                    "sourceModified": false,
+                })),
+                None,
+            )
+            .await
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }

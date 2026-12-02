@@ -183,8 +183,11 @@ pub struct DapEvaluateResult {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DapInitializeArguments {
+    // The DAP spec spells these two `clientID` and `adapterID`; debugpy's server requires the latter.
+    #[serde(rename = "clientID")]
     pub client_id: String,
     pub client_name: String,
+    #[serde(rename = "adapterID")]
     pub adapter_id: String,
     pub path_format: String,
     pub lines_start_at1: bool,
@@ -328,6 +331,15 @@ fn build_python_arguments(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn initialize_arguments_use_the_spec_names() {
+        let value = serde_json::to_value(DapInitializeArguments::new("python")).unwrap();
+        assert_eq!(value["adapterID"], "python");
+        assert_eq!(value["clientID"], "pragma");
+        assert_eq!(value["linesStartAt1"], true);
+        assert!(value.get("adapterId").is_none());
+    }
 
     #[test]
     fn node_launch_uses_runtime_executable() {
