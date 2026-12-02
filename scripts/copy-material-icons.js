@@ -13,7 +13,7 @@ if (!existsSync(source)) {
   process.exit(0);
 }
 
-// The file explorer only shows file icons (src/shared/lib/file-icons.ts), so folder icons stay out.
+// The file tree draws folders with Phosphor icons (src/shared/lib/file-icons.ts covers files), so folder icons stay out.
 const manifest = JSON.parse(readFileSync(join(theme, "dist", "material-icons.json"), "utf8"));
 const ids = new Set([
   manifest.file,
