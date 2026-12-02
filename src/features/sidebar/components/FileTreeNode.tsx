@@ -246,7 +246,12 @@ export function FileTreeNode({
           <Folder size={14} weight="fill" className="shrink-0 text-fg-subtle" />
         )
       ) : (
-        <img src={getFileIconPath(node.name)} alt="" className="size-3.5 shrink-0" />
+        <img
+          src={getFileIconPath(node.name)}
+          alt=""
+          draggable={false}
+          className="size-3.5 shrink-0"
+        />
       )}
       {node.isDirectory ? (
         <span className="min-w-0 truncate text-fg-default">
