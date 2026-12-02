@@ -8,6 +8,7 @@ import { useAIStore } from "@/shared/stores/ai";
 import { sessionCwd } from "../worktree/cwd";
 import { BROWSER_TOOLS } from "./browserTools";
 import { CODE_TOOLS } from "./codeTools";
+import { DOCKER_TOOLS } from "./dockerTools";
 import { EDITOR_TOOLS } from "./editorTools";
 import { PROCESS_TOOLS } from "./processTools";
 import { SESSION_TOOLS } from "./sessionTools";
@@ -28,6 +29,7 @@ export const PRAGMA_TOOLS: Record<string, PragmaToolHandler> = {
   ...BROWSER_TOOLS,
   ...WORKSPACE_TOOLS,
   ...PROCESS_TOOLS,
+  ...DOCKER_TOOLS,
 };
 
 interface PragmaToolEvent {

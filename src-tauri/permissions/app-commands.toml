@@ -93,6 +93,7 @@ permissions = [
   "allow-docker-compose-restart",
   "allow-docker-compose-up",
   "allow-docker-compose-up-build",
+  "allow-docker-container-logs",
   "allow-docker-list-containers",
   "allow-docker-restart-container",
   "allow-docker-runtime-info",
