@@ -38,6 +38,7 @@ pub(super) fn suggestion(
         detect: Some(detect.to_string()),
         debug,
         kind,
+        depends_on: Vec::new(),
     }
 }
 

@@ -22,7 +22,7 @@ pub fn definitions() -> Vec<Value> {
         }),
         json!({
             "name": "process_start",
-            "description": "Start a process from process_list by name; it returns right away and the process shows in the Processes view, where the user can open its output. Follows the user's approval setting and may ask first.",
+            "description": "Start a process from process_list by name; the processes it waits for start first and must be ready. It returns once it started, and the process shows in the Processes view, where the user can open its output. Follows the user's approval setting and may ask first.",
             "inputSchema": name_only("The process name as process_list shows it.")
         }),
         json!({

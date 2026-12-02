@@ -44,6 +44,7 @@ pub(super) fn detect_vite_suggestion(workspace_root: &str) -> Option<RunConfig> 
         detect: Some("vite.config.*".to_string()),
         debug: None,
         kind: Some(RunKind::Server),
+        depends_on: Vec::new(),
     })
 }
 
@@ -66,6 +67,7 @@ pub(super) fn detect_tauri_suggestion(workspace_root: &str) -> Option<RunConfig>
         detect: Some("src-tauri/Cargo.toml".to_string()),
         debug: None,
         kind: Some(RunKind::Server),
+        depends_on: Vec::new(),
     })
 }
 
@@ -91,6 +93,7 @@ pub(super) fn detect_python_suggestion(workspace_root: &str) -> Option<RunConfig
             detect: Some("manage.py".to_string()),
             debug: None,
             kind: Some(RunKind::Server),
+            depends_on: Vec::new(),
         });
     }
 

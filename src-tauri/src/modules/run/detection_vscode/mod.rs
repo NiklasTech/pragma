@@ -157,6 +157,7 @@ fn convert(
         detect: Some(DETECT.to_string()),
         debug: None,
         kind: Some(task_kind(task, &label)),
+        depends_on: Vec::new(),
     })
 }
 

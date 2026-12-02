@@ -37,6 +37,9 @@ import { findConfigStatus, taskResult } from "./processConfigs";
 import { ServerUrlLink } from "./ServerUrlLink";
 import { formatUsage, useRunUsage, type RunUsage } from "./runUsage";
 import { TaskResultLabel } from "./TaskResultLabel";
+import { StartAllButton } from "./StartAllButton";
+import { startWithDependencies } from "@/shared/stores/runStack";
+import { toast } from "sonner";
 
 function StatusDot({ status }: { status: RunStatus }) {
   const colorClass =
@@ -146,6 +149,11 @@ function SavedConfigRow({
           {config.command}
         </span>
       </div>
+      {config.dependsOn && config.dependsOn.length > 0 && (
+        <span className="truncate font-mono text-ui-xs text-fg-muted">
+          after {config.dependsOn.join(", ")}
+        </span>
+      )}
       {isRunning && url && <ServerUrlLink url={url} rootPath={rootPath} />}
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1">
@@ -190,7 +198,6 @@ export function ProcessManagerPanel() {
     isLoading,
     isDetecting,
     detectConfigs,
-    startConfig,
     stopProcess,
     restartProcess,
     setActiveProcess,
@@ -208,7 +215,6 @@ export function ProcessManagerPanel() {
       isLoading: s.isLoading,
       isDetecting: s.isDetecting,
       detectConfigs: s.detectConfigs,
-      startConfig: s.startConfig,
       stopProcess: s.stopProcess,
       restartProcess: s.restartProcess,
       setActiveProcess: s.setActiveProcess,
@@ -249,7 +255,9 @@ export function ProcessManagerPanel() {
   const configDialog = useRunConfigDialog();
 
   const startAndShow = async (config: RunConfig) => {
-    const processId = await startConfig(config);
+    const result = await startWithDependencies(config);
+    if (!result.ok && result.failed !== config.name) toast.error(result.error);
+    const processId = result.started.get(config.name);
     if (!processId) return;
     if (terminal.mode === "hidden") setTerminalMode("docked-bottom");
     addRunSession(processId, config.name, config.command, resolveDefaultTerminalPanelId());
@@ -329,7 +337,12 @@ export function ProcessManagerPanel() {
                   <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
                     Configurations
                   </span>
-                  <span className="text-ui-xs text-fg-muted">{configs.length}</span>
+                  <div className="flex items-center gap-1">
+                    {configs.filter((c) => c.kind !== "task").length > 1 && (
+                      <StartAllButton disabled={!workspaceRoot} />
+                    )}
+                    <span className="text-ui-xs text-fg-muted">{configs.length}</span>
+                  </div>
                 </div>
                 {configs.length === 0 && detectedConfigs.length === 0 ? (
                   <PanelEmptyState

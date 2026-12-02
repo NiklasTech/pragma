@@ -88,6 +88,7 @@ fn script_suggestions(package: &Value, pm: &str, member: Option<(&str, &str)>) -
                 detect: Some(detect.clone()),
                 debug: None,
                 kind: Some(RunKind::for_name(script)),
+                depends_on: Vec::new(),
             }
         })
         .collect();
@@ -210,6 +211,7 @@ fn deno_suggestions(root: &Path) -> Vec<RunConfig> {
             detect: Some(file.to_string()),
             debug: None,
             kind: Some(RunKind::for_name(task)),
+            depends_on: Vec::new(),
         })
         .collect();
     suggestions.sort_by_key(|config| config.kind != Some(RunKind::Server));

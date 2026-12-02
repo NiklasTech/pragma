@@ -12,6 +12,15 @@ export function useRunConfigDialog() {
 
   const save = (config: RunConfig, mode: "add" | "edit") => {
     const store = useRunConfigStore.getState();
+    const previous = mode === "edit" ? target?.config?.name : undefined;
+    if (previous && previous !== config.name) {
+      for (const other of store.configs) {
+        if (!other.id || !other.dependsOn?.includes(previous)) continue;
+        store.updateConfig(other.id, {
+          dependsOn: other.dependsOn.map((name) => (name === previous ? config.name : name)),
+        });
+      }
+    }
     if (mode === "edit" && config.id) store.updateConfig(config.id, config);
     else store.addConfig(config);
     setTarget(null);
