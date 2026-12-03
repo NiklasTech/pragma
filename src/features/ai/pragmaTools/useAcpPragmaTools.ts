@@ -6,6 +6,7 @@ import { unlistenQuietly } from "@/shared/lib/unlisten";
 import { useAIStore } from "@/shared/stores/ai";
 
 import { sessionCwd } from "../worktree/cwd";
+import { HIDDEN_TOOLS_REQUEST, hiddenTools } from "./availability";
 import { BROWSER_TOOLS } from "./browserTools";
 import { CODE_TOOLS } from "./codeTools";
 import { DOCKER_TOOLS } from "./dockerTools";
@@ -50,7 +51,12 @@ export async function handlePragmaToolRequest(event: PragmaToolEvent): Promise<v
   let ok = true;
   let text: string;
   try {
-    const handler = event.tool ? PRAGMA_TOOLS[event.tool] : undefined;
+    const handler =
+      event.tool === HIDDEN_TOOLS_REQUEST
+        ? hiddenTools
+        : event.tool
+          ? PRAGMA_TOOLS[event.tool]
+          : undefined;
     if (!handler) throw new Error(`Unknown tool: ${event.tool ?? ""}`);
     text = await handler(event.arguments, {
       sessionId: session.id,

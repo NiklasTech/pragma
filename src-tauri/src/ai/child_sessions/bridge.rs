@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::time::Duration;
@@ -7,7 +8,7 @@ use serde_json::{json, Value};
 use super::protocol::{
     is_browser_tool, BridgeRequest, SpawnReply, BROWSER_CONSOLE_TOOL_NAME,
     BROWSER_SCREENSHOT_TOOL_NAME, BROWSER_TOOL_NAME, EXTENSION_TOOL_PREFIX, LIST_EXTENSION_TOOLS,
-    MAX_REPLY_LINE_BYTES, PORT_ENV, SESSION_ENV, TOKEN_ENV, TOOL_NAME,
+    LIST_HIDDEN_TOOLS, MAX_REPLY_LINE_BYTES, PORT_ENV, SESSION_ENV, TOKEN_ENV, TOOL_NAME,
 };
 
 const DEFAULT_PROTOCOL_VERSION: &str = "2024-11-05";
@@ -137,7 +138,18 @@ fn forward(config: &BridgeConfig, tool: &str, arguments: Value) -> Result<SpawnR
 
 type ToolSender<'a> = &'a dyn Fn(&str, Value) -> Result<SpawnReply, String>;
 
-/// Pragma's own tools plus the tools extensions currently register.
+/// The built-in tools the app says this session cannot use; none when it does not answer.
+fn hidden_tools(send: ToolSender) -> HashSet<String> {
+    send(LIST_HIDDEN_TOOLS, json!({}))
+        .ok()
+        .filter(|reply| reply.ok)
+        .and_then(|reply| serde_json::from_str::<Vec<String>>(&reply.text).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .collect()
+}
+
+/// Pragma's own tools this session can use, plus the tools extensions currently register.
 fn list_tools(send: ToolSender) -> Value {
     let mut tools = vec![
         tool_definition(),
@@ -145,7 +157,12 @@ fn list_tools(send: ToolSender) -> Value {
         browser_screenshot_tool_definition(),
         browser_console_tool_definition(),
     ];
-    tools.extend(super::tools::definitions());
+    let hidden = hidden_tools(send);
+    tools.extend(super::tools::definitions().into_iter().filter(|tool| {
+        !tool["name"]
+            .as_str()
+            .is_some_and(|name| hidden.contains(name))
+    }));
     if let Ok(reply) = send(LIST_EXTENSION_TOOLS, json!({})) {
         if let Ok(Value::Array(extension_tools)) = serde_json::from_str::<Value>(&reply.text) {
             tools.extend(extension_tools);
@@ -323,8 +340,55 @@ mod tests {
     }
 
     #[test]
+    fn leaves_out_the_built_in_tools_the_app_hides() {
+        let send = |tool: &str, _: Value| match tool {
+            LIST_HIDDEN_TOOLS => Ok(SpawnReply {
+                ok: true,
+                text: r#"["lsp_hover","docker_list","agent_spawn_session"]"#.to_string(),
+                images: Vec::new(),
+            }),
+            _ => Err("no extensions".to_string()),
+        };
+        let response =
+            handle_message(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#, &send).unwrap();
+        let names: Vec<&str> = response["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|tool| tool["name"].as_str())
+            .collect();
+        assert!(!names.contains(&"lsp_hover"));
+        assert!(!names.contains(&"docker_list"));
+        assert!(names.contains(&"lsp_diagnostics"));
+        assert!(names.contains(&TOOL_NAME));
+        assert_eq!(
+            names.len(),
+            4 + super::super::tools::definitions().len() - 2
+        );
+    }
+
+    #[test]
+    fn hides_nothing_when_the_app_does_not_answer_the_question() {
+        let send = |tool: &str, _: Value| match tool {
+            LIST_HIDDEN_TOOLS => Ok(SpawnReply {
+                ok: false,
+                text: "Nobody answered the request".to_string(),
+                images: Vec::new(),
+            }),
+            _ => Err("no extensions".to_string()),
+        };
+        let response =
+            handle_message(r#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#, &send).unwrap();
+        let tools = response["result"]["tools"].as_array().unwrap();
+        assert_eq!(tools.len(), 4 + super::super::tools::definitions().len());
+    }
+
+    #[test]
     fn lists_extension_tools_from_the_app() {
         let send = |tool: &str, _: Value| {
+            if tool == LIST_HIDDEN_TOOLS {
+                return Err("not answered".to_string());
+            }
             assert_eq!(tool, LIST_EXTENSION_TOOLS);
             Ok(SpawnReply {
                 ok: true,

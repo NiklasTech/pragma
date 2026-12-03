@@ -15,7 +15,7 @@ use crate::ai::image::{validate_images, ImageContent};
 
 use super::protocol::{
     is_browser_tool, BridgeRequest, SpawnReply, EXTENSION_TOOL_PREFIX, LIST_EXTENSION_TOOLS,
-    MAX_LINE_BYTES, PORT_ENV, SESSION_ENV, TOKEN_ENV, TOOL_NAME,
+    LIST_HIDDEN_TOOLS, MAX_LINE_BYTES, PORT_ENV, SESSION_ENV, TOKEN_ENV, TOOL_NAME,
 };
 use super::BRIDGE_FLAG;
 
@@ -27,6 +27,8 @@ const MAX_TOOL_DEFINITION_BYTES: usize = 20 * 1024;
 const READ_TIMEOUT: Duration = Duration::from_secs(10);
 // The user decides in the approval card, so the answer can take a while.
 const REPLY_TIMEOUT: Duration = Duration::from_secs(15 * 60);
+/// The tool list waits this long for the hidden tools, then lists them all.
+const HIDDEN_TOOLS_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_REPLY_BYTES: usize = 64 * 1024;
 const MAX_ID_LEN: usize = 128;
 const MAX_REPLY_IMAGES: usize = 4;
@@ -211,7 +213,9 @@ async fn forward(
     let event_name = match req.tool.as_str() {
         TOOL_NAME => SPAWN_REQUEST_EVENT,
         name if is_browser_tool(name) => BROWSER_REQUEST_EVENT,
-        name if super::tools::is_pragma_tool(name) => super::tools::PRAGMA_TOOL_EVENT,
+        name if name == LIST_HIDDEN_TOOLS || super::tools::is_pragma_tool(name) => {
+            super::tools::PRAGMA_TOOL_EVENT
+        }
         name if name.starts_with(EXTENSION_TOOL_PREFIX) && is_registered_tool(tools, name) => {
             EXTENSION_TOOL_EVENT
         }
@@ -227,6 +231,11 @@ async fn forward(
     let (tx, rx) = oneshot::channel();
     pending.lock().await.insert(request_id.clone(), tx);
 
+    let wait = if req.tool == LIST_HIDDEN_TOOLS {
+        HIDDEN_TOOLS_TIMEOUT
+    } else {
+        REPLY_TIMEOUT
+    };
     let event = SpawnRequestEvent {
         request_id: request_id.clone(),
         chat_session_id: req.session_id,
@@ -242,7 +251,7 @@ async fn forward(
         };
     }
 
-    match timeout(REPLY_TIMEOUT, rx).await {
+    match timeout(wait, rx).await {
         Ok(Ok(reply)) => reply,
         _ => {
             pending.lock().await.remove(&request_id);
