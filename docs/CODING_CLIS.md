@@ -92,13 +92,13 @@ Every CLI with a "new session with a given id" option lets Pragma pick the id at
 
 Pragma marks a terminal pane as "needs input" or "finished" from a bell, an OSC 9 notification or an OSC 777 notification in the PTY output (`src/features/ai/terminal/attentionSignals.ts`).
 
-| id                 | What the CLI sends                                                                                                                            |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `anthropic-claude` | nothing in an unknown terminal; Pragma adds hooks with `--settings` that print OSC 777                                                        |
-| `openai-codex`     | OSC 9 with `-c tui.notifications=true`, which Pragma passes                                                                                   |
-| `google-gemini`    | OSC 9, OSC 777 or a bell when `general.enableNotifications` is `true` in its settings; "needs your attention" and "session complete" (_code_) |
-| `moonshot-kimi`    | OSC 9 when `TERM_PROGRAM` is iTerm, WezTerm, ghostty or Warp, otherwise a bell (_code_)                                                       |
-| others             | not checked                                                                                                                                   |
+| id                 | What the CLI sends                                                                                                                                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `anthropic-claude` | nothing in an unknown terminal; Pragma adds hooks with `--settings` that print OSC 777                                                                                                                                                                                   |
+| `openai-codex`     | OSC 9 with `-c tui.notifications=true`, which Pragma passes. Pragma also passes `-c check_for_update_on_startup=false` on every OS: Enter on Codex's startup update menu picks "Update now", so a prompt Pragma types into a new pane ran `npm install -g @openai/codex` |
+| `google-gemini`    | OSC 9, OSC 777 or a bell when `general.enableNotifications` is `true` in its settings; "needs your attention" and "session complete" (_code_)                                                                                                                            |
+| `moonshot-kimi`    | OSC 9 when `TERM_PROGRAM` is iTerm, WezTerm, ghostty or Warp, otherwise a bell (_code_)                                                                                                                                                                                  |
+| others             | not checked                                                                                                                                                                                                                                                              |
 
 ## Config folders per account
 
