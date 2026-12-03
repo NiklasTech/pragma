@@ -12,6 +12,9 @@ pub const BROWSER_SCREENSHOT_TOOL_NAME: &str = "agent_browser_screenshot";
 pub const BROWSER_CONSOLE_TOOL_NAME: &str = "agent_browser_console";
 /// Internal request of the bridge for the current extension tools; never offered as a tool.
 pub const LIST_EXTENSION_TOOLS: &str = "pragma_list_extension_tools";
+/// Internal request of the bridge for the built-in tools this session cannot use, such as the
+/// language server tools in a project without a language server; never offered as a tool.
+pub const LIST_HIDDEN_TOOLS: &str = "pragma_list_hidden_tools";
 /// Extension tools are named `ext__<extension id>__<tool name>`.
 pub const EXTENSION_TOOL_PREFIX: &str = "ext__";
 pub const MAX_LINE_BYTES: u64 = 1024 * 1024;

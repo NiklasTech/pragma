@@ -11,6 +11,15 @@ The server is the Pragma binary started with `--pragma-child-sessions-mcp`. It f
 
 Tools that only read need no approval. Tools that change files follow the agent setting for edits (Settings, Agent, auto-approve), like Pragma's own agent; with approval required, Pragma shows the request in the session and on the command line. Starting a child session always asks.
 
+## Which tools a session gets
+
+Before an agent lists the tools, Pragma checks its working folder and leaves out the groups it cannot use there:
+
+- the code intelligence tools when no language of the folder has an installed language server
+- the Docker tools when there is no Docker at all: no runtime that answers, no `docker` or `podman` CLI and no compose file. A stopped runtime keeps them, so an agent can still say what is wrong.
+
+When Pragma does not answer within 5 seconds, every tool is listed. Agents read the list when they start, so a language server installed later shows its tools in the next session. A tool that was left out still answers when an agent calls it by name.
+
 ## Tools
 
 Paths are absolute or relative to the session's working folder (its worktree, else the project). Lines are 1-based. Language server tools find a symbol by its `line` and its name (`symbol`), so an agent does not need to count columns.
@@ -96,6 +105,32 @@ The project's processes from the Processes view: saved run configurations and th
 | `process_output`   | `name`, `lines?`, `contains?`         | The end of the output as plain text (100 lines by default, up to 500), optionally only lines containing a text |
 | `process_run_task` | `name`, `timeout_seconds?`            | Runs a task and waits for it (600 s by default, up to 840 s); returns the exit code and the last 60 lines      |
 | `process_add`      | `name`, `command`, `folder?`, `kind?` | Saves a new process in `.pragma/run.json`; the folder must be inside the project                               |
+
+### Docker
+
+The containers of the runtime Pragma found, as the Docker view shows them. Starting, stopping and restarting follow the approval setting; `docker_compose` with `down` always asks.
+
+| Tool             | Arguments             | What it does                                                                                        |
+| ---------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
+| `docker_list`    |                       | Every container, running and stopped, with image, state and its Compose project and service         |
+| `docker_logs`    | `container`, `lines?` | The end of a container's log as plain text (100 lines by default, up to 500)                        |
+| `docker_start`   | `container`           | Starts a stopped container                                                                          |
+| `docker_stop`    | `container`           | Stops a running container                                                                           |
+| `docker_restart` | `container`           | Restarts a container                                                                                |
+| `docker_compose` | `action`, `build?`    | Runs compose for the project's compose file: `up` (in the background), `build`, `restart` or `down` |
+
+### Debug
+
+The debug session of the Debug view. Breakpoints show in the editor; starting, `stop` and evaluating follow the approval setting.
+
+| Tool               | Arguments                               | What it does                                                                                                      |
+| ------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `debug_state`      |                                         | Whether a session runs, where it is paused, the call stack, local variables, breakpoints and recent console lines |
+| `debug_variables`  | `ref`                                   | Expands a variable by the ref `debug_state` showed                                                                |
+| `debug_breakpoint` | `file`, `line`, `action?`, `condition?` | Adds or removes a breakpoint, optionally with a condition                                                         |
+| `debug_start`      | `name?` or `file?`                      | Debugs a process with a debug configuration, or a Python, JavaScript, TypeScript or Go file                       |
+| `debug_control`    | `action`                                | `continue`, `pause`, `step_over`, `step_in`, `step_out` or `stop`; waits up to 10 s for the next pause            |
+| `debug_evaluate`   | `expression`                            | Evaluates an expression in the selected frame, like the debug console                                             |
 
 ### The user
 
