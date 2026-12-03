@@ -36,14 +36,20 @@ function isWindows(): boolean {
   return typeof navigator !== "undefined" && /Windows/.test(navigator.userAgent);
 }
 
+// Enter on Codex's startup update menu picks "Update now", so a prompt Pragma types would run npm.
+const CODEX_NO_UPDATE_CHECK = "-c check_for_update_on_startup=false";
+
 /// The command for a CLI terminal session, with the options that make the CLI report attention.
 export function terminalLaunchCommand(cliProviderId: string, command: string): string {
-  if (!command || isWindows()) return command;
+  if (!command) return command;
+  if (isWindows()) {
+    return cliProviderId === "openai-codex" ? `${command} ${CODEX_NO_UPDATE_CHECK}` : command;
+  }
   switch (cliProviderId) {
     case "anthropic-claude":
       return `${command} --settings '${claudeAttentionSettings()}'`;
     case "openai-codex":
-      return `${command} -c tui.notifications=true`;
+      return `${command} -c tui.notifications=true ${CODEX_NO_UPDATE_CHECK}`;
     default:
       return command;
   }

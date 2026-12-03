@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { claudeAttentionSettings, terminalLaunchCommand } from "./cliAttention";
 
@@ -9,8 +9,22 @@ describe("terminalLaunchCommand", () => {
     );
   });
 
-  it("turns on Codex desktop notifications", () => {
-    expect(terminalLaunchCommand("openai-codex", "codex")).toBe("codex -c tui.notifications=true");
+  it("turns on Codex desktop notifications and turns off its update menu at start", () => {
+    expect(terminalLaunchCommand("openai-codex", "codex")).toBe(
+      "codex -c tui.notifications=true -c check_for_update_on_startup=false",
+    );
+  });
+
+  it("keeps Codex's update menu off on Windows, where it adds no notification options", () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" });
+    try {
+      expect(terminalLaunchCommand("openai-codex", "codex")).toBe(
+        "codex -c check_for_update_on_startup=false",
+      );
+      expect(terminalLaunchCommand("anthropic-claude", "claude")).toBe("claude");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("leaves other CLIs and empty commands unchanged", () => {
