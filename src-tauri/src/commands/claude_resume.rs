@@ -10,7 +10,7 @@ const PROJECTS_DIR: &str = "projects";
 const MAX_SESSION_ID_LEN: usize = 64;
 const MIN_SESSION_ID_LEN: usize = 8;
 
-fn valid_session_id(id: &str) -> bool {
+pub(crate) fn valid_session_id(id: &str) -> bool {
     (MIN_SESSION_ID_LEN..=MAX_SESSION_ID_LEN).contains(&id.len())
         && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
@@ -24,7 +24,7 @@ fn data_dir(config_dir: Option<&str>, env_dir: Option<&str>, home: &Path) -> Pat
 }
 
 /// An account folder Pragma may touch: absolute, and holding a Claude Code config.
-fn account_dir(
+pub(crate) fn account_dir(
     config_dir: Option<&str>,
     env_dir: Option<&str>,
     home: &Path,
@@ -40,7 +40,7 @@ fn account_dir(
 }
 
 /// The transcript of a session in an account's `projects` folder, one folder per working directory.
-fn find_transcript(data_dir: &Path, session_id: &str) -> Option<PathBuf> {
+pub(crate) fn find_transcript(data_dir: &Path, session_id: &str) -> Option<PathBuf> {
     let file = format!("{session_id}.jsonl");
     std::fs::read_dir(data_dir.join(PROJECTS_DIR))
         .ok()?

@@ -6,16 +6,18 @@ import { AgentMark } from "@/shared/components/ui/agent-mark";
 import { Button } from "@/shared/components/ui/button";
 import { usePresence } from "@/shared/hooks/usePresence";
 import { cn } from "@/shared/lib/utils";
-import { useAIStore, type ChatSession } from "@/shared/stores/ai";
+import { useAIStore, type ChatSession, type CLIManifest } from "@/shared/stores/ai";
 import { sessionAccountLabel, useCliAccountsStore } from "@/shared/stores/ai/cliAccounts";
 import { useSettingsStore } from "@/shared/stores/settings";
 
+import { quickAgents } from "../quickStart/quickStart";
 import { selectAgentState, useAgentStatesStore } from "../state/agentStates";
 import { fullestWindow } from "../subscription/nearLimit";
 import { selectProviderUsage, useSubscriptionUsageStore } from "../subscription/store";
 import { formatPercent, formatResetIn } from "../subscription/summary";
 import { useTerminalStatus } from "../terminal/useTerminalStatus";
 import { cancelWait, continueWithAccount, waitForReset } from "./actions";
+import { HandoffBrief } from "./HandoffBrief";
 import { missingServersLabel, useMissingMcpServers } from "./missingServers";
 import { clockTime, otherAccounts, windowKey, type AccountOption } from "./options";
 import { dismissHandoff, useHandoffStore } from "./store";
@@ -25,10 +27,15 @@ const SLIDE_MS = 250;
 const TICK_MS = 30_000;
 const CLAUDE = "anthropic-claude";
 
-type Choice = { kind: "account"; option: AccountOption } | { kind: "wait"; at: number };
+type Choice =
+  | { kind: "account"; option: AccountOption }
+  | { kind: "cli"; manifest: CLIManifest }
+  | { kind: "wait"; at: number };
 
 function choiceId(choice: Choice): string {
-  return choice.kind === "wait" ? "wait" : `account:${choice.option.account.configDir ?? ""}`;
+  if (choice.kind === "wait") return "wait";
+  if (choice.kind === "cli") return `cli:${choice.manifest.id}`;
+  return `account:${choice.option.account.configDir ?? ""}`;
 }
 
 /** Near or at the usage limit, offers to go on with another account or after the reset. */
@@ -57,6 +64,8 @@ function HandoffCardFor({
   const limitHit = useHandoffStore((state) => state.limitHit[session.id]);
   const dismissed = useHandoffStore((state) => state.dismissed[session.id]);
   const waitingUntil = useHandoffStore((state) => state.waitingUntil[session.id]);
+  const manifests = useAIStore((state) => state.cliManifests);
+  const statuses = useAIStore((state) => state.cliStatuses);
 
   const accountDir = session.cliAccountDir ?? null;
   const usage = selectProviderUsage({ byProvider: usageByAccount }, CLAUDE, accountDir).usage;
@@ -88,13 +97,18 @@ function HandoffCardFor({
     options.map((option) => option.account.configDir),
     asking,
   );
+  const otherClis = quickAgents(manifests, statuses).ready.filter(
+    (manifest) => manifest.id !== CLAUDE,
+  );
   const choices: Choice[] = [
     ...options.map((option): Choice => ({ kind: "account", option })),
+    ...otherClis.map((manifest): Choice => ({ kind: "cli", manifest })),
     ...(fullest?.resetsAtMs ? [{ kind: "wait" as const, at: fullest.resetsAtMs }] : []),
   ];
   const [selected, setSelected] = useState<string | null>(null);
   const choice = choices.find((item) => choiceId(item) === selected) ?? choices[0] ?? null;
   const [busy, setBusy] = useState(false);
+  const [briefFor, setBriefFor] = useState<CLIManifest | null>(null);
 
   const announced = useRef<string | null>(null);
   useEffect(() => {
@@ -117,6 +131,10 @@ function HandoffCardFor({
     if (choice.kind === "wait") {
       settle();
       waitForReset(session, choice.at);
+      return;
+    }
+    if (choice.kind === "cli") {
+      setBriefFor(choice.manifest);
       return;
     }
     setBusy(true);
@@ -147,6 +165,21 @@ function HandoffCardFor({
             Cancel
           </Button>
         </div>
+      </section>
+    );
+  }
+
+  if (briefFor) {
+    return (
+      <section aria-label="Hand over to another CLI" className={cn(frame, "gap-3 px-4 py-3.5")}>
+        <HandoffBrief
+          paneRootPath={paneRootPath}
+          leafId={leafId}
+          session={session}
+          fromName="Claude Code"
+          manifest={briefFor}
+          onBack={() => setBriefFor(null)}
+        />
       </section>
     );
   }
@@ -192,6 +225,8 @@ function HandoffCardFor({
               >
                 {item.kind === "account" ? (
                   <AgentMark agentId={CLAUDE} name="Claude Code" />
+                ) : item.kind === "cli" ? (
+                  <AgentMark agentId={item.manifest.id} name={item.manifest.name} />
                 ) : (
                   <span className="w-4 text-center text-fg-subtle" aria-hidden="true">
                     ··
@@ -201,12 +236,16 @@ function HandoffCardFor({
                   <span className="truncate text-fg-default">
                     {item.kind === "account"
                       ? `Claude Code · ${item.option.label}`
-                      : "Wait for the reset"}
+                      : item.kind === "cli"
+                        ? item.manifest.name
+                        : "Wait for the reset"}
                   </span>
                   <span className="truncate text-fg-subtle">
                     {item.kind === "account"
                       ? `same conversation, continues where ${current} stopped`
-                      : `pauses, then sends "continue" at ${clockTime(item.at)}`}
+                      : item.kind === "cli"
+                        ? "new conversation in this folder, with a brief you can edit first"
+                        : `pauses, then sends "continue" at ${clockTime(item.at)}`}
                   </span>
                   {lacks && (
                     <span className="flex items-center gap-1.5 text-status-warning" title={lacks}>
@@ -235,7 +274,9 @@ function HandoffCardFor({
           <Button size="sm" disabled={busy} onClick={go}>
             {choice.kind === "wait"
               ? `Wait until ${clockTime(choice.at)}`
-              : `Continue with ${choice.option.label}`}
+              : choice.kind === "cli"
+                ? `Write a brief for ${choice.manifest.name}`
+                : `Continue with ${choice.option.label}`}
           </Button>
         )}
         <Button

@@ -75,27 +75,56 @@ fn add_untracked(path: &str, stat: &mut SessionDiffStat) -> Result<(), String> {
     Ok(())
 }
 
-/// Lines changed in `path` since it branched from `base`, committed or not; without a base, since HEAD.
-pub(crate) fn session_diff_stat(path: &str, base: Option<&str>) -> Result<SessionDiffStat, String> {
+/// The commit `path` branched from `base` at; without a base, HEAD.
+fn diff_start(path: &str, base: Option<&str>) -> Result<String, String> {
     if path.is_empty() {
         return Err("Path is required".to_string());
     }
-    let from = match base {
+    match base {
         Some(base) => {
             if base.is_empty() || base.starts_with('-') {
                 return Err(format!("Invalid base branch: {base}"));
             }
             let reference = format!("refs/heads/{base}");
-            git_text(path, ["merge-base", reference.as_str(), "HEAD"])?
+            Ok(git_text(path, ["merge-base", reference.as_str(), "HEAD"])?
                 .trim()
-                .to_string()
+                .to_string())
         }
-        None => "HEAD".to_string(),
-    };
+        None => Ok("HEAD".to_string()),
+    }
+}
+
+/// Lines changed in `path` since it branched from `base`, committed or not; without a base, since HEAD.
+pub(crate) fn session_diff_stat(path: &str, base: Option<&str>) -> Result<SessionDiffStat, String> {
+    let from = diff_start(path, base)?;
     let text = git_text(path, ["diff", "--numstat", from.as_str(), "--"])?;
     let mut stat = parse_numstat(&text);
     add_untracked(path, &mut stat)?;
     Ok(stat)
+}
+
+/// Files changed in `path` since it branched from `base`, committed, uncommitted or untracked.
+pub(crate) fn session_changed_files(path: &str, base: Option<&str>) -> Result<Vec<String>, String> {
+    let from = diff_start(path, base)?;
+    let changed = git_text(path, ["diff", "--name-only", "-z", from.as_str(), "--"])?;
+    let untracked = git_text(path, ["ls-files", "--others", "--exclude-standard", "-z"])?;
+    let mut files: Vec<String> = changed
+        .split('\0')
+        .chain(untracked.split('\0'))
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
+        .collect();
+    files.sort();
+    files.dedup();
+    Ok(files)
+}
+
+#[tauri::command]
+pub async fn git_session_changed_files(
+    path: String,
+    base_branch: Option<String>,
+) -> Result<Vec<String>, String> {
+    blocking(move || session_changed_files(&path, base_branch.as_deref())).await
 }
 
 #[tauri::command]
@@ -152,5 +181,28 @@ mod tests {
         assert_eq!((stat.added, stat.removed), (5, 1));
         assert!(session_diff_stat(&path, Some("--all")).is_err());
         assert_eq!(session_diff_stat(&path, None).expect("head").added, 4);
+    }
+
+    #[test]
+    fn lists_committed_uncommitted_and_untracked_files_since_the_base() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().to_string_lossy().to_string();
+        git(&path, &["init", "-b", "main"]);
+        std::fs::write(dir.path().join("a.txt"), "one\n").expect("write");
+        std::fs::write(dir.path().join("b.txt"), "one\n").expect("write");
+        git(&path, &["add", "."]);
+        git(&path, &["commit", "-m", "init"]);
+        git(&path, &["checkout", "-b", "work"]);
+        std::fs::write(dir.path().join("a.txt"), "two\n").expect("write");
+        git(&path, &["commit", "-am", "two"]);
+        std::fs::write(dir.path().join("a.txt"), "three\n").expect("write");
+        std::fs::write(dir.path().join("b.txt"), "two\n").expect("write");
+        std::fs::write(dir.path().join("new file.txt"), "x").expect("write");
+
+        assert_eq!(
+            session_changed_files(&path, Some("main")).expect("files"),
+            ["a.txt", "b.txt", "new file.txt"]
+        );
+        assert!(session_changed_files(&path, Some("-x")).is_err());
     }
 }
