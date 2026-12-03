@@ -5,7 +5,7 @@
 <h1 align="center">Pragma</h1>
 
 <p align="center">
-  <strong>Give each coding agent its own task, watch them side by side and review every change, with a full IDE one tab away.</strong>
+  <strong>Pragma runs your coding CLIs side by side, each in its own worktree on the accounts you already have, and takes every change from task to merged PR, with a full IDE one tab away.</strong>
 </p>
 
 <p align="center">
@@ -412,6 +412,8 @@ More details are in the [documentation](https://niklastech.github.io/pragma/).
 | Toolchain         | Vite+, pnpm                               |
 
 ## Contributing
+
+Where Pragma is going and what 1.0 means: [docs/VISION.md](docs/VISION.md).
 
 Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the development setup, branching model, commit conventions and pull request process.
 
