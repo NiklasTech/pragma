@@ -533,7 +533,8 @@ mod tests {
     fn linux_services_start_through_systemctl() {
         let root = tempfile::tempdir().unwrap();
         let root = root.path();
-        let systemctl = root.join("usr/bin/systemctl");
+        // Joined the way detection joins it, so the path reads the same on Windows.
+        let systemctl = root.join("usr/bin").join("systemctl");
         touch(&systemctl);
         touch(&root.join("usr/bin/pkexec"));
         touch(&root.join("usr/bin/podman"));
