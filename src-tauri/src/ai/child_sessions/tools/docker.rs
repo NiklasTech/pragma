@@ -58,5 +58,33 @@ pub fn definitions() -> Vec<Value> {
                 "required": ["action"]
             }
         }),
+        json!({
+            "name": "docker_images",
+            "description": "List the engine's images, volumes and networks with their sizes and the containers that use them, for example to see what takes disk space.",
+            "inputSchema": { "type": "object", "properties": {} }
+        }),
+        json!({
+            "name": "docker_remove",
+            "description": "Remove a container (stopped first if it runs), an image, a volume with its data, or a network. Always asks the user first.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "kind": { "type": "string", "enum": ["container", "image", "volume", "network"], "description": "What to remove." },
+                    "name": { "type": "string", "description": "The container, image, volume or network as docker_list or docker_images shows it." }
+                },
+                "required": ["kind", "name"]
+            }
+        }),
+        json!({
+            "name": "docker_prune",
+            "description": "Remove what no container uses: stopped containers, unused images, unused anonymous volumes (named volumes stay), or unused networks. Always asks the user first. Returns what was removed and the space freed.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "kind": { "type": "string", "enum": ["container", "image", "volume", "network"], "description": "What to prune." }
+                },
+                "required": ["kind"]
+            }
+        }),
     ]
 }
