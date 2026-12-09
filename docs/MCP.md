@@ -108,7 +108,7 @@ The project's processes from the Processes view: saved run configurations and th
 
 ### Docker
 
-The containers of the runtime Pragma found, as the Docker view shows them. Starting, stopping and restarting follow the approval setting; `docker_compose` with `down` always asks. When no runtime answers, `docker_list` names the installed runtimes (OrbStack, Docker Desktop, Colima, Rancher Desktop, Podman), which the user can start from the Docker view.
+The containers of the runtime Pragma found, as the Docker view shows them. Starting, stopping and restarting follow the approval setting; `docker_compose` with `down`, `docker_remove` and `docker_prune` always ask. When no runtime answers, `docker_list` names the installed runtimes (OrbStack, Docker Desktop, Colima, Rancher Desktop, Podman), which the user can start from the Docker view.
 
 | Tool             | Arguments             | What it does                                                                                        |
 | ---------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
@@ -118,6 +118,9 @@ The containers of the runtime Pragma found, as the Docker view shows them. Start
 | `docker_stop`    | `container`           | Stops a running container                                                                           |
 | `docker_restart` | `container`           | Restarts a container                                                                                |
 | `docker_compose` | `action`, `build?`    | Runs compose for the project's compose file: `up` (in the background), `build`, `restart` or `down` |
+| `docker_images`  |                       | The images, volumes and networks, with sizes and the containers that use them                       |
+| `docker_remove`  | `kind`, `name`        | Removes a container (stopped first), an image, a volume with its data, or a network; always asks    |
+| `docker_prune`   | `kind`                | Removes stopped containers, unused images, unused anonymous volumes or unused networks; always asks |
 
 ### Debug
 

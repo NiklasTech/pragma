@@ -13,6 +13,7 @@ import {
   Stop,
   Terminal,
   TextAlignLeft,
+  Trash,
   Warning,
 } from "@phosphor-icons/react";
 import { Button } from "@/shared/components/ui/button";
@@ -23,11 +24,24 @@ import {
   CollapsibleTrigger,
 } from "@/shared/components/ui/collapsible";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
+import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { PanelHeader } from "@/shared/components/PanelHeader";
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { cn } from "@/shared/lib/utils";
 import { useDockerStore, type DockerContainer } from "@/shared/stores/docker";
+import { useDockerResources, type DockerListKind } from "@/shared/stores/dockerResources";
+import { ConfirmDockerAction, type DockerConfirmRequest } from "./docker/ConfirmDockerAction";
+import { DockerResourceView } from "./docker/DockerResourceView";
 import { DockerUnavailable } from "./docker/DockerUnavailable";
+
+type DockerSection = "containers" | DockerListKind;
+
+const SECTIONS: { value: DockerSection; label: string }[] = [
+  { value: "containers", label: "Containers" },
+  { value: "image", label: "Images" },
+  { value: "volume", label: "Volumes" },
+  { value: "network", label: "Networks" },
+];
 
 function isProjectContainer(container: DockerContainer, projectName: string | null): boolean {
   if (!projectName) return false;
@@ -54,6 +68,7 @@ function ContainerRow({
   onRestart,
   onLogs,
   onExec,
+  onRemove,
 }: {
   container: DockerContainer;
   actionBusy: string | null;
@@ -62,6 +77,7 @@ function ContainerRow({
   onRestart: (id: string) => void;
   onLogs: (c: DockerContainer) => void;
   onExec: (c: DockerContainer) => void;
+  onRemove: (c: DockerContainer) => void;
 }) {
   const isRunning = container.state.toLowerCase() === "running";
   const name = container.names[0] ?? container.id.slice(0, 12);
@@ -128,6 +144,12 @@ function ContainerRow({
             />
           </>
         )}
+        <DockerActionButton
+          icon={Trash}
+          title="Remove"
+          busy={busy}
+          onClick={() => onRemove(container)}
+        />
       </div>
     </div>
   );
@@ -168,6 +190,7 @@ export function ContainerGroup({
   onRestart,
   onLogs,
   onExec,
+  onRemove,
 }: {
   title: string;
   containers: DockerContainer[];
@@ -178,6 +201,7 @@ export function ContainerGroup({
   onRestart: (id: string) => void;
   onLogs: (c: DockerContainer) => void;
   onExec: (c: DockerContainer) => void;
+  onRemove: (c: DockerContainer) => void;
 }) {
   if (containers.length === 0) {
     return null;
@@ -207,6 +231,7 @@ export function ContainerGroup({
               onRestart={onRestart}
               onLogs={onLogs}
               onExec={onExec}
+              onRemove={onRemove}
             />
           ))}
         </div>
@@ -259,6 +284,34 @@ export function DockerPanel() {
   );
 
   const [statsEnabled, setStatsEnabled] = useState(false);
+  const [section, setSection] = useState<DockerSection>("containers");
+  const [confirm, setConfirm] = useState<DockerConfirmRequest | null>(null);
+  const { resourceError, loadResources, removeResource } = useDockerResources(
+    useShallow((s) => ({
+      resourceError: s.error,
+      loadResources: s.load,
+      removeResource: s.remove,
+    })),
+  );
+
+  const askRemoveContainer = (container: DockerContainer) => {
+    const name = container.names[0] ?? container.id.slice(0, 12);
+    setConfirm({
+      title: `Remove ${name}?`,
+      description:
+        container.state.toLowerCase() === "running"
+          ? `${name} is stopped and removed. Its volumes stay.`
+          : `${name} is removed. Its volumes stay.`,
+      action: "Remove",
+      run: () => void removeResource("container", container.id),
+    });
+  };
+
+  const refresh = () => {
+    if (!runtime?.available) void loadRuntimeInfo();
+    else if (section === "containers") void loadContainers();
+    else void loadResources(section);
+  };
 
   useEffect(() => {
     void loadRuntimeInfo();
@@ -306,7 +359,7 @@ export function DockerPanel() {
             variant="ghost"
             size="icon-sm"
             aria-label="Refresh"
-            onClick={() => void (runtime?.available ? loadContainers() : loadRuntimeInfo())}
+            onClick={refresh}
             disabled={isLoading}
             title="Refresh"
             className="text-fg-muted sm:size-7"
@@ -357,91 +410,121 @@ export function DockerPanel() {
                 </Alert>
               )}
 
-              {runtime.compose_file && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between px-1">
-                    <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-                      Compose
-                    </span>
-                    <span className="text-ui-xs text-fg-muted">{runtime.compose_file}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    <ComposeButton label="Up" busy={composeBusy} onClick={() => void composeUp()} />
-                    <ComposeButton
-                      label="Down"
-                      busy={composeBusy}
-                      onClick={() => void composeDown()}
-                    />
-                    <ComposeButton
-                      label="Build"
-                      busy={composeBusy}
-                      onClick={() => void composeBuild()}
-                    />
-                    <ComposeButton
-                      label="Restart"
-                      busy={composeBusy}
-                      onClick={() => void composeRestart()}
-                    />
-                  </div>
-                </div>
+              {resourceError && (
+                <Alert variant="destructive">
+                  <Warning size={16} />
+                  <AlertDescription className="text-ui-base">{resourceError}</AlertDescription>
+                </Alert>
               )}
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-                    Containers
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    aria-pressed={statsEnabled}
-                    onClick={() => setStatsEnabled((v) => !v)}
-                    className={cn(
-                      "px-1.5 font-normal",
-                      statsEnabled && "bg-bg-active text-fg-default",
+              <Tabs value={section} onValueChange={(value: DockerSection) => setSection(value)}>
+                <TabsList variant="line" className="w-full">
+                  {SECTIONS.map((item) => (
+                    <TabsTrigger key={item.value} value={item.value} className="px-1 text-ui-xs">
+                      {item.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+
+              {section !== "containers" ? (
+                <DockerResourceView kind={section} />
+              ) : (
+                <>
+                  {runtime.compose_file && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
+                          Compose
+                        </span>
+                        <span className="text-ui-xs text-fg-muted">{runtime.compose_file}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        <ComposeButton
+                          label="Up"
+                          busy={composeBusy}
+                          onClick={() => void composeUp()}
+                        />
+                        <ComposeButton
+                          label="Down"
+                          busy={composeBusy}
+                          onClick={() => void composeDown()}
+                        />
+                        <ComposeButton
+                          label="Build"
+                          busy={composeBusy}
+                          onClick={() => void composeBuild()}
+                        />
+                        <ComposeButton
+                          label="Restart"
+                          busy={composeBusy}
+                          onClick={() => void composeRestart()}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between px-1">
+                      <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
+                        Containers
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        aria-pressed={statsEnabled}
+                        onClick={() => setStatsEnabled((v) => !v)}
+                        className={cn(
+                          "px-1.5 font-normal",
+                          statsEnabled && "bg-bg-active text-fg-default",
+                        )}
+                      >
+                        Stats
+                      </Button>
+                    </div>
+                    {containers.length === 0 ? (
+                      <PanelEmptyState
+                        icon={Cube}
+                        title="No containers found"
+                        description="Start a container or check your Docker connection."
+                        className="py-4"
+                      />
+                    ) : (
+                      <>
+                        <ContainerGroup
+                          title="Project"
+                          defaultOpen
+                          containers={projectContainers}
+                          actionBusy={actionBusy}
+                          onStart={(id) => void startContainer(id)}
+                          onStop={(id) => void stopContainer(id)}
+                          onRestart={(id) => void restartContainer(id)}
+                          onLogs={(c) => openLogsTab(c)}
+                          onExec={(c) => openExecTab(c)}
+                          onRemove={askRemoveContainer}
+                        />
+                        <ContainerGroup
+                          title="Other"
+                          defaultOpen={false}
+                          containers={otherContainers}
+                          actionBusy={actionBusy}
+                          onStart={(id) => void startContainer(id)}
+                          onStop={(id) => void stopContainer(id)}
+                          onRestart={(id) => void restartContainer(id)}
+                          onLogs={(c) => openLogsTab(c)}
+                          onExec={(c) => openExecTab(c)}
+                          onRemove={askRemoveContainer}
+                        />
+                      </>
                     )}
-                  >
-                    Stats
-                  </Button>
-                </div>
-                {containers.length === 0 ? (
-                  <PanelEmptyState
-                    icon={Cube}
-                    title="No containers found"
-                    description="Start a container or check your Docker connection."
-                    className="py-4"
-                  />
-                ) : (
-                  <>
-                    <ContainerGroup
-                      title="Project"
-                      defaultOpen
-                      containers={projectContainers}
-                      actionBusy={actionBusy}
-                      onStart={(id) => void startContainer(id)}
-                      onStop={(id) => void stopContainer(id)}
-                      onRestart={(id) => void restartContainer(id)}
-                      onLogs={(c) => openLogsTab(c)}
-                      onExec={(c) => openExecTab(c)}
-                    />
-                    <ContainerGroup
-                      title="Other"
-                      defaultOpen={false}
-                      containers={otherContainers}
-                      actionBusy={actionBusy}
-                      onStart={(id) => void startContainer(id)}
-                      onStop={(id) => void stopContainer(id)}
-                      onRestart={(id) => void restartContainer(id)}
-                      onLogs={(c) => openLogsTab(c)}
-                      onExec={(c) => openExecTab(c)}
-                    />
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )}
             </>
           )}
         </div>
       </ScrollArea>
+      <ConfirmDockerAction request={confirm} onClose={() => setConfirm(null)} />
     </div>
   );
 }

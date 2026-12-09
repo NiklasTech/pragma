@@ -5,6 +5,7 @@ import type { DockerContainer, RuntimeInfo } from "@/shared/stores/docker";
 import { useDockerStore } from "@/shared/stores/docker";
 
 import { requestSpawnApproval } from "../children/acpSpawn";
+import { DOCKER_RESOURCE_TOOLS } from "./dockerResourceTools";
 import { allowed } from "./processTools";
 import type { PragmaToolContext, PragmaToolHandler } from "./types";
 
@@ -140,4 +141,5 @@ export const DOCKER_TOOLS: Record<string, PragmaToolHandler> = {
     "Restarted",
   ),
   docker_compose: compose,
+  ...DOCKER_RESOURCE_TOOLS,
 };
