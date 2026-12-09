@@ -13,6 +13,8 @@ export interface RunConfig {
   command: string;
   cwd?: string;
   env: Record<string, string>;
+  /** Env files relative to the process folder, loaded before `env`. Unset: `.env` when detected. */
+  envFiles?: string[];
   autostart: boolean;
   autoRestart: boolean;
   icon?: string;
@@ -30,6 +32,11 @@ export interface RunConfig {
     port?: number;
     processId?: number;
   };
+}
+
+/** The env files a process loads, with the `.env` default of a detected process. */
+export function envFilesOf(config: RunConfig): string[] {
+  return config.envFiles ?? (config.detect ? [".env"] : []);
 }
 
 export type RunStatus = "running" | "failed" | "stopped";

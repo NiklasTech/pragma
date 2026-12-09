@@ -77,6 +77,9 @@ pub struct DapStartRequest {
     pub cwd: Option<String>,
     #[serde(default)]
     pub env: HashMap<String, String>,
+    /// Env files relative to `cwd`, loaded before `env`.
+    #[serde(default)]
+    pub env_files: Vec<String>,
     #[serde(default)]
     pub request: Option<String>,
     #[serde(default)]

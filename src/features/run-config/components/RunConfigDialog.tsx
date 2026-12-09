@@ -137,6 +137,19 @@ export function RunConfigDialog({
             />
             <FieldError message={errors.env} />
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="run-config-env-files">Env files</Label>
+            <Input
+              id="run-config-env-files"
+              value={form.envFiles}
+              onChange={(event) => update("envFiles", event.target.value)}
+              placeholder=".env, .env.local"
+              className="font-mono"
+            />
+            <p className="text-ui-xs text-fg-muted">
+              Relative to the folder, loaded in order. The environment above wins.
+            </p>
+          </div>
           {takenNames.length > 0 && (
             <div className="space-y-1.5">
               <Label>Starts after</Label>

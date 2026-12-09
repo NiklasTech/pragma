@@ -21,6 +21,7 @@ describe("formFromConfig", () => {
       command: "npm run dev",
       folder: "apps/web",
       env: "PORT=3000\nDEBUG=a=b",
+      envFiles: "",
       kind: "server",
       autostart: true,
       autoRestart: false,
@@ -30,6 +31,16 @@ describe("formFromConfig", () => {
 });
 
 describe("configFromForm", () => {
+  it("splits env files and keeps an empty list only for a detected process", () => {
+    const form = { ...emptyForm(), name: "api", command: "node api.js" };
+    const files = configFromForm({ ...form, envFiles: " .env , .env.local," }, null, []);
+    expect(files.config?.envFiles).toEqual([".env", ".env.local"]);
+    expect(configFromForm(form, null, []).config?.envFiles).toBeUndefined();
+    const detected = { ...saved, detect: "package.json" };
+    expect(formFromConfig(detected).envFiles).toBe(".env");
+    expect(configFromForm(form, detected, []).config?.envFiles).toEqual([]);
+  });
+
   it("keeps only dependencies that are other processes and drops an empty list", () => {
     const form = { ...emptyForm(), name: "web", command: "npm run dev" };
     const withDeps = configFromForm({ ...form, dependsOn: ["api", "gone"] }, null, ["api"]);

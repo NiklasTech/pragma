@@ -5,6 +5,7 @@ mod detection_js;
 mod detection_langs;
 mod detection_tools;
 mod detection_vscode;
+mod env_file;
 mod job;
 mod manager;
 mod output_log;
@@ -18,6 +19,7 @@ pub use commands::{
     check_port_in_use, kill_process_by_port, run_detect_configs, run_list_configs,
     run_output_snapshot, run_resize, run_save_configs, run_start, run_stop, run_write,
 };
+pub(crate) use env_file::process_env;
 pub use manager::RunManager;
 pub use types::{DebugConfig, RunConfig, RunKind, RunStatus};
 pub use usage::run_usage;

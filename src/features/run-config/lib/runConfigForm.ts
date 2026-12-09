@@ -1,4 +1,4 @@
-import type { RunConfig } from "@/shared/stores/runConfig";
+import { envFilesOf, type RunConfig } from "@/shared/stores/runConfig";
 
 const ROOT = "${workspaceRoot}";
 
@@ -9,6 +9,8 @@ export interface RunConfigForm {
   folder: string;
   /** One `KEY=value` per line. */
   env: string;
+  /** Env files, comma separated, relative to the folder. */
+  envFiles: string;
   kind: "server" | "task";
   autostart: boolean;
   autoRestart: boolean;
@@ -24,6 +26,7 @@ export function emptyForm(): RunConfigForm {
     command: "",
     folder: "",
     env: "",
+    envFiles: "",
     kind: "server",
     autostart: false,
     autoRestart: false,
@@ -41,6 +44,7 @@ export function formFromConfig(config: RunConfig): RunConfigForm {
     env: Object.entries(config.env)
       .map(([key, value]) => `${key}=${value}`)
       .join("\n"),
+    envFiles: envFilesOf(config).join(", "),
     kind: config.kind ?? "server",
     autostart: config.autostart,
     autoRestart: config.autoRestart,
@@ -93,6 +97,10 @@ export function configFromForm(
     .replace(/[\\/]+$/, "");
   const cwd = !folder ? undefined : isAbsolute(folder) ? folder : `${ROOT}/${folder}`;
   const dependsOn = form.dependsOn.filter((dependency) => takenNames.includes(dependency));
+  const envFiles = form.envFiles
+    .split(",")
+    .map((file) => file.trim())
+    .filter(Boolean);
   return {
     config: {
       ...base,
@@ -101,6 +109,8 @@ export function configFromForm(
       command,
       cwd,
       env,
+      // An empty list keeps a detected process from falling back to `.env`.
+      envFiles: envFiles.length > 0 || base?.detect ? envFiles : undefined,
       kind: form.kind,
       autostart: form.autostart,
       autoRestart: form.autoRestart,

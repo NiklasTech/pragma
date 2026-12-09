@@ -5,7 +5,7 @@ use crate::modules::dap::types::{
     build_launch_arguments, DapCapabilities, DapFileBreakpoints, DapInitializeArguments,
     DapSessionStatus, DapStartRequest, DapStatusEvent,
 };
-use crate::modules::run::{parse_command, resolve_cwd};
+use crate::modules::run::{parse_command, process_env, resolve_cwd};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -111,6 +111,7 @@ impl DapManager {
             return Err("Empty command".to_string());
         }
         let cwd = resolve_cwd(params.cwd.as_deref(), &params.workspace_root);
+        let env = process_env(&cwd, &params.env_files, &params.env).env;
 
         self.emit_status(DapSessionStatus::Starting, Some(adapter), None);
 
@@ -160,7 +161,7 @@ impl DapManager {
             program: &program,
             args: &args,
             cwd: &cwd,
-            env: &params.env,
+            env: &env,
             attach: AttachTarget {
                 host: params.host,
                 port: params.port,

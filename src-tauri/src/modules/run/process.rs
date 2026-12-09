@@ -8,6 +8,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::cmdline::resolve_cwd;
+use super::env_file::process_env;
 use super::job::ProcessJob;
 use super::manager::{RunManager, RunTerminal};
 use super::pty_spawn::{spawn, spawn_reader, RunPty};
@@ -162,7 +163,8 @@ pub(super) fn wait_loop(
         }
 
         let cwd = resolve_cwd(config.cwd.as_deref(), &workspace_root);
-        let pty = match spawn(&config, &cwd) {
+        let env = process_env(&cwd, &config.env_files(), &config.env).env;
+        let pty = match spawn(&config, &cwd, &env) {
             Ok(pty) => pty,
             Err(e) => {
                 emit_status(&app, &process_id, RunStatus::Failed, None);
