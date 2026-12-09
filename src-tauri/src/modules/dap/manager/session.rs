@@ -1,6 +1,7 @@
 use crate::modules::dap::attach_args::{build_attach_arguments, AttachTarget};
 use crate::modules::dap::breakpoints::to_request_breakpoints;
 use crate::modules::dap::client::DapClient;
+use crate::modules::dap::exceptions::{self, ExceptionMode};
 use crate::modules::dap::types::{
     build_launch_arguments, DapCapabilities, DapFileBreakpoints, DapInitializeArguments,
     DapSessionStatus, DapStartRequest, DapStatusEvent,
@@ -32,11 +33,14 @@ struct LaunchParams<'a> {
     cwd: &'a str,
     env: &'a HashMap<String, String>,
     attach: AttachTarget,
+    exceptions: ExceptionMode,
 }
 
 pub(super) struct RunningSession {
-    client: DapClient,
+    pub(super) client: DapClient,
     capabilities: DapCapabilities,
+    /// The exception filters the adapter offers.
+    pub(super) exception_filters: Vec<String>,
     // An attached process outlives the session; only launched ones are terminated.
     terminate_debuggee: bool,
     child: Arc<Mutex<Child>>,
@@ -125,6 +129,7 @@ impl DapManager {
 
         let child = Arc::new(Mutex::new(child));
         let children = Arc::new(ChildSessions::new(entry.dap_id));
+        children.set_exceptions(params.exceptions).await;
         for file in &params.breakpoints {
             children.remember(&file.path, &file.breakpoints).await;
         }
@@ -167,13 +172,14 @@ impl DapManager {
                 port: params.port,
                 process_id: params.process_id,
             },
+            exceptions: params.exceptions,
         };
         let result = self
             .handshake(&client, &launch, params.breakpoints, initialized_rx)
             .await;
 
-        let capabilities = match result {
-            Ok(capabilities) => capabilities,
+        let (capabilities, exception_filters) = match result {
+            Ok(answer) => answer,
             Err(e) => {
                 let _ = child.lock().await.start_kill();
                 event_handle.abort();
@@ -191,6 +197,7 @@ impl DapManager {
             *session = Some(Arc::new(RunningSession {
                 client,
                 capabilities,
+                exception_filters,
                 terminate_debuggee: request != "attach",
                 child,
                 event_handle,
@@ -220,7 +227,7 @@ impl DapManager {
         launch: &LaunchParams<'_>,
         breakpoints: Vec<DapFileBreakpoints>,
         initialized_rx: tokio::sync::oneshot::Receiver<()>,
-    ) -> std::result::Result<DapCapabilities, String> {
+    ) -> std::result::Result<(DapCapabilities, Vec<String>), String> {
         let initialize_body = client
             .request(
                 "initialize",
@@ -232,8 +239,12 @@ impl DapManager {
             )
             .await
             .map_err(|e| e.to_string())?;
+        let exception_filters = exceptions::offered_filters(&initialize_body);
         let capabilities: DapCapabilities =
             serde_json::from_value(initialize_body).unwrap_or_default();
+        // Exception filters are an extra; an adapter that refuses them still debugs.
+        let configure_exceptions =
+            || exceptions::send(client, &exception_filters, launch.exceptions);
 
         let arguments = if launch.request == "attach" {
             build_attach_arguments(
@@ -261,6 +272,7 @@ impl DapManager {
             let configure = async {
                 let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized_rx).await;
                 send_breakpoints(client, &breakpoints, capabilities).await?;
+                let _ = configure_exceptions().await;
                 let _ = client.request("configurationDone", None, None).await;
                 Ok::<(), String>(())
             };
@@ -270,7 +282,7 @@ impl DapManager {
             );
             started.map_err(|e| e.to_string())?;
             configured?;
-            return Ok(capabilities);
+            return Ok((capabilities, exception_filters));
         }
 
         // The adapter signals readiness for configuration requests with the
@@ -278,6 +290,7 @@ impl DapManager {
         // timeout only delays the start instead of failing it.
         let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized_rx).await;
         send_breakpoints(client, &breakpoints, capabilities).await?;
+        let _ = configure_exceptions().await;
 
         if launch.adapter == "node" {
             // js-debug may answer the launch only after configurationDone.
@@ -298,7 +311,7 @@ impl DapManager {
             let _ = client.request("configurationDone", None, None).await;
         }
 
-        Ok(capabilities)
+        Ok((capabilities, exception_filters))
     }
 
     pub async fn stop_session(&self) -> std::result::Result<(), String> {

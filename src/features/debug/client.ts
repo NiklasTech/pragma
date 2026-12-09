@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { isWorkspaceWindow } from "@/shared/lib/windowScope";
 import { useDebugStore } from "./store";
+import { loadExceptionMode, useDebugExceptions } from "./exceptionBreakpoints";
 import type { DapEventPayload } from "./debugState";
 import type { SourceBreakpoint } from "./breakpointSettings";
 
@@ -114,7 +115,7 @@ export function listenDapInstallProgress(
 }
 
 export function dapStart(params: DapStartParams): Promise<void> {
-  return invoke("dap_start", { params });
+  return invoke("dap_start", { params: { exceptions: loadExceptionMode(), ...params } });
 }
 
 export function dapListProcesses(): Promise<DapProcessInfo[]> {
@@ -187,9 +188,11 @@ export function initDebugListeners() {
 
   void listen<DapEventPayload>("dap_event", (event) => {
     useDebugStore.getState().handleDapEvent(event.payload);
+    useDebugExceptions.getState().handleDapEvent(event.payload);
   });
 
   void listen<DapStatusEventPayload>("dap_status_changed", (event) => {
     useDebugStore.getState().handleStatusEvent(event.payload);
+    useDebugExceptions.getState().handleSessionStatus(event.payload.status);
   });
 }

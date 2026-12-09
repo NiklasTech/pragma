@@ -84,6 +84,9 @@ pub struct DapStartRequest {
     pub request: Option<String>,
     #[serde(default)]
     pub name: Option<String>,
+    /// Where the program stops on exceptions.
+    #[serde(default)]
+    pub exceptions: crate::modules::dap::exceptions::ExceptionMode,
     #[serde(default)]
     pub breakpoints: Vec<DapFileBreakpoints>,
     /// Program arguments appended to the launch command.
