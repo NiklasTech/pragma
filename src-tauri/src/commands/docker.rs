@@ -9,6 +9,7 @@ use std::path::Path;
 use std::process::Stdio;
 
 use super::docker_endpoint;
+use super::docker_runtimes::{self, InstalledRuntime, RuntimeEnv};
 use crate::platform::new_std_command;
 
 // ─── Request / Response Types ────────────────────────────────────────────────
@@ -35,6 +36,8 @@ pub struct RuntimeInfo {
     pub compose_available: bool,
     pub compose_file: Option<String>,
     pub compose_project_name: Option<String>,
+    /// Runtimes that can be started when no engine answers; empty while one answers.
+    pub installed_runtimes: Vec<InstalledRuntime>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -353,6 +356,12 @@ async fn runtime_info(workspace_root: Option<String>) -> Result<RuntimeInfo, Str
         Err(error) => (false, Some(error), None),
     };
 
+    let installed_runtimes = if available {
+        Vec::new()
+    } else {
+        docker_runtimes::installed(&RuntimeEnv::from_process())
+    };
+
     let compose_file = workspace_root.as_deref().and_then(find_compose_file);
     let compose_project_name = workspace_root.as_deref().and_then(compose_project_name);
 
@@ -378,6 +387,7 @@ async fn runtime_info(workspace_root: Option<String>) -> Result<RuntimeInfo, Str
         compose_available,
         compose_file,
         compose_project_name,
+        installed_runtimes,
     })
 }
 

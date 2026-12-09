@@ -51,7 +51,11 @@ async function requiredContainer(args: unknown): Promise<DockerContainer> {
 async function list(_args: unknown, context: PragmaToolContext): Promise<string> {
   const info = await runtime(context.rootPath);
   if (!info.available) {
-    return `No container runtime answers${info.daemon_error ? `: ${info.daemon_error}` : "."}`;
+    const reason = `No container runtime answers${info.daemon_error ? `: ${info.daemon_error}` : "."}`;
+    const installed = info.installed_runtimes.map((r) => r.label).join(", ");
+    return installed
+      ? `${reason}\nInstalled: ${installed}. The user can start one from Pragma's Docker view.`
+      : reason;
   }
   const all = await containers();
   const where = info.endpoint ? ` (${info.endpoint})` : "";

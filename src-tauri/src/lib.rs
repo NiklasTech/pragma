@@ -443,6 +443,7 @@ pub fn run() {
             commands::docker::docker_stop_container,
             commands::docker::docker_restart_container,
             commands::docker::docker_runtime_info,
+            commands::docker_runtimes::docker_start_runtime,
             commands::docker::docker_compose_up,
             commands::docker::docker_compose_down,
             commands::docker::docker_compose_build,

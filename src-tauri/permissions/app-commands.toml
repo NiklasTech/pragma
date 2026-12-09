@@ -99,6 +99,7 @@ permissions = [
   "allow-docker-restart-container",
   "allow-docker-runtime-info",
   "allow-docker-start-container",
+  "allow-docker-start-runtime",
   "allow-docker-stop-container",
   "allow-download-font",
   "allow-duplicate-path",

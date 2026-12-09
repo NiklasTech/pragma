@@ -27,6 +27,7 @@ import { PanelHeader } from "@/shared/components/PanelHeader";
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { cn } from "@/shared/lib/utils";
 import { useDockerStore, type DockerContainer } from "@/shared/stores/docker";
+import { DockerUnavailable } from "./docker/DockerUnavailable";
 
 function isProjectContainer(container: DockerContainer, projectName: string | null): boolean {
   if (!projectName) return false;
@@ -339,24 +340,7 @@ export function DockerPanel() {
               )}
             </PanelEmptyState>
           ) : !runtime.available ? (
-            <PanelEmptyState
-              icon={Warning}
-              title="Docker not available"
-              description="Docker or Podman is not available on this system."
-            >
-              {runtime.daemon_error ? (
-                <Alert variant="destructive" className="w-full text-left">
-                  <Warning size={16} />
-                  <AlertDescription className="text-ui-base">
-                    {runtime.daemon_error}
-                  </AlertDescription>
-                </Alert>
-              ) : (
-                <p className="text-ui-xs text-fg-subtle">
-                  Shell: /bin/fish · PATH entries: check Tauri log
-                </p>
-              )}
-            </PanelEmptyState>
+            <DockerUnavailable runtime={runtime} />
           ) : (
             <>
               <div className="flex items-center justify-between rounded-md bg-bg-hover px-2 py-1.5">

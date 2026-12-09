@@ -97,6 +97,7 @@ const COMMANDS: &[&str] = &[
     "docker_restart_container",
     "docker_runtime_info",
     "docker_start_container",
+    "docker_start_runtime",
     "docker_stop_container",
     "download_font",
     "duplicate_path",

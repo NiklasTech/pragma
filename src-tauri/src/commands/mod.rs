@@ -14,6 +14,7 @@ pub mod context;
 pub mod docker;
 pub mod docker_endpoint;
 pub mod docker_logs;
+pub mod docker_runtimes;
 pub mod image_files;
 pub mod perf;
 pub mod search;
