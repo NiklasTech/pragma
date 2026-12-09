@@ -10,6 +10,17 @@ export interface DockerContainer {
   status: string;
   state: string;
   labels: Record<string, string>;
+  ports: PublishedPort[];
+  /** `healthy`, `unhealthy` or `starting`; null without a health check. */
+  health: string | null;
+}
+
+/** A container port published on the host. */
+export interface PublishedPort {
+  host_ip: string;
+  host_port: number;
+  container_port: number;
+  protocol: string;
 }
 
 /** A container runtime installed on this machine that Pragma can start. */

@@ -12,6 +12,8 @@ pub mod cli;
 pub mod cli_accounts;
 pub mod context;
 pub mod docker;
+pub mod docker_compose_service;
+pub mod docker_details;
 pub mod docker_endpoint;
 pub mod docker_logs;
 pub mod docker_resources;
