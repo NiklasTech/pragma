@@ -12,6 +12,12 @@ export interface DockerContainer {
   labels: Record<string, string>;
 }
 
+/** A container runtime installed on this machine that Pragma can start. */
+export interface InstalledRuntime {
+  id: string;
+  label: string;
+}
+
 export interface RuntimeInfo {
   runtime: string;
   binary_path: string;
@@ -23,6 +29,8 @@ export interface RuntimeInfo {
   compose_available: boolean;
   compose_file: string | null;
   compose_project_name: string | null;
+  /** Runtimes that can be started while no engine answers. */
+  installed_runtimes: InstalledRuntime[];
 }
 
 interface DockerState {

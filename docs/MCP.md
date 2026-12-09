@@ -108,7 +108,7 @@ The project's processes from the Processes view: saved run configurations and th
 
 ### Docker
 
-The containers of the runtime Pragma found, as the Docker view shows them. Starting, stopping and restarting follow the approval setting; `docker_compose` with `down` always asks.
+The containers of the runtime Pragma found, as the Docker view shows them. Starting, stopping and restarting follow the approval setting; `docker_compose` with `down` always asks. When no runtime answers, `docker_list` names the installed runtimes (OrbStack, Docker Desktop, Colima, Rancher Desktop, Podman), which the user can start from the Docker view.
 
 | Tool             | Arguments             | What it does                                                                                        |
 | ---------------- | --------------------- | --------------------------------------------------------------------------------------------------- |

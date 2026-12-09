@@ -60,18 +60,21 @@ fn read_json(path: &Path) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
 
-/// The endpoint of the current Docker context; `None` for the default context.
-fn context_endpoint(env: &EndpointEnv) -> Option<Endpoint> {
-    let config_dir = env.config_dir()?;
+/// The name of the current Docker context; `None` for the default context.
+pub fn current_context(env: &EndpointEnv) -> Option<String> {
     let name = env.docker_context.clone().or_else(|| {
-        read_json(&config_dir.join("config.json"))?
+        read_json(&env.config_dir()?.join("config.json"))?
             .get("currentContext")?
             .as_str()
             .map(str::to_string)
     })?;
-    if name.is_empty() || name == "default" {
-        return None;
-    }
+    (!name.is_empty() && name != "default").then_some(name)
+}
+
+/// The endpoint of the current Docker context; `None` for the default context.
+fn context_endpoint(env: &EndpointEnv) -> Option<Endpoint> {
+    let config_dir = env.config_dir()?;
+    let name = current_context(env)?;
     // Each context lives in contexts/meta/<sha256 of its name>/meta.json.
     let entries = std::fs::read_dir(config_dir.join("contexts").join("meta")).ok()?;
     entries.flatten().find_map(|entry| {

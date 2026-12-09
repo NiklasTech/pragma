@@ -43,6 +43,7 @@ const runtime = {
   compose_available: true,
   compose_file: "compose.yaml",
   compose_project_name: "app",
+  installed_runtimes: [],
 };
 
 function answer(replies: Record<string, unknown>) {
@@ -74,6 +75,23 @@ describe("DOCKER_TOOLS", () => {
     answer({ docker_runtime_info: { ...runtime, available: false, daemon_error: "not running" } });
     expect(await DOCKER_TOOLS.docker_list({}, context)).toBe(
       "No container runtime answers: not running",
+    );
+  });
+
+  it("names the installed runtimes the user can start when none answers", async () => {
+    answer({
+      docker_runtime_info: {
+        ...runtime,
+        available: false,
+        daemon_error: "not running",
+        installed_runtimes: [
+          { id: "orbstack", label: "OrbStack" },
+          { id: "colima", label: "Colima" },
+        ],
+      },
+    });
+    expect(await DOCKER_TOOLS.docker_list({}, context)).toBe(
+      "No container runtime answers: not running\nInstalled: OrbStack, Colima. The user can start one from Pragma's Docker view.",
     );
   });
 
