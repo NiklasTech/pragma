@@ -6,6 +6,10 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
+mod launch;
+
+pub(crate) use launch::{launch_entries, LaunchEntry};
+
 use super::detection::resolve_package_manager;
 use super::detection_js::strip_json_comments;
 use super::types::{RunConfig, RunKind};

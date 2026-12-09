@@ -13,6 +13,7 @@ import { CallStackSection } from "./CallStackSection";
 import { WatchSection } from "./WatchSection";
 import { BreakpointsSection } from "./BreakpointsSection";
 import { ExceptionsSection } from "./ExceptionsSection";
+import { LaunchConfigsSection } from "./LaunchConfigsSection";
 import { DebugConsoleSection } from "./DebugConsoleSection";
 
 export function DebugPanel() {
@@ -93,6 +94,7 @@ export function DebugPanel() {
       <ScrollArea className="flex-1 min-h-0">
         <div className="space-y-3 p-2">
           {status === "inactive" && <AdapterSetupSection />}
+          {status === "inactive" && <LaunchConfigsSection />}
           {status === "inactive" && breakpointCount === 0 ? (
             <>
               <PanelEmptyState

@@ -340,6 +340,7 @@ pub fn run() {
             modules::notification_permission::open_notification_settings,
             modules::run::run_list_configs,
             modules::run::run_detect_configs,
+            modules::run::run_launch_configs,
             modules::run::run_save_configs,
             modules::run::check_port_in_use,
             modules::run::kill_process_by_port,

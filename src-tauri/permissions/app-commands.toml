@@ -287,6 +287,7 @@ permissions = [
   "allow-resolve-terminal-shell",
   "allow-reveal-in-file-manager",
   "allow-run-detect-configs",
+  "allow-run-launch-configs",
   "allow-run-list-configs",
   "allow-run-save-configs",
   "allow-preview-url",

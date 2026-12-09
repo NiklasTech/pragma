@@ -285,6 +285,7 @@ const COMMANDS: &[&str] = &[
     "resolve_terminal_shell",
     "reveal_in_file_manager",
     "run_detect_configs",
+    "run_launch_configs",
     "run_list_configs",
     "run_save_configs",
     "preview_url",
