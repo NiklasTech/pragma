@@ -153,6 +153,29 @@ export function startWithDependencies(
   return startInOrder(all, [config.name], storeRunner(root));
 }
 
+/**
+ * Starts a process of the open folder, saved or detected, after what it waits for, and waits until
+ * it is ready: a task has passed, a server is up. Resolves with an error sentence, or null.
+ */
+export async function startAndWait(name: string): Promise<string | null> {
+  const known = () => {
+    const { configs, detectedConfigs } = useRunConfigStore.getState();
+    return [...configs, ...detectedConfigs];
+  };
+  // Processes are detected when the Processes view first shows; a task may not be known yet.
+  if (!known().some((c) => c.name === name)) await useRunConfigStore.getState().detectConfigs();
+  const store = useRunConfigStore.getState();
+  const all = known();
+  const config = all.find((c) => c.name === name);
+  if (!config) return `There is no process or task named "${name}".`;
+  const runner = storeRunner(store.workspaceRoot);
+  const result = await startInOrder(all, [name], runner);
+  if (!result.ok) return result.error;
+  const processId = result.started.get(name);
+  // A server that already runs needs no wait.
+  return processId ? runner.waitReady(config, processId) : null;
+}
+
 /** Starts every server of the open folder that is not running yet, in the order they wait for. */
 export function startAllServers(): Promise<StackResult> {
   const store = useRunConfigStore.getState();

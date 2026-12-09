@@ -15,7 +15,7 @@ use super::detection_tools::{
     detect_cargo_suggestions, detect_compose_suggestions, detect_go_suggestions,
     detect_just_suggestions, detect_make_suggestions,
 };
-use super::detection_vscode::detect_vscode_suggestions;
+use super::detection_vscode::{detect_vscode_suggestions, launch_entries, LaunchEntry};
 use super::env_file::process_env;
 use super::manager::{RunInstance, RunManager};
 use super::output_log::OutputSnapshot;
@@ -83,6 +83,19 @@ pub fn run_detect_configs(workspace_root: String) -> Result<Vec<RunConfig>, Stri
     suggestions.extend(detect_vscode_suggestions(&workspace_root));
 
     Ok(suggestions)
+}
+
+/// The configurations of `.vscode/launch.json`, with `${file}` and friends taken from
+/// `active_file`, the file open in the editor.
+#[tauri::command(async)]
+pub fn run_launch_configs(
+    workspace_root: String,
+    active_file: Option<String>,
+) -> Result<Vec<LaunchEntry>, String> {
+    if !Path::new(&workspace_root).is_dir() {
+        return Ok(Vec::new());
+    }
+    Ok(launch_entries(&workspace_root, active_file.as_deref()))
 }
 
 #[tauri::command(async)]
