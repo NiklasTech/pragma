@@ -27,6 +27,10 @@ pub struct RunConfig {
     pub cwd: Option<String>,
     #[serde(default)]
     pub env: HashMap<String, String>,
+    /// Env files relative to the process folder, loaded in order before `env`. Unset means `.env`
+    /// for a detected process and none for a written one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub env_files: Option<Vec<String>>,
     #[serde(default)]
     pub autostart: bool,
     #[serde(default, alias = "auto_restart")]
@@ -42,6 +46,17 @@ pub struct RunConfig {
     /// Names of the processes that must be ready before this one starts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub depends_on: Vec<String>,
+}
+
+impl RunConfig {
+    /// The env files this process loads, with the default for a detected process.
+    pub fn env_files(&self) -> Vec<String> {
+        match (&self.env_files, &self.detect) {
+            (Some(files), _) => files.clone(),
+            (None, Some(_)) => vec![".env".to_string()],
+            (None, None) => Vec::new(),
+        }
+    }
 }
 
 /// Whether a process keeps running (a dev server) or runs once (tests, a build).

@@ -151,6 +151,7 @@ fn convert(
         command,
         cwd,
         env,
+        env_files: None,
         autostart: false,
         auto_restart: false,
         icon: Some("terminal".to_string()),

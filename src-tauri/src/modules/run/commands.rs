@@ -16,6 +16,7 @@ use super::detection_tools::{
     detect_just_suggestions, detect_make_suggestions,
 };
 use super::detection_vscode::detect_vscode_suggestions;
+use super::env_file::process_env;
 use super::manager::{RunInstance, RunManager};
 use super::output_log::OutputSnapshot;
 use super::process::{attach, emit_output, emit_status, process_job, wait_loop};
@@ -135,7 +136,8 @@ pub fn run_start(
         return Err("Empty command".to_string());
     }
 
-    let pty = spawn(&config, &cwd)?;
+    let loaded = process_env(&cwd, &config.env_files(), &config.env);
+    let pty = spawn(&config, &cwd, &loaded.env)?;
     let (child, pgid, terminal) = attach(&app, &process_id, pty);
     let stop_requested = Arc::new(AtomicBool::new(false));
 
@@ -158,6 +160,13 @@ pub fn run_start(
         &process_id,
         format!("> {} (in {})\r\n", config.command.trim(), cwd),
     );
+    for path in &loaded.missing {
+        emit_output(
+            &app,
+            &process_id,
+            format!("No env file at {}\r\n", path.display()),
+        );
+    }
 
     let app_handle = app.clone();
     let pid = process_id.clone();

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { crossWindowSync } from "@/shared/stores/sync/crossWindowSync";
 import { getWindowScope } from "@/shared/lib/windowScope";
-import { useRunConfigStore, type RunConfig } from "@/shared/stores/runConfig";
+import { envFilesOf, useRunConfigStore, type RunConfig } from "@/shared/stores/runConfig";
 import { useLayoutStore } from "@/shell/layout/store";
 import {
   dapContinue,
@@ -279,6 +279,7 @@ export const useDebugStore = create<DebugState & DebugActions>(
             command: config.command,
             cwd: config.cwd,
             env: config.env,
+            envFiles: envFilesOf(config),
             request: config.debug.request ?? "launch",
             name: config.name,
             breakpoints: toFileBreakpoints(get().breakpoints, get().breakpointSettings),

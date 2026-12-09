@@ -32,6 +32,7 @@ pub(super) fn suggestion(
         command,
         cwd: None,
         env: HashMap::new(),
+        env_files: None,
         autostart: false,
         auto_restart: false,
         icon: Some(icon.to_string()),

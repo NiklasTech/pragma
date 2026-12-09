@@ -2,6 +2,7 @@
 //! The shell gives `&&`, pipes, `$VAR`, aliases and version managers; the PTY gives colors, live
 //! output and a place to answer prompts.
 
+use std::collections::HashMap;
 use std::io::{Read, Write};
 
 use portable_pty::{Child, CommandBuilder, MasterPty, NativePtySystem, PtySize, PtySystem};
@@ -47,11 +48,20 @@ pub(super) fn shell_invocation(shell: &str, command: &str) -> (String, Vec<Strin
     (shell.to_string(), args)
 }
 
-pub(super) fn spawn(config: &RunConfig, cwd: &str) -> Result<RunPty, String> {
-    spawn_with_shell(&crate::modules::pty::default_shell(), config, cwd)
+pub(super) fn spawn(
+    config: &RunConfig,
+    cwd: &str,
+    env: &HashMap<String, String>,
+) -> Result<RunPty, String> {
+    spawn_with_shell(&crate::modules::pty::default_shell(), config, cwd, env)
 }
 
-fn spawn_with_shell(shell: &str, config: &RunConfig, cwd: &str) -> Result<RunPty, String> {
+fn spawn_with_shell(
+    shell: &str,
+    config: &RunConfig,
+    cwd: &str,
+    env: &HashMap<String, String>,
+) -> Result<RunPty, String> {
     let (program, args) = shell_invocation(shell, config.command.trim());
 
     let pair = NativePtySystem::default()
@@ -63,7 +73,7 @@ fn spawn_with_shell(shell: &str, config: &RunConfig, cwd: &str) -> Result<RunPty
     cmd.cwd(cwd);
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
-    for (key, value) in &config.env {
+    for (key, value) in env {
         cmd.env(key, value);
     }
 
@@ -134,7 +144,7 @@ mod tests {
             "env": { "PRAGMA_RUN_TEST": "env-ok" },
         }))
         .unwrap();
-        let pty = spawn_with_shell("/bin/sh", &config, "/").unwrap();
+        let pty = spawn_with_shell("/bin/sh", &config, "/", &config.env).unwrap();
         let mut reader = pty.reader;
         // macOS lets the process exit only once its output is read.
         let read = std::thread::spawn(move || {
@@ -165,7 +175,7 @@ mod tests {
             "cwd": null,
         }))
         .unwrap();
-        let pty = spawn_with_shell("/bin/bash", &config, "/").unwrap();
+        let pty = spawn_with_shell("/bin/bash", &config, "/", &config.env).unwrap();
         let mut reader = pty.reader;
         std::thread::spawn(move || {
             let mut buf = [0u8; 1024];

@@ -78,6 +78,8 @@ export type DapStartParams = {
   command: string;
   cwd?: string;
   env?: Record<string, string>;
+  /** Env files relative to `cwd`, loaded before `env`. */
+  envFiles?: string[];
   request?: "launch" | "attach";
   name?: string;
   breakpoints?: Array<{ path: string; breakpoints: SourceBreakpoint[] }>;
