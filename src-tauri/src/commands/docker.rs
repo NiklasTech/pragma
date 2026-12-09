@@ -1,4 +1,4 @@
-use bollard::models::ContainerSummaryStateEnum;
+use bollard::models::{ContainerSummaryHealth, ContainerSummaryStateEnum, PortSummary};
 use bollard::query_parameters::{
     ListContainersOptionsBuilder, RestartContainerOptionsBuilder, StopContainerOptionsBuilder,
 };
@@ -22,6 +22,18 @@ pub struct DockerContainer {
     pub status: String,
     pub state: String,
     pub labels: HashMap<String, String>,
+    pub ports: Vec<PublishedPort>,
+    /// `healthy`, `unhealthy` or `starting`; `None` without a health check.
+    pub health: Option<String>,
+}
+
+/// A container port published on the host.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct PublishedPort {
+    pub host_ip: String,
+    pub host_port: u16,
+    pub container_port: u16,
+    pub protocol: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -84,6 +96,39 @@ fn container_status(
         .unwrap_or_else(|| "unknown".to_string());
     let status = status.unwrap_or_else(|| state.clone());
     (status, state)
+}
+
+/// The ports published on the host, once each: engines list IPv4 and IPv6 separately.
+fn published_ports(ports: Option<Vec<PortSummary>>) -> Vec<PublishedPort> {
+    let mut published: Vec<PublishedPort> = ports
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|port| {
+            Some(PublishedPort {
+                host_ip: port.ip.unwrap_or_default(),
+                host_port: port.public_port?,
+                container_port: port.private_port,
+                protocol: port
+                    .typ
+                    .map(|typ| typ.to_string())
+                    .unwrap_or_else(|| "tcp".to_string()),
+            })
+        })
+        .collect();
+    published.sort_by_key(|port| {
+        (
+            port.host_port,
+            port.protocol.clone(),
+            port.host_ip.contains(':'),
+        )
+    });
+    published.dedup_by_key(|port| (port.host_port, port.protocol.clone()));
+    published
+}
+
+fn container_health(health: Option<ContainerSummaryHealth>) -> Option<String> {
+    let status = health?.status?.to_string();
+    (!status.is_empty() && status != "none").then_some(status)
 }
 
 fn version_from_output(output: &[u8]) -> String {
@@ -228,7 +273,7 @@ fn validate_workspace_root(workspace_root: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn run_compose(
+pub(super) fn run_compose(
     workspace_root: &str,
     binary_path: &str,
     action: &str,
@@ -296,6 +341,8 @@ pub async fn docker_list_containers() -> Result<Vec<DockerContainer>, String> {
                 status,
                 state,
                 labels: c.labels.unwrap_or_default(),
+                ports: published_ports(c.ports),
+                health: container_health(c.health),
             }
         })
         .collect())
@@ -348,7 +395,7 @@ pub async fn docker_restart_container(req: ContainerActionRequest) -> Result<(),
         .map_err(|e| format!("Failed to restart container: {e}"))
 }
 
-async fn runtime_info(workspace_root: Option<String>) -> Result<RuntimeInfo, String> {
+pub(super) async fn runtime_info(workspace_root: Option<String>) -> Result<RuntimeInfo, String> {
     let (runtime, binary_path, version) = detect_runtime_binary();
     // The engine decides; the CLI binary is only needed for compose.
     let (available, daemon_error, endpoint) = match docker_endpoint::connect().await {
@@ -444,4 +491,66 @@ pub async fn docker_compose_up_build(req: ComposeActionRequest) -> Result<String
         "up",
         &["--build", "-d"],
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bollard::models::{ContainerSummaryHealthStatusEnum, PortSummaryTypeEnum};
+
+    fn port(ip: &str, public: Option<u16>, private: u16, typ: PortSummaryTypeEnum) -> PortSummary {
+        PortSummary {
+            ip: Some(ip.to_string()),
+            private_port: private,
+            public_port: public,
+            typ: Some(typ),
+        }
+    }
+
+    #[test]
+    fn published_ports_are_listed_once_and_unpublished_ones_left_out() {
+        let ports = published_ports(Some(vec![
+            port("::", Some(8080), 80, PortSummaryTypeEnum::TCP),
+            port("0.0.0.0", Some(8080), 80, PortSummaryTypeEnum::TCP),
+            port("0.0.0.0", Some(5432), 5432, PortSummaryTypeEnum::TCP),
+            port("0.0.0.0", Some(8080), 80, PortSummaryTypeEnum::UDP),
+            port("", None, 9000, PortSummaryTypeEnum::TCP),
+        ]));
+
+        let listed: Vec<(u16, u16, &str, &str)> = ports
+            .iter()
+            .map(|p| {
+                (
+                    p.host_port,
+                    p.container_port,
+                    p.protocol.as_str(),
+                    p.host_ip.as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            listed,
+            [
+                (5432, 5432, "tcp", "0.0.0.0"),
+                (8080, 80, "tcp", "0.0.0.0"),
+                (8080, 80, "udp", "0.0.0.0"),
+            ]
+        );
+    }
+
+    #[test]
+    fn health_is_only_set_with_a_health_check() {
+        let health = |status| {
+            container_health(Some(ContainerSummaryHealth {
+                status: Some(status),
+                failing_streak: None,
+            }))
+        };
+        assert_eq!(
+            health(ContainerSummaryHealthStatusEnum::HEALTHY).as_deref(),
+            Some("healthy")
+        );
+        assert_eq!(health(ContainerSummaryHealthStatusEnum::NONE), None);
+        assert_eq!(container_health(None), None);
+    }
 }

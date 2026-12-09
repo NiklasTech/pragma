@@ -6,12 +6,14 @@ use serde::Deserialize;
 
 use super::docker_endpoint;
 
-const MAX_LINES: u32 = 500;
+const MAX_LINES: u32 = 2000;
 
 #[derive(Debug, Deserialize)]
 pub struct ContainerLogsRequest {
     pub id: String,
     pub lines: u32,
+    #[serde(default)]
+    pub timestamps: bool,
 }
 
 /// Keeps the container id or name to the characters Docker allows.
@@ -34,6 +36,7 @@ pub async fn docker_container_logs(req: ContainerLogsRequest) -> Result<String, 
         .stdout(true)
         .stderr(true)
         .tail(&lines)
+        .timestamps(req.timestamps)
         .build();
     let mut stream = docker.logs(&req.id, Some(options));
     let mut text = String::new();

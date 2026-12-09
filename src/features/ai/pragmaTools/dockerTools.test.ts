@@ -31,6 +31,8 @@ const db: DockerContainer = {
   status: "Up 2 minutes",
   state: "running",
   labels: { "com.docker.compose.project": "app", "com.docker.compose.service": "db" },
+  ports: [],
+  health: null,
 };
 
 const runtime = {
