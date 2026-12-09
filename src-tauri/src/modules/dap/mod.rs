@@ -1,6 +1,7 @@
 mod attach_args;
 mod breakpoints;
 pub mod client;
+pub mod exceptions;
 pub mod install;
 mod launch_args;
 pub mod manager;
@@ -9,6 +10,7 @@ pub mod types;
 
 use crate::modules::workspace_trust::require_trusted;
 use attach_args::AttachTarget;
+use exceptions::{DapExceptionInfo, ExceptionMode, ExceptionSupport};
 pub use processes::DapProcessInfo;
 
 pub use manager::DapManager;
@@ -96,6 +98,30 @@ pub async fn dap_set_breakpoints(
     }
     breakpoints::validate_breakpoints(&breakpoints)?;
     state.set_breakpoints(&file_path, &breakpoints).await
+}
+
+/// Sets where the running session stops on exceptions and says what its adapter supports.
+#[tauri::command]
+pub async fn dap_set_exception_breakpoints(
+    state: tauri::State<'_, DapManager>,
+    mode: ExceptionMode,
+) -> Result<ExceptionSupport, String> {
+    state.set_exception_breakpoints(mode).await
+}
+
+#[tauri::command]
+pub async fn dap_exception_support(
+    state: tauri::State<'_, DapManager>,
+) -> Result<ExceptionSupport, String> {
+    state.exception_support().await
+}
+
+#[tauri::command]
+pub async fn dap_exception_info(
+    state: tauri::State<'_, DapManager>,
+    thread_id: u64,
+) -> Result<DapExceptionInfo, String> {
+    state.exception_info(thread_id).await
 }
 
 #[tauri::command]

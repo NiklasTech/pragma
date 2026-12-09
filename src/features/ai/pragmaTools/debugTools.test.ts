@@ -31,6 +31,7 @@ vi.mock("@/shared/stores/workspaceSettings/effective", () => ({
 vi.mock("../children/acpSpawn", () => ({ requestSpawnApproval: mocks.approve }));
 
 const { DEBUG_TOOLS, describeDebugState } = await import("./debugTools");
+const { useDebugExceptions } = await import("@/features/debug/exceptionBreakpoints");
 
 const context = { sessionId: "me", requestId: "r1", cwd: "/p", rootPath: "/p" };
 
@@ -67,6 +68,11 @@ const paused = () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.state = paused();
+  useDebugExceptions.setState({
+    mode: { uncaught: true, all: false },
+    support: null,
+    details: null,
+  });
 });
 
 describe("describeDebugState", () => {
@@ -77,6 +83,7 @@ describe("describeDebugState", () => {
         "Call stack:\n> handler (app.py:12)\n  <module> (app.py:30)\n  … 1 runtime frames",
         "Locals:\n- count: int = 3\n- user: dict = {'id': 1} [ref 9]",
         "Breakpoints:\n- app.py:12 if count > 2",
+        "Stops on uncaught exceptions.",
         "Debug console:\nstarted",
       ].join("\n\n"),
     );
@@ -85,12 +92,34 @@ describe("describeDebugState", () => {
   it("says when no session runs", () => {
     const idle = { ...paused(), status: "inactive", breakpoints: {}, consoleEntries: [] };
     expect(describeDebugState(idle as never, "/p")).toBe(
-      "No debug session runs. Start one with debug_start.\n\nNo breakpoints.",
+      "No debug session runs. Start one with debug_start.\n\nNo breakpoints.\n\nStops on uncaught exceptions.",
     );
   });
 });
 
 describe("DEBUG_TOOLS", () => {
+  it("shows the exception the program stopped on", () => {
+    useDebugExceptions.setState({
+      details: { type: "ZeroDivisionError", message: "division by zero" },
+    });
+    const text = describeDebugState({ ...paused(), stopReason: "exception" } as never, "/p");
+    expect(text).toContain("Exception: ZeroDivisionError: division by zero");
+  });
+
+  it("sets where the program stops on exceptions without a file", async () => {
+    expect(await DEBUG_TOOLS.debug_breakpoint({ exceptions: "all" }, context)).toBe(
+      "Stops on all exceptions.",
+    );
+    expect(useDebugExceptions.getState().mode).toEqual({ uncaught: true, all: true });
+    const { invoke } = await import("@tauri-apps/api/core");
+    vi.mocked(invoke).mockResolvedValue({ uncaught: true, all: false });
+    useDebugExceptions.setState({ support: { uncaught: true, all: false } });
+    expect(await DEBUG_TOOLS.debug_breakpoint({ exceptions: "all" }, context)).toContain(
+      "cannot do that",
+    );
+    await expect(DEBUG_TOOLS.debug_breakpoint({ exceptions: "some" }, context)).rejects.toThrow();
+  });
+
   it("adds a breakpoint relative to the project, with a condition when given", async () => {
     mocks.state = { ...paused(), breakpoints: {} };
     expect(await DEBUG_TOOLS.debug_breakpoint({ file: "src/a.py", line: 4 }, context)).toBe(

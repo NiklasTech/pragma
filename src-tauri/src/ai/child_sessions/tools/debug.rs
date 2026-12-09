@@ -23,16 +23,16 @@ pub fn definitions() -> Vec<Value> {
         }),
         json!({
             "name": "debug_breakpoint",
-            "description": "Add or remove a breakpoint; it shows in the editor's gutter and applies to a running session at once. A condition makes it stop only when the expression is true.",
+            "description": "Add or remove a breakpoint; it shows in the editor's gutter and applies to a running session at once. A condition makes it stop only when the expression is true. exceptions sets where the program stops on exceptions, with or without a file and line.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "file": { "type": "string", "description": "Path of the file, relative to the project or absolute." },
                     "line": { "type": "integer", "minimum": 1, "description": "1-based line number." },
                     "action": { "type": "string", "enum": ["add", "remove"], "description": "add by default." },
-                    "condition": { "type": "string", "description": "Only stop when this expression is true." }
-                },
-                "required": ["file", "line"]
+                    "condition": { "type": "string", "description": "Only stop when this expression is true." },
+                    "exceptions": { "type": "string", "enum": ["none", "uncaught", "all"], "description": "Stop at no exception, at uncaught ones, or at every one thrown." }
+                }
             }
         }),
         json!({

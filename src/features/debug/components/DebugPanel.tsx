@@ -12,6 +12,7 @@ import { DebugToolbar } from "./DebugToolbar";
 import { CallStackSection } from "./CallStackSection";
 import { WatchSection } from "./WatchSection";
 import { BreakpointsSection } from "./BreakpointsSection";
+import { ExceptionsSection } from "./ExceptionsSection";
 import { DebugConsoleSection } from "./DebugConsoleSection";
 
 export function DebugPanel() {
@@ -93,11 +94,14 @@ export function DebugPanel() {
         <div className="space-y-3 p-2">
           {status === "inactive" && <AdapterSetupSection />}
           {status === "inactive" && breakpointCount === 0 ? (
-            <PanelEmptyState
-              icon={Bug}
-              title="No debug session"
-              description="Set breakpoints in the editor gutter, then start debugging from a run config with a debug adapter."
-            />
+            <>
+              <PanelEmptyState
+                icon={Bug}
+                title="No debug session"
+                description="Set breakpoints in the editor gutter, then start debugging from a run config with a debug adapter."
+              />
+              <ExceptionsSection />
+            </>
           ) : (
             <>
               <CallStackSection isRunning={isRunning} />
@@ -124,6 +128,8 @@ export function DebugPanel() {
               )}
 
               <WatchSection watchInput={watchInput} onWatchInputChange={setWatchInput} />
+
+              <ExceptionsSection />
 
               <BreakpointsSection breakpointCount={breakpointCount} />
 

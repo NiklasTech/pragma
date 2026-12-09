@@ -15,6 +15,7 @@ use tokio::task::JoinHandle;
 
 use crate::modules::dap::breakpoints::to_request_breakpoints;
 use crate::modules::dap::client::{DapClient, DapEventMessage};
+use crate::modules::dap::exceptions::{self, ExceptionMode};
 use crate::modules::dap::types::{
     DapCapabilities, DapEvent, DapInitializeArguments, DapSourceBreakpoint,
 };
@@ -26,6 +27,7 @@ struct ChildSession {
     id: u64,
     client: DapClient,
     capabilities: DapCapabilities,
+    exception_filters: Vec<String>,
     event_handle: JoinHandle<()>,
 }
 
@@ -34,6 +36,7 @@ pub(super) struct ChildSessions {
     dap_id: &'static str,
     next_id: AtomicU64,
     breakpoints: Mutex<BTreeMap<String, Vec<DapSourceBreakpoint>>>,
+    exceptions: Mutex<ExceptionMode>,
     children: Mutex<Vec<ChildSession>>,
 }
 
@@ -43,6 +46,7 @@ impl ChildSessions {
             dap_id,
             next_id: AtomicU64::new(1),
             breakpoints: Mutex::new(BTreeMap::new()),
+            exceptions: Mutex::new(ExceptionMode::default()),
             children: Mutex::new(Vec::new()),
         }
     }
@@ -53,6 +57,21 @@ impl ChildSessions {
             .lock()
             .await
             .insert(path.to_string(), breakpoints.to_vec());
+    }
+
+    /// Records where to stop on exceptions, for child sessions started later.
+    pub(super) async fn set_exceptions(&self, mode: ExceptionMode) {
+        *self.exceptions.lock().await = mode;
+    }
+
+    /// Every child session with the exception filters its adapter offers.
+    pub(super) async fn exception_targets(&self) -> Vec<(DapClient, Vec<String>)> {
+        self.children
+            .lock()
+            .await
+            .iter()
+            .map(|child| (child.client.clone(), child.exception_filters.clone()))
+            .collect()
     }
 
     /// The newest child session, which gets stepping and inspection requests.
@@ -103,12 +122,13 @@ pub(super) async fn child_handshake<F, Fut>(
     client: &DapClient,
     dap_id: &str,
     breakpoints: &BTreeMap<String, Vec<DapSourceBreakpoint>>,
+    exception_mode: ExceptionMode,
     arguments: &Value,
     initialized: oneshot::Receiver<()>,
     on_initialized: F,
 ) -> Result<(), String>
 where
-    F: FnOnce(DapCapabilities) -> Fut,
+    F: FnOnce(DapCapabilities, Vec<String>) -> Fut,
     Fut: std::future::Future<Output = ()>,
 {
     let request = arguments
@@ -132,8 +152,9 @@ where
         )
         .await
         .map_err(|e| e.to_string())?;
+    let exception_filters = exceptions::offered_filters(&body);
     let capabilities: DapCapabilities = serde_json::from_value(body).unwrap_or_default();
-    on_initialized(capabilities).await;
+    on_initialized(capabilities, exception_filters.clone()).await;
     let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized).await;
 
     for (path, file_breakpoints) in breakpoints {
@@ -153,6 +174,7 @@ where
             .await
             .map_err(|e| e.to_string())?;
     }
+    let _ = exceptions::send(client, &exception_filters, exception_mode).await;
 
     let (started, _) = tokio::join!(
         client.request(request, Some(configuration), None),
@@ -188,6 +210,7 @@ pub(super) async fn run_child_sessions(
         pipes.push(pipe(client.start_debugging_requests(), requests_tx.clone()));
 
         let breakpoints = sessions.breakpoints.lock().await.clone();
+        let exception_mode = *sessions.exceptions.lock().await;
         let events_abort = event_handle.abort_handle();
         let registered_client = client.clone();
         let registered_sessions = Arc::clone(&sessions);
@@ -195,9 +218,10 @@ pub(super) async fn run_child_sessions(
             &client,
             sessions.dap_id,
             &breakpoints,
+            exception_mode,
             &arguments,
             initialized_rx,
-            |capabilities| async move {
+            |capabilities, exception_filters| async move {
                 registered_sessions
                     .children
                     .lock()
@@ -206,6 +230,7 @@ pub(super) async fn run_child_sessions(
                         id,
                         client: registered_client,
                         capabilities,
+                        exception_filters,
                         event_handle,
                     });
             },
@@ -383,9 +408,10 @@ mod tests {
             &client,
             "pwa-node",
             &breakpoints,
+            ExceptionMode::default(),
             &arguments,
             initialized_rx,
-            |_| async {},
+            |_, _| async {},
         )
         .await
         .unwrap();
@@ -414,9 +440,10 @@ mod tests {
             &client,
             "pwa-node",
             &BTreeMap::new(),
+            ExceptionMode::default(),
             &json!({ "request": "terminate", "configuration": {} }),
             rx,
-            |_| async {},
+            |_, _| async {},
         )
         .await;
 

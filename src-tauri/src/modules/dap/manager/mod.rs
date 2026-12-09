@@ -1,6 +1,7 @@
 mod adapters;
 mod child_sessions;
 mod events;
+mod exception_requests;
 mod go;
 mod java;
 mod management;

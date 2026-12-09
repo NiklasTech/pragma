@@ -1,6 +1,7 @@
 import { readNumberInput, readStringInput, resolveWorkspacePath } from "@/features/agent/toolInput";
 import { dapEvaluate, type DebugVariable } from "@/features/debug/client";
 import { debugTargetForLanguage } from "@/features/debug/debugCurrentFile";
+import { useDebugExceptions } from "@/features/debug/exceptionBreakpoints";
 import { useDebugStore } from "@/features/debug/store";
 import { detectLanguage } from "@/shared/lib/language";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
@@ -55,6 +56,12 @@ export function describeDebugState(state: DebugSnapshot, root: string): string {
     parts.push(
       `${state.sessionName ?? "The program"} is paused (${state.stopReason ?? "paused"})${where}.`,
     );
+    const exception = useDebugExceptions.getState().details;
+    if (state.stopReason === "exception" && exception) {
+      parts.push(
+        `Exception: ${[exception.type, exception.message].filter(Boolean).join(": ") || "unknown"}`,
+      );
+    }
     // Frames without a file (runtime internals) say nothing to an agent; they are counted only.
     const own = state.frames.filter(
       (frame) => frame.source?.path && !frame.source.path.startsWith("<"),
@@ -86,6 +93,8 @@ export function describeDebugState(state: DebugSnapshot, root: string): string {
   parts.push(
     breakpoints.length > 0 ? `Breakpoints:\n${breakpoints.join("\n")}` : "No breakpoints.",
   );
+  const mode = useDebugExceptions.getState().mode;
+  parts.push(`Stops on ${mode.all ? "all" : mode.uncaught ? "uncaught" : "no"} exceptions.`);
 
   const output = state.consoleEntries
     .map((entry) => entry.text.trimEnd())
@@ -156,7 +165,32 @@ async function variables(args: unknown): Promise<string> {
   return formatVariables(loaded).join("\n") || "(empty)";
 }
 
+const EXCEPTION_MODES = {
+  none: { uncaught: false, all: false },
+  uncaught: { uncaught: true, all: false },
+  all: { uncaught: true, all: true },
+} as const;
+
+async function setExceptions(choice: string): Promise<string> {
+  if (!(choice in EXCEPTION_MODES)) throw new Error("exceptions must be none, uncaught or all");
+  const exceptions = useDebugExceptions.getState();
+  await exceptions.setMode(EXCEPTION_MODES[choice as keyof typeof EXCEPTION_MODES]);
+  const support = useDebugExceptions.getState().support;
+  const missing =
+    support && ((choice === "all" && !support.all) || (choice === "uncaught" && !support.uncaught));
+  const done = choice === "none" ? "Stops on no exceptions." : `Stops on ${choice} exceptions.`;
+  return missing ? `${done} This session's debugger cannot do that, though.` : done;
+}
+
 async function breakpoint(args: unknown, context: PragmaToolContext): Promise<string> {
+  const exceptions = readStringInput(args, "exceptions").trim();
+  if (!exceptions) return lineBreakpoint(args, context);
+  const note = await setExceptions(exceptions);
+  if (!readStringInput(args, "file").trim()) return note;
+  return `${note}\n${await lineBreakpoint(args, context)}`;
+}
+
+async function lineBreakpoint(args: unknown, context: PragmaToolContext): Promise<string> {
   const path = readStringInput(args, "file").trim();
   const line = Math.trunc(readNumberInput(args, "line") ?? 0);
   if (!path) throw new Error("file is required");
