@@ -13,7 +13,7 @@ beforeEach(() => {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => items.set(key, value),
   });
-  useDebugExceptions.setState({ mode: loadExceptionMode(), support: null, details: null });
+  useDebugExceptions.setState({ mode: loadExceptionMode(), support: null, details: {} });
 });
 
 describe("exception breakpoints", () => {
@@ -37,17 +37,21 @@ describe("exception breakpoints", () => {
   it("shows the stop event's text, then the adapter's exception info", async () => {
     invoke.mockResolvedValue({ exceptionId: "Error", typeName: null, message: "boom" });
     useDebugExceptions.getState().handleDapEvent({
+      sessionId: "2",
       event: "stopped",
       body: { reason: "exception", threadId: 4, description: "Paused on exception", text: "x" },
     });
-    expect(useDebugExceptions.getState().details).toEqual({ type: null, message: "x" });
+    expect(useDebugExceptions.getState().details["2"]).toEqual({ type: null, message: "x" });
     await vi.waitFor(() =>
-      expect(useDebugExceptions.getState().details).toEqual({ type: "Error", message: "boom" }),
+      expect(useDebugExceptions.getState().details["2"]).toEqual({
+        type: "Error",
+        message: "boom",
+      }),
     );
-    expect(invoke).toHaveBeenCalledWith("dap_exception_info", { threadId: 4 });
+    expect(invoke).toHaveBeenCalledWith("dap_exception_info", { sessionId: "2", threadId: 4 });
 
-    useDebugExceptions.getState().handleDapEvent({ event: "continued" });
-    expect(useDebugExceptions.getState().details).toBeNull();
+    useDebugExceptions.getState().handleDapEvent({ sessionId: "2", event: "continued" });
+    expect(useDebugExceptions.getState().details["2"]).toBeUndefined();
   });
 
   it("reads type and message from both kinds of answer", () => {

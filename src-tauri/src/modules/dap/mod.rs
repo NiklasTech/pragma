@@ -55,7 +55,7 @@ pub async fn dap_start(
     app: tauri::AppHandle,
     state: tauri::State<'_, DapManager>,
     params: DapStartRequest,
-) -> Result<(), String> {
+) -> Result<String, String> {
     if params.workspace_root.is_empty() {
         return Err("workspace_root is required".to_string());
     }
@@ -84,9 +84,19 @@ pub fn dap_list_processes() -> Result<Vec<DapProcessInfo>, String> {
     Ok(processes::list_processes())
 }
 
+fn session(session_id: &str) -> Result<&str, String> {
+    if session_id.is_empty() {
+        return Err("session_id is required".to_string());
+    }
+    Ok(session_id)
+}
+
 #[tauri::command]
-pub async fn dap_stop(state: tauri::State<'_, DapManager>) -> Result<(), String> {
-    state.stop_session().await
+pub async fn dap_stop(
+    state: tauri::State<'_, DapManager>,
+    session_id: String,
+) -> Result<(), String> {
+    state.stop_session(session(&session_id)?).await
 }
 
 #[tauri::command]
@@ -121,72 +131,90 @@ pub async fn dap_exception_support(
 #[tauri::command]
 pub async fn dap_exception_info(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     thread_id: u64,
 ) -> Result<DapExceptionInfo, String> {
-    state.exception_info(thread_id).await
+    state.exception_info(session(&session_id)?, thread_id).await
 }
 
 #[tauri::command]
 pub async fn dap_continue(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     thread_id: u64,
 ) -> Result<(), String> {
-    state.continue_(thread_id).await
+    state.continue_(session(&session_id)?, thread_id).await
 }
 
 #[tauri::command]
-pub async fn dap_pause(state: tauri::State<'_, DapManager>, thread_id: u64) -> Result<(), String> {
-    state.pause(thread_id).await
+pub async fn dap_pause(
+    state: tauri::State<'_, DapManager>,
+    session_id: String,
+    thread_id: u64,
+) -> Result<(), String> {
+    state.pause(session(&session_id)?, thread_id).await
 }
 
 #[tauri::command]
-pub async fn dap_next(state: tauri::State<'_, DapManager>, thread_id: u64) -> Result<(), String> {
-    state.next(thread_id).await
+pub async fn dap_next(
+    state: tauri::State<'_, DapManager>,
+    session_id: String,
+    thread_id: u64,
+) -> Result<(), String> {
+    state.next(session(&session_id)?, thread_id).await
 }
 
 #[tauri::command]
 pub async fn dap_step_in(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     thread_id: u64,
 ) -> Result<(), String> {
-    state.step_in(thread_id).await
+    state.step_in(session(&session_id)?, thread_id).await
 }
 
 #[tauri::command]
 pub async fn dap_step_out(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     thread_id: u64,
 ) -> Result<(), String> {
-    state.step_out(thread_id).await
+    state.step_out(session(&session_id)?, thread_id).await
 }
 
 #[tauri::command]
 pub async fn dap_stack_trace(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     thread_id: u64,
 ) -> Result<Vec<DapStackFrame>, String> {
-    state.stack_trace(thread_id).await
+    state.stack_trace(session(&session_id)?, thread_id).await
 }
 
 #[tauri::command]
 pub async fn dap_scopes(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     frame_id: u64,
 ) -> Result<Vec<DapScope>, String> {
-    state.scopes(frame_id).await
+    state.scopes(session(&session_id)?, frame_id).await
 }
 
 #[tauri::command]
 pub async fn dap_variables(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     variables_reference: u64,
 ) -> Result<Vec<DapVariable>, String> {
-    state.variables(variables_reference).await
+    state
+        .variables(session(&session_id)?, variables_reference)
+        .await
 }
 
 #[tauri::command]
 pub async fn dap_evaluate(
     state: tauri::State<'_, DapManager>,
+    session_id: String,
     expression: String,
     frame_id: Option<u64>,
     context: Option<String>,
@@ -198,5 +226,7 @@ pub async fn dap_evaluate(
     if !EVALUATE_CONTEXTS.contains(&context) {
         return Err(format!("Invalid evaluate context '{context}'"));
     }
-    state.evaluate(&expression, frame_id, context).await
+    state
+        .evaluate(session(&session_id)?, &expression, frame_id, context)
+        .await
 }

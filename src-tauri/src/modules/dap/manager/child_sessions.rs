@@ -34,6 +34,8 @@ struct ChildSession {
 /// The child sessions of one debug session and the breakpoints each new one starts with.
 pub(super) struct ChildSessions {
     dap_id: &'static str,
+    /// The debug session the children belong to; their events carry its id.
+    session_id: String,
     next_id: AtomicU64,
     breakpoints: Mutex<BTreeMap<String, Vec<DapSourceBreakpoint>>>,
     exceptions: Mutex<ExceptionMode>,
@@ -43,9 +45,10 @@ pub(super) struct ChildSessions {
 }
 
 impl ChildSessions {
-    pub(super) fn new(dap_id: &'static str) -> Self {
+    pub(super) fn new(dap_id: &'static str, session_id: String) -> Self {
         Self {
             dap_id,
+            session_id,
             next_id: AtomicU64::new(1),
             breakpoints: Mutex::new(BTreeMap::new()),
             exceptions: Mutex::new(ExceptionMode::default()),
@@ -250,6 +253,7 @@ pub(super) async fn run_child_sessions(
             let _ = app_handle.emit(
                 "dap_log",
                 serde_json::json!({
+                    "sessionId": sessions.session_id,
                     "adapter": sessions.dap_id,
                     "line": format!("Could not start a child debug session: {error}"),
                 }),
@@ -295,6 +299,7 @@ async fn forward_child_events(
         let _ = app_handle.emit(
             "dap_event",
             DapEvent {
+                session_id: sessions.session_id.clone(),
                 event: message.event,
                 body: message.body,
             },
@@ -444,7 +449,7 @@ mod tests {
             .await
             .unwrap();
         let port = listener.local_addr().unwrap().port();
-        let sessions = ChildSessions::new("pwa-node");
+        let sessions = ChildSessions::new("pwa-node", "1".to_string());
         for (id, log_points) in [(1, true), (2, false)] {
             let (client, _events) = DapClient::connect_tcp(port).await.unwrap();
             sessions.children.lock().await.push(ChildSession {

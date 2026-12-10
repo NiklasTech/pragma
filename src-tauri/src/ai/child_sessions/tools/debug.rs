@@ -7,8 +7,13 @@ pub fn definitions() -> Vec<Value> {
     vec![
         json!({
             "name": "debug_state",
-            "description": "Show the debug session: whether one runs, why and where it is paused, the call stack, the local variables of the selected frame (an expandable value shows a ref for debug_variables), the breakpoints and the last lines of the debug console.",
-            "inputSchema": { "type": "object", "properties": {} }
+            "description": "Show the debug session: whether one runs, why and where it is paused, the call stack, the local variables of the selected frame (an expandable value shows a ref for debug_variables), the breakpoints and the last lines of the debug console. When several sessions run, it lists them; session picks one.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "session": { "type": "string", "description": "The debug session to use, by name, when several run; the one shown in the Debug view by default." }
+                }
+            }
         }),
         json!({
             "name": "debug_variables",
@@ -16,7 +21,8 @@ pub fn definitions() -> Vec<Value> {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "ref": { "type": "integer", "minimum": 1, "description": "The ref shown next to the value." }
+                    "ref": { "type": "integer", "minimum": 1, "description": "The ref shown next to the value." },
+                    "session": { "type": "string", "description": "The debug session to use, by name, when several run; the one shown in the Debug view by default." }
                 },
                 "required": ["ref"]
             }
@@ -37,7 +43,7 @@ pub fn definitions() -> Vec<Value> {
         }),
         json!({
             "name": "debug_start",
-            "description": "Start debugging, either a process from process_list that has a debug configuration (name), a Python, JavaScript, TypeScript, Go or Rust file (file) run with the project's virtual environment, TypeScript runner or cargo build, or one test of a test file (file and test) with the project's runner: Vitest or Jest, pytest, go test or cargo test. The breakpoints apply. Follows the user's approval setting and may ask first.",
+            "description": "Start debugging, either a process from process_list that has a debug configuration (name), a Python, JavaScript, TypeScript, Go or Rust file (file) run with the project's virtual environment, TypeScript runner or cargo build, or one test of a test file (file and test) with the project's runner: Vitest or Jest, pytest, go test or cargo test. It runs next to sessions already running. The breakpoints apply. Follows the user's approval setting and may ask first.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -53,7 +59,8 @@ pub fn definitions() -> Vec<Value> {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "action": { "type": "string", "enum": ["continue", "pause", "step_over", "step_in", "step_out", "stop"] }
+                    "action": { "type": "string", "enum": ["continue", "pause", "step_over", "step_in", "step_out", "stop"] },
+                    "session": { "type": "string", "description": "The debug session to use, by name, when several run; the one shown in the Debug view by default." }
                 },
                 "required": ["action"]
             }
@@ -64,7 +71,8 @@ pub fn definitions() -> Vec<Value> {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "expression": { "type": "string", "description": "The expression, in the program's language." }
+                    "expression": { "type": "string", "description": "The expression, in the program's language." },
+                    "session": { "type": "string", "description": "The debug session to use, by name, when several run; the one shown in the Debug view by default." }
                 },
                 "required": ["expression"]
             }

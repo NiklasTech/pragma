@@ -10,6 +10,7 @@ import { VariableNode } from "./VariableNode";
 import { AdapterSetupSection } from "./AdapterSetupSection";
 import { DebugToolbar } from "./DebugToolbar";
 import { CallStackSection } from "./CallStackSection";
+import { SessionsSection } from "./SessionsSection";
 import { WatchSection } from "./WatchSection";
 import { BreakpointsSection } from "./BreakpointsSection";
 import { ExceptionsSection } from "./ExceptionsSection";
@@ -106,6 +107,8 @@ export function DebugPanel() {
             </>
           ) : (
             <>
+              <SessionsSection />
+
               <CallStackSection isRunning={isRunning} />
 
               {isStopped && selectedFrameId !== null && (
