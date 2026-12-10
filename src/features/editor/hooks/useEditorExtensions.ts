@@ -14,6 +14,7 @@ import {
 } from "@/shared/lib/theme/editor-theme";
 import { useDebugStore } from "@/features/debug/store";
 import { breakpointGutter, getBreakpointLines } from "@/features/debug/breakpointGutter";
+import { debugEditorExtension } from "@/features/debug/debugEditor";
 import { useBreakpointEditorStore } from "@/features/debug/breakpointEditor";
 import { sameLines } from "@/features/debug/debugState";
 import {
@@ -125,6 +126,7 @@ export function useEditorExtensions({
             },
           ),
         ),
+        debugEditorExtension(),
         lintGutter(),
         lineNumbersCompartment.of(showLineNumbers ? lineNumbers() : []),
         blameCompartment.of([]),

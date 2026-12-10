@@ -26,6 +26,7 @@ import { useGitStore } from "@/shared/stores/git";
 import { useEditorExtensions } from "@/features/editor/hooks/useEditorExtensions";
 import { useEditorMount } from "@/features/editor/hooks/useEditorMount";
 import { useEditorReconfiguration } from "@/features/editor/hooks/useEditorReconfiguration";
+import { useDebugEditorDecorations } from "@/features/debug/debugEditor";
 import { useLspEditorWiring } from "@/features/editor/hooks/useLspEditorWiring";
 import { useEditorSearchEvents } from "@/features/editor/hooks/useEditorSearchEvents";
 import { useEditorLanguageSync } from "@/features/editor/hooks/useEditorLanguageSync";
@@ -332,6 +333,7 @@ export function FileEditor({
   useGitChangeGutter({ view: editorView, filePath, tabId });
 
   useEditorDisplaySettings(editorView);
+  useDebugEditorDecorations(editorView, filePath);
 
   return (
     <div className="flex h-full w-full flex-col">
