@@ -208,6 +208,8 @@ pub(super) fn resolve_adapter(
             if let Some(dir) = adapters_dir {
                 let managed = managed_lldb_binary(dir);
                 if managed.is_file() {
+                    // Installs from before the fix lack the execute bit on CodeLLDB's tools.
+                    let _ = install::mark_bin_executables(&dir.join("lldb"));
                     return Some(DapAdapterConfig {
                         command: managed.to_string_lossy().to_string(),
                         args,

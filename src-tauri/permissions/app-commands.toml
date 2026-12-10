@@ -76,6 +76,7 @@ permissions = [
   "allow-dap-evaluate",
   "allow-dap-exception-info",
   "allow-dap-exception-support",
+  "allow-dap-file-config",
   "allow-dap-install-adapter",
   "allow-dap-list-adapters",
   "allow-dap-list-processes",

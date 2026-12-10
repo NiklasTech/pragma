@@ -37,7 +37,7 @@ pub fn definitions() -> Vec<Value> {
         }),
         json!({
             "name": "debug_start",
-            "description": "Start debugging, either a process from process_list that has a debug configuration (name), a Python, JavaScript, TypeScript or Go file (file), or one test of a test file (file and test) with the project's runner: Vitest or Jest, pytest, go test or cargo test. The breakpoints apply. Follows the user's approval setting and may ask first.",
+            "description": "Start debugging, either a process from process_list that has a debug configuration (name), a Python, JavaScript, TypeScript, Go or Rust file (file) run with the project's virtual environment, TypeScript runner or cargo build, or one test of a test file (file and test) with the project's runner: Vitest or Jest, pytest, go test or cargo test. The breakpoints apply. Follows the user's approval setting and may ask first.",
             "inputSchema": {
                 "type": "object",
                 "properties": {

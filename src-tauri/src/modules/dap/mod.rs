@@ -2,6 +2,7 @@ mod attach_args;
 mod breakpoints;
 pub mod client;
 pub mod exceptions;
+pub mod file_target;
 pub mod install;
 mod launch_args;
 pub mod manager;

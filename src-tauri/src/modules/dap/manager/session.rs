@@ -266,9 +266,9 @@ impl DapManager {
             )?
         };
 
-        if launch.adapter == "python" {
-            // debugpy has no debug server before launch and sends `initialized` only then, so
-            // the breakpoints and configurationDone follow that event, as the DAP spec orders it.
+        if launch.adapter == "python" || launch.adapter == "lldb" {
+            // debugpy and CodeLLDB send `initialized` only after the launch request and answer it
+            // after configurationDone, so the breakpoints and configurationDone follow that event.
             let configure = async {
                 let _ = tokio::time::timeout(INITIALIZED_WAIT_TIMEOUT, initialized_rx).await;
                 send_breakpoints(client, &breakpoints, capabilities).await?;
