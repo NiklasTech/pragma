@@ -238,7 +238,7 @@ pub fn built_in_manifests() -> Vec<CLIManifest> {
             install_cmd: "bash -lc \"curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash\""
                 .to_string(),
             check_cmd: "hermes --version".to_string(),
-            login_cmd: "hermes login".to_string(),
+            login_cmd: "hermes portal login".to_string(),
             auth_check_cmd: None,
             logout_cmd: None,
             chat_cmd: "hermes acp".to_string(),
@@ -453,7 +453,7 @@ mod tests {
             "bash -lc \"curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash\""
         );
         assert_eq!(manifest.check_cmd, "hermes --version");
-        assert_eq!(manifest.login_cmd, "hermes login");
+        assert_eq!(manifest.login_cmd, "hermes portal login");
         assert_eq!(manifest.auth_check_cmd, None);
         assert_eq!(manifest.logout_cmd, None);
         assert_eq!(manifest.chat_cmd, "hermes acp");
