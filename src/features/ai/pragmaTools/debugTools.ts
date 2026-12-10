@@ -1,6 +1,10 @@
 import { readNumberInput, readStringInput, resolveWorkspacePath } from "@/features/agent/toolInput";
 import { dapEvaluate, type DebugVariable } from "@/features/debug/client";
-import { debugTargetForLanguage } from "@/features/debug/debugCurrentFile";
+import {
+  debugTargetForLanguage,
+  projectFileConfig,
+  usesProjectRuntime,
+} from "@/features/debug/debugCurrentFile";
 import { testDebugConfig } from "@/features/debug/debugTest";
 import { findTests, testKind } from "@/features/debug/testCases";
 import { useDebugExceptions } from "@/features/debug/exceptionBreakpoints";
@@ -254,18 +258,26 @@ async function start(args: unknown, context: PragmaToolContext): Promise<string>
     config = await testDebugConfig(context.rootPath, file, test);
   } else {
     const file = resolveWorkspacePath(context.cwd, path);
-    const target = debugTargetForLanguage(detectLanguage(file));
-    if (!target || !target.runtime) {
-      return "Only Python, JavaScript, TypeScript and Go files can be debugged directly; use a process with a debug configuration for others.";
+    const language = detectLanguage(file);
+    const target = debugTargetForLanguage(language);
+    if (usesProjectRuntime(language)) {
+      try {
+        config = await projectFileConfig(context.rootPath, file);
+      } catch (error) {
+        return `Cannot debug ${path}: ${String(error)}`;
+      }
+    } else if (!target || !target.runtime) {
+      return "Only Python, JavaScript, TypeScript, Go and Rust files can be debugged directly; use a process with a debug configuration for others.";
+    } else {
+      config = {
+        name: file.split(/[\\/]/).pop() ?? file,
+        command: `${target.runtime} "${file}"`,
+        env: {},
+        autostart: false,
+        autoRestart: false,
+        debug: { adapter: target.adapter, request: "launch" as const },
+      };
     }
-    config = {
-      name: file.split(/[\\/]/).pop() ?? file,
-      command: `${target.runtime} "${file}"`,
-      env: {},
-      autostart: false,
-      autoRestart: false,
-      debug: { adapter: target.adapter, request: "launch" as const },
-    };
   }
   if (!(await allowed(context, "debug_start", args, config.command))) {
     return "The user did not allow starting it. Nothing was started.";

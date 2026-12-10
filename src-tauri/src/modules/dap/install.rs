@@ -254,8 +254,8 @@ fn format_size(bytes: u64) -> String {
     }
 }
 
-/// Extract a `.vsix` (zip) into `dest_dir` and mark the adapter binary
-/// executable on unix.
+/// Extract a `.vsix` (zip) into `dest_dir` and mark the adapter binary and the
+/// tools in its `bin` folders executable on unix: a `.vsix` keeps no file modes.
 fn extract_vsix(archive: &Path, dest_dir: &Path, adapter_binary: &Path) -> Result<(), String> {
     let file = std::fs::File::open(archive)
         .map_err(|e| format!("Cannot open {}: {e}", archive.display()))?;
@@ -286,19 +286,46 @@ fn extract_vsix(archive: &Path, dest_dir: &Path, adapter_binary: &Path) -> Resul
     }
 
     let binary = dest_dir.join(adapter_binary);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        if binary.is_file() {
-            let mut permissions = std::fs::metadata(&binary)
-                .map_err(|e| format!("Cannot stat {}: {e}", binary.display()))?
-                .permissions();
-            permissions.set_mode(0o755);
-            std::fs::set_permissions(&binary, permissions)
-                .map_err(|e| format!("Cannot chmod {}: {e}", binary.display()))?;
+    if binary.is_file() {
+        make_executable(&binary)?;
+    }
+    mark_bin_executables(dest_dir)
+}
+
+#[cfg(unix)]
+fn make_executable(path: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let mut permissions = std::fs::metadata(path)
+        .map_err(|e| format!("Cannot stat {}: {e}", path.display()))?
+        .permissions();
+    if permissions.mode() & 0o111 == 0o111 {
+        return Ok(());
+    }
+    permissions.set_mode(0o755);
+    std::fs::set_permissions(path, permissions)
+        .map_err(|e| format!("Cannot chmod {}: {e}", path.display()))
+}
+
+#[cfg(not(unix))]
+fn make_executable(_path: &Path) -> Result<(), String> {
+    Ok(())
+}
+
+/// Marks every file in a `bin` folder below `dir` executable, such as CodeLLDB's `debugserver`,
+/// without which it cannot start a program on macOS.
+pub fn mark_bin_executables(dir: &Path) -> Result<(), String> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Ok(());
+    };
+    let in_bin = dir.file_name().is_some_and(|name| name == "bin");
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            mark_bin_executables(&path)?;
+        } else if in_bin && path.is_file() {
+            make_executable(&path)?;
         }
     }
-    let _ = binary;
     Ok(())
 }
 
@@ -542,5 +569,22 @@ mod tests {
 
         assert!(result.unwrap_err().contains("Checksum mismatch"));
         assert!(dest.join("old").exists(), "the old copy stays");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn tools_in_bin_folders_become_executable() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let bin = dir.path().join("extension/lldb/bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::write(bin.join("debugserver"), "").unwrap();
+        std::fs::write(dir.path().join("extension/readme.md"), "").unwrap();
+        let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
+
+        mark_bin_executables(dir.path()).unwrap();
+
+        assert_eq!(mode(&bin.join("debugserver")), 0o755);
+        assert_eq!(mode(&dir.path().join("extension/readme.md")) & 0o111, 0);
     }
 }

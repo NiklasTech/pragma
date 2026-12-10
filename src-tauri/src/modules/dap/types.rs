@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::path::Path;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum DapTransport {
@@ -235,7 +236,7 @@ pub fn build_launch_arguments(
 ) -> Result<serde_json::Value, String> {
     match adapter_id {
         "node" => Ok(build_node_arguments(name, program, args, cwd, env)),
-        "python" => build_python_arguments(name, args, cwd, env),
+        "python" => build_python_arguments(name, program, args, cwd, env),
         "lldb" => build_lldb_arguments(request, name, program, args, cwd, env),
         "go" => super::launch_args::build_go_arguments(request, name, program, args, cwd, env),
         "java" => super::launch_args::build_java_arguments(request, name, program, args, cwd, env),
@@ -296,6 +297,7 @@ fn build_node_arguments(
 
 fn build_python_arguments(
     name: &str,
+    program: &str,
     args: &[String],
     cwd: &str,
     env: &HashMap<String, String>,
@@ -329,6 +331,10 @@ fn build_python_arguments(
         obj.insert("console".to_string(), serde_json::json!("internalConsole"));
         obj.insert("justMyCode".to_string(), serde_json::json!(true));
         obj.insert("stopOnEntry".to_string(), serde_json::json!(false));
+        // An interpreter given by path, such as a virtual environment's, runs the program.
+        if Path::new(program).components().count() > 1 {
+            obj.insert("python".to_string(), serde_json::json!(program));
+        }
     }
 
     Ok(value)
@@ -380,6 +386,22 @@ mod tests {
         assert_eq!(value["program"], "manage.py");
         assert_eq!(value["args"][0], "runserver");
         assert_eq!(value["justMyCode"], true);
+    }
+
+    #[test]
+    fn python_launch_runs_an_interpreter_given_by_path() {
+        let value = build_launch_arguments(
+            "python",
+            "launch",
+            "script",
+            "/p/.venv/bin/python",
+            &["main.py".to_string()],
+            "/p",
+            &HashMap::new(),
+        )
+        .unwrap();
+        assert_eq!(value["python"], "/p/.venv/bin/python");
+        assert_eq!(value["program"], "main.py");
     }
 
     #[test]

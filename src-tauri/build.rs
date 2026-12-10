@@ -74,6 +74,7 @@ const COMMANDS: &[&str] = &[
     "dap_evaluate",
     "dap_exception_info",
     "dap_exception_support",
+    "dap_file_config",
     "dap_install_adapter",
     "dap_list_adapters",
     "dap_list_processes",
