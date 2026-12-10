@@ -97,6 +97,7 @@ export const APP_MENU_GROUPS: readonly AppMenuGroup[] = [
     label: "Run",
     entries: [
       action("debug.currentFile", "Start / Continue"),
+      action("debug.testAtCursor", "Debug Test at Cursor"),
       action("debug.stop", "Stop"),
       action("debug.attach", "Attach to Process..."),
       separator,

@@ -22,6 +22,7 @@ import {
 import { useEditorPanelId } from "@/shared/hooks/useEditorPanelId";
 import { type ShortcutActions } from "@/shared/hooks/useGlobalShortcuts";
 import { debugCurrentFile } from "@/features/debug/debugCurrentFile";
+import { debugTestAtCursor } from "@/features/debug/debugTest";
 import { useDebugStore } from "@/features/debug/store";
 import { useAttachDialogStore } from "@/features/debug/attachProcess";
 import { useAgentStore } from "@/features/agent/store";
@@ -197,6 +198,9 @@ export function useAppShortcutActions(): ShortcutActions {
         } else {
           void debugCurrentFile();
         }
+      },
+      "debug.testAtCursor": () => {
+        void debugTestAtCursor();
       },
       "debug.stop": () => {
         void useDebugStore.getState().stopSession();

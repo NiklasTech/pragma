@@ -131,7 +131,7 @@ The debug session of the Debug view. Breakpoints show in the editor; starting, `
 | `debug_state`      |                                                          | Whether a session runs, where it is paused, the call stack, local variables, breakpoints and recent console lines                              |
 | `debug_variables`  | `ref`                                                    | Expands a variable by the ref `debug_state` showed                                                                                             |
 | `debug_breakpoint` | `file?`, `line?`, `action?`, `condition?`, `exceptions?` | Adds or removes a breakpoint, optionally with a condition; `exceptions` (`none`, `uncaught`, `all`) sets where the program stops on exceptions |
-| `debug_start`      | `name?` or `file?`                                       | Debugs a process with a debug configuration, or a Python, JavaScript, TypeScript or Go file                                                    |
+| `debug_start`      | `name?` or `file?`, `test?`                              | Debugs a process with a debug configuration, a Python, JavaScript, TypeScript or Go file, or one test of a test file with the project's runner |
 | `debug_control`    | `action`                                                 | `continue`, `pause`, `step_over`, `step_in`, `step_out` or `stop`; waits up to 10 s for the next pause                                         |
 | `debug_evaluate`   | `expression`                                             | Evaluates an expression in the selected frame, like the debug console                                                                          |
 

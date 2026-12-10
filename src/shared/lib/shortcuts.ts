@@ -428,6 +428,12 @@ export const SHORTCUT_ACTIONS = [
     default: (): ShortcutBinding => ({ code: "F5" }),
   },
   {
+    id: "debug.testAtCursor" as const,
+    label: "Debug Test at Cursor",
+    category: "view" as const,
+    default: (): ShortcutBinding | null => null,
+  },
+  {
     id: "debug.stop" as const,
     label: "Stop Debugging",
     category: "view" as const,

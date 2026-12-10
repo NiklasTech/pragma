@@ -1,8 +1,11 @@
 import { readNumberInput, readStringInput, resolveWorkspacePath } from "@/features/agent/toolInput";
 import { dapEvaluate, type DebugVariable } from "@/features/debug/client";
 import { debugTargetForLanguage } from "@/features/debug/debugCurrentFile";
+import { testDebugConfig } from "@/features/debug/debugTest";
+import { findTests, testKind } from "@/features/debug/testCases";
 import { useDebugExceptions } from "@/features/debug/exceptionBreakpoints";
 import { useDebugStore } from "@/features/debug/store";
+import { invoke } from "@tauri-apps/api/core";
 import { detectLanguage } from "@/shared/lib/language";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
 
@@ -220,7 +223,9 @@ async function lineBreakpoint(args: unknown, context: PragmaToolContext): Promis
 async function start(args: unknown, context: PragmaToolContext): Promise<string> {
   const name = readStringInput(args, "name").trim();
   const path = readStringInput(args, "file").trim();
+  const testName = readStringInput(args, "test").trim();
   if (!name && !path) throw new Error("name or file is required");
+  if (testName && !path) throw new Error("test needs the file it is in");
   if (useDebugStore.getState().status === "running") {
     return "A debug session already runs. Stop it with debug_control first.";
   }
@@ -234,6 +239,19 @@ async function start(args: unknown, context: PragmaToolContext): Promise<string>
     config = configs.find((item) => item.name === name);
     if (!config) throw new Error(`No process named "${name}".`);
     if (!config.debug) return `${name} has no debug configuration, so it cannot be debugged.`;
+  } else if (testName) {
+    const file = resolveWorkspacePath(context.cwd, path);
+    if (!testKind(file)) {
+      return "That is no test file Pragma knows: Vitest or Jest, pytest, Go or Rust tests.";
+    }
+    const { content } = await invoke<{ content: string }>("read_text_file", { path: file });
+    const tests = findTests(file, content);
+    const test = tests.find((item) => item.name === testName);
+    if (!test) {
+      const names = tests.map((item) => item.name).slice(0, 20);
+      return `There is no test "${testName}" in ${path}.${names.length ? ` Its tests: ${names.join(", ")}.` : ""}`;
+    }
+    config = await testDebugConfig(context.rootPath, file, test);
   } else {
     const file = resolveWorkspacePath(context.cwd, path);
     const target = debugTargetForLanguage(detectLanguage(file));

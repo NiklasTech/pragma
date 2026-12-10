@@ -73,6 +73,7 @@ const MENU_ACTION_IDS: &[&str] = &[
     "pane.focusDown",
     "ai.toggle",
     "debug.currentFile",
+    "debug.testAtCursor",
     "debug.stop",
     "debug.attach",
     "debug.stepOver",
@@ -506,6 +507,12 @@ pub fn init(app: &AppHandle) -> tauri::Result<()> {
             &mut shortcut_items,
             "debug.currentFile",
             "Start / Continue",
+        )?)
+        .item(&shortcut_item(
+            app,
+            &mut shortcut_items,
+            "debug.testAtCursor",
+            "Debug Test at Cursor",
         )?)
         .item(&shortcut_item(
             app,
