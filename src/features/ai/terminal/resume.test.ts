@@ -100,4 +100,17 @@ describe("cliStartCommand", () => {
       await cliStartCommand({ ...claude, cliProviderId: "openai-codex" }, "codex", false),
     ).toEqual({ command: "codex", cliSessionId: null });
   });
+
+  it("hands OpenCode an id it accepts and goes on with it by the same flag", async () => {
+    const opencode = { kind: "terminal", cliProviderId: "opencode" } as const;
+    const first = await cliStartCommand(opencode, "opencode", false);
+    expect(first.cliSessionId).toMatch(/^ses_[0-9a-f]{32}$/);
+    expect(first.command).toBe(`opencode -s ${first.cliSessionId}`);
+    const stored = "ses_d9dca740affeGU3ido9HH4zoh8";
+    expect(await cliStartCommand({ ...opencode, cliSessionId: stored }, "opencode", false)).toEqual(
+      { command: `opencode -s ${stored}`, cliSessionId: stored },
+    );
+    expect(resumableCliSession({ ...opencode, cliSessionId: stored })).toBe(stored);
+    expect(invoke).not.toHaveBeenCalled();
+  });
 });

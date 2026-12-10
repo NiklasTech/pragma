@@ -7,11 +7,33 @@ type ResumableSession = Pick<
   "kind" | "cliProviderId" | "cliSessionId" | "cliAccountDir"
 >;
 
-const CLI_SESSION_ID = /^[A-Za-z0-9-]{8,64}$/;
+const CLI_SESSION_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
-/** CLIs that take the id of a new conversation from Pragma, and the command that finds it later. */
-const PRAGMA_ID_CLIS: Record<string, string> = {
-  "google-gemini": "gemini_session_exists",
+/** A CLI that takes the id of a new conversation from Pragma, since it cannot report its own. */
+interface PragmaIdCli {
+  /** A new id in the form the CLI accepts. */
+  newId: () => string;
+  /** The flags that start a new conversation under `id`. */
+  start: (id: string) => string;
+  /** The flags that go on with `id`. */
+  resume: (id: string) => string;
+  /** The command that tells whether the CLI saved `id`; without one, `start` also resumes. */
+  exists?: string;
+}
+
+const PRAGMA_ID_CLIS: Record<string, PragmaIdCli> = {
+  "google-gemini": {
+    newId: () => crypto.randomUUID(),
+    start: (id) => `--session-id ${id}`,
+    resume: (id) => `--resume ${id}`,
+    exists: "gemini_session_exists",
+  },
+  // `-s` creates the session when it does not exist yet; OpenCode wants ids that begin with "ses".
+  opencode: {
+    newId: () => `ses_${crypto.randomUUID().replace(/-/g, "")}`,
+    start: (id) => `-s ${id}`,
+    resume: (id) => `-s ${id}`,
+  },
 };
 
 /** The id of the conversation the CLI in this terminal can pick up again, if there is one. */
@@ -51,25 +73,25 @@ export async function cliStartCommand(
   command: string,
   fresh: boolean,
 ): Promise<CliStart> {
-  const existsCommand =
+  const cli =
     session.kind === "terminal" && session.cliProviderId
       ? PRAGMA_ID_CLIS[session.cliProviderId]
       : undefined;
-  if (!existsCommand) {
+  if (!cli) {
     return { command: fresh ? command : await resumeCommand(session, command), cliSessionId: null };
   }
   const known = session.cliSessionId;
   if (!fresh && known && CLI_SESSION_ID.test(known)) {
     try {
-      const exists = await invoke<boolean>(existsCommand, { sessionId: known });
+      const exists = cli.exists ? await invoke<boolean>(cli.exists, { sessionId: known }) : true;
       return {
-        command: `${command} ${exists ? "--resume" : "--session-id"} ${known}`,
+        command: `${command} ${exists ? cli.resume(known) : cli.start(known)}`,
         cliSessionId: known,
       };
     } catch {
       // Unsure whether the id is taken: a new one cannot clash with it.
     }
   }
-  const id = crypto.randomUUID();
-  return { command: `${command} --session-id ${id}`, cliSessionId: id };
+  const id = cli.newId();
+  return { command: `${command} ${cli.start(id)}`, cliSessionId: id };
 }
