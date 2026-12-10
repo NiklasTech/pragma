@@ -272,7 +272,12 @@ mod tests {
         assert_eq!(
             args,
             [
-                lossy(&root.join("node_modules").join("vitest").join("./vitest.mjs")),
+                lossy(
+                    &root
+                        .join("node_modules")
+                        .join("vitest")
+                        .join("./vitest.mjs")
+                ),
                 "run".to_string(),
                 lossy(&file),
                 "-t".to_string(),
