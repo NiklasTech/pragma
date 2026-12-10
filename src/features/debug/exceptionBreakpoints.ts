@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 
+import type { DapStatusEventPayload } from "./client";
 import type { DapEventPayload } from "./debugState";
 
 /** Stop at exceptions nothing catches, or at every exception thrown. */
@@ -72,16 +73,23 @@ interface ExceptionState {
   mode: ExceptionMode;
   /** Null while no session runs. */
   support: ExceptionSupport | null;
-  details: ExceptionDetails | null;
+  /** The exception each paused session stopped on, by session id. */
+  details: Record<string, ExceptionDetails>;
   setMode: (mode: ExceptionMode) => Promise<void>;
   handleDapEvent: (payload: DapEventPayload) => void;
-  handleSessionStatus: (status: string) => void;
+  handleSessionStatus: (payload: DapStatusEventPayload) => void;
+}
+
+function without(details: Record<string, ExceptionDetails>, id: string) {
+  const rest = { ...details };
+  delete rest[id];
+  return rest;
 }
 
 export const useDebugExceptions = create<ExceptionState>((set, get) => ({
   mode: loadExceptionMode(),
   support: null,
-  details: null,
+  details: {},
 
   setMode: async (mode) => {
     set({ mode });
@@ -96,30 +104,31 @@ export const useDebugExceptions = create<ExceptionState>((set, get) => ({
   },
 
   handleDapEvent: (payload) => {
+    const sessionId = payload.sessionId;
+    if (!sessionId) return;
     if (payload.event === "continued") {
-      set({ details: null });
+      set({ details: without(get().details, sessionId) });
       return;
     }
     if (payload.event !== "stopped") return;
     const body = payload.body ?? {};
     if (body.reason !== "exception") {
-      set({ details: null });
+      set({ details: without(get().details, sessionId) });
       return;
     }
-    set({ details: stoppedExceptionDetails(body) });
+    set({ details: { ...get().details, [sessionId]: stoppedExceptionDetails(body) } });
     const threadId = typeof body.threadId === "number" ? body.threadId : 1;
-    void invoke<DapExceptionInfo>("dap_exception_info", { threadId })
-      .then((info) => set({ details: detailsFromInfo(info) }))
+    void invoke<DapExceptionInfo>("dap_exception_info", { sessionId, threadId })
+      .then((info) => set({ details: { ...get().details, [sessionId]: detailsFromInfo(info) } }))
       .catch(() => {});
   },
 
-  handleSessionStatus: (status) => {
-    if (status === "running") {
-      void invoke<ExceptionSupport>("dap_exception_support")
-        .then((support) => set({ support }))
-        .catch(() => {});
-    } else {
-      set({ support: null, details: null });
-    }
+  handleSessionStatus: ({ sessionId, status }) => {
+    if (status !== "running") set({ details: without(get().details, sessionId) });
+    if (status === "starting") return;
+    // What the running sessions together support; none running leaves nothing to choose.
+    void invoke<ExceptionSupport>("dap_exception_support")
+      .then((support) => set({ support }))
+      .catch(() => set({ support: null }));
   },
 }));

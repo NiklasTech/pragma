@@ -20,7 +20,7 @@ export function DebugToolbar() {
       <ToolbarButton
         icon={Bug}
         title="Debug Current File"
-        disabled={status === "running" || status === "starting"}
+        disabled={status === "starting"}
         onClick={() => void debugCurrentFile()}
       />
       <ToolbarButton

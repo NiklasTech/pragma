@@ -10,7 +10,10 @@ export function CallStackSection({ isRunning }: { isRunning: boolean }) {
   const selectedFrameId = useDebugStore((state) => state.selectedFrameId);
   const selectFrame = useDebugStore((state) => state.selectFrame);
   const isStopped = useDebugStore((state) => state.isStopped);
-  const exception = useDebugExceptions((state) => state.details);
+  const activeSessionId = useDebugStore((state) => state.activeSessionId);
+  const exception = useDebugExceptions((state) =>
+    activeSessionId ? state.details[activeSessionId] : undefined,
+  );
 
   return (
     <div className="space-y-1.5">

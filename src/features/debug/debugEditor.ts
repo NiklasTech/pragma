@@ -60,14 +60,16 @@ const pausedViewField = StateField.define<DecorationSet>({
 });
 
 const debugHover = hoverTooltip(async (view, pos) => {
-  const { status, isStopped, selectedFrameId } = useDebugStore.getState();
-  if (status !== "running" || !isStopped || selectedFrameId === null) return null;
+  const { status, isStopped, selectedFrameId, activeSessionId } = useDebugStore.getState();
+  if (!activeSessionId || status !== "running" || !isStopped || selectedFrameId === null) {
+    return null;
+  }
   const line = view.state.doc.lineAt(pos);
   const found = expressionAt(line.text, pos - line.from);
   if (!found) return null;
   let value: string;
   try {
-    value = (await dapEvaluate(found.text, selectedFrameId, "hover")).result;
+    value = (await dapEvaluate(activeSessionId, found.text, selectedFrameId, "hover")).result;
   } catch {
     return null;
   }

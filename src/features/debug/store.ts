@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { toast } from "sonner";
 import { crossWindowSync } from "@/shared/stores/sync/crossWindowSync";
 import { getWindowScope } from "@/shared/lib/windowScope";
 import { envFilesOf, useRunConfigStore, type RunConfig } from "@/shared/stores/runConfig";
@@ -47,6 +48,13 @@ import {
   pushConsoleHistory,
   type ConsoleEntry,
 } from "./debugConsole";
+import {
+  newSession,
+  nextSessionId,
+  pausedStateCleared,
+  sessionFields,
+  type DebugSessionView,
+} from "./debugSessions";
 
 export type DebugSessionStatus = "inactive" | "starting" | "running" | "error";
 
@@ -73,6 +81,9 @@ interface DebugState {
   watches: WatchEntry[];
   consoleEntries: ConsoleEntry[];
   consoleHistory: string[];
+  /** Every running debug session; the fields above show the selected one. */
+  sessions: Record<string, DebugSessionView>;
+  activeSessionId: string | null;
 }
 
 interface DebugActions {
@@ -80,7 +91,9 @@ interface DebugActions {
   syncFileBreakpoints: (file: string, lines: number[]) => void;
   setBreakpointSettings: (file: string, line: number, settings: BreakpointSettings) => void;
   startSession: (config: RunConfig) => Promise<void>;
-  stopSession: () => Promise<void>;
+  /** Stops a session, the selected one by default. */
+  stopSession: (sessionId?: string) => Promise<void>;
+  selectSession: (sessionId: string) => void;
   continueSession: () => Promise<void>;
   pauseSession: () => Promise<void>;
   stepOver: () => Promise<void>;
@@ -112,16 +125,8 @@ const initialState: DebugState = {
   watches: [],
   consoleEntries: [],
   consoleHistory: [],
-};
-
-const clearedSessionState: Partial<DebugState> = {
-  isStopped: false,
-  stopReason: null,
-  stoppedThreadId: null,
-  frames: [],
-  selectedFrameId: null,
-  scopes: {},
-  variables: {},
+  sessions: {},
+  activeSessionId: null,
 };
 
 export const useDebugStore = create<DebugState & DebugActions>(
@@ -131,8 +136,26 @@ export const useDebugStore = create<DebugState & DebugActions>(
   )((set, get) => {
     const currentThreadId = () => get().stoppedThreadId ?? 1;
 
+    /** Changes a session, and the fields shown when it is the selected one. */
+    const patch = (id: string, partial: Partial<DebugSessionView>) => {
+      const { sessions, activeSessionId } = get();
+      const current = sessions[id];
+      if (!current) return;
+      set({
+        sessions: { ...sessions, [id]: { ...current, ...partial } },
+        ...(id === activeSessionId ? partial : {}),
+      });
+    };
+
+    /** Changes the selected session, or the idle fields when none runs. */
+    const patchActive = (partial: Partial<DebugSessionView>) => {
+      const id = get().activeSessionId;
+      if (id) patch(id, partial);
+      else set(partial);
+    };
+
     const sendFileBreakpoints = (file: string) => {
-      if (get().status !== "running") return;
+      if (!Object.values(get().sessions).some((session) => session.status === "running")) return;
       const { breakpoints, breakpointSettings } = get();
       void dapSetBreakpoints(
         file,
@@ -146,13 +169,17 @@ export const useDebugStore = create<DebugState & DebugActions>(
     };
 
     const evaluateWatches = async () => {
-      const { watches, selectedFrameId, status } = get();
-      if (status !== "running" || watches.length === 0) return;
+      const { watches, selectedFrameId, status, activeSessionId } = get();
+      if (!activeSessionId || status !== "running" || watches.length === 0) return;
 
       await Promise.all(
         watches.map(async (watch) => {
           try {
-            const result = await dapEvaluate(watch.expression, selectedFrameId ?? undefined);
+            const result = await dapEvaluate(
+              activeSessionId,
+              watch.expression,
+              selectedFrameId ?? undefined,
+            );
             set({
               watches: get().watches.map((w) =>
                 w.id === watch.id ? { ...w, value: result.result, error: undefined } : w,
@@ -169,28 +196,35 @@ export const useDebugStore = create<DebugState & DebugActions>(
       );
     };
 
-    const loadFrameScopes = async (frameId: number) => {
+    const loadFrameScopes = async (id: string, frameId: number) => {
       try {
-        const scopes = await dapScopes(frameId);
-        set({ scopes: { ...get().scopes, [frameId]: scopes } });
+        const scopes = await dapScopes(id, frameId);
+        const session = get().sessions[id];
+        if (session) patch(id, { scopes: { ...session.scopes, [frameId]: scopes } });
       } catch {
         // ignore
       }
     };
 
-    const loadStackTrace = async (threadId: number) => {
+    const loadStackTrace = async (id: string, threadId: number) => {
       try {
-        const frames = await dapStackTrace(threadId);
-        if (!get().isStopped) return;
+        const frames = await dapStackTrace(id, threadId);
+        if (!get().sessions[id]?.isStopped) return;
         const selectedFrameId = frames[0]?.id ?? null;
-        set({ frames, selectedFrameId, scopes: {}, variables: {} });
+        patch(id, { frames, selectedFrameId, scopes: {}, variables: {} });
         if (selectedFrameId !== null) {
-          await loadFrameScopes(selectedFrameId);
+          await loadFrameScopes(id, selectedFrameId);
         }
-        await evaluateWatches();
+        if (id === get().activeSessionId) await evaluateWatches();
       } catch {
         // ignore
       }
+    };
+
+    /** Shows a start that failed: in the Debug view when nothing else runs, else as a toast. */
+    const startFailed = (error: string) => {
+      if (get().activeSessionId) toast.error("Debugging did not start", { description: error });
+      else set({ status: "error", statusError: error });
     };
 
     return {
@@ -258,17 +292,13 @@ export const useDebugStore = create<DebugState & DebugActions>(
         layout.setSidebarCollapsed(false);
         layout.setSidebarTab("debug");
 
-        set({
-          ...clearedSessionState,
-          status: "starting",
-          statusError: null,
-          sessionName: config.name,
-          consoleEntries: [],
-        });
+        if (!get().activeSessionId) {
+          set({ ...sessionFields(undefined), status: "starting", sessionName: config.name });
+        }
 
         const adapter = await ensureAdapterForLanguage(config.debug.adapter);
         if (!adapter) {
-          set({ status: "error", statusError: "Debug adapter is not available" });
+          startFailed("Debug adapter is not available");
           return;
         }
 
@@ -289,80 +319,108 @@ export const useDebugStore = create<DebugState & DebugActions>(
             processId: config.debug.processId,
           });
         } catch (err) {
-          set({ status: "error", statusError: String(err) });
+          // A session that got as far as starting shows its error itself.
+          const shown = Object.values(get().sessions).some(
+            (session) => session.status === "error" && session.statusError === String(err),
+          );
+          if (!shown) startFailed(String(err));
         }
       },
 
-      stopSession: async () => {
-        try {
-          await dapStop();
-        } catch {
-          // ignore
+      stopSession: async (sessionId) => {
+        const id = sessionId ?? get().activeSessionId;
+        if (!id) {
+          if (get().status === "error") set(sessionFields(undefined));
+          return;
         }
+        try {
+          await dapStop(id);
+        } catch {
+          // The session already ended in the backend, or it never started: forget it here.
+          get().handleStatusEvent({ sessionId: id, status: "stopped" });
+        }
+      },
+
+      selectSession: (sessionId) => {
+        const session = get().sessions[sessionId];
+        if (!session) return;
+        set({ activeSessionId: sessionId, ...sessionFields(session) });
+        void evaluateWatches();
       },
 
       continueSession: async () => {
-        if (get().status !== "running" || !get().isStopped) return;
-        set({ isStopped: false });
+        const id = get().activeSessionId;
+        if (!id || get().status !== "running" || !get().isStopped) return;
+        patch(id, { isStopped: false });
         try {
-          await dapContinue(currentThreadId());
+          await dapContinue(id, currentThreadId());
         } catch {
           // ignore
         }
       },
 
       pauseSession: async () => {
-        if (get().status !== "running" || get().isStopped) return;
+        const id = get().activeSessionId;
+        if (!id || get().status !== "running" || get().isStopped) return;
         try {
-          await dapPause(currentThreadId());
+          await dapPause(id, currentThreadId());
         } catch {
           // ignore
         }
       },
 
       stepOver: async () => {
-        if (!get().isStopped) return;
-        set({ isStopped: false });
+        const id = get().activeSessionId;
+        if (!id || !get().isStopped) return;
+        patch(id, { isStopped: false });
         try {
-          await dapNext(currentThreadId());
+          await dapNext(id, currentThreadId());
         } catch {
           // ignore
         }
       },
 
       stepInto: async () => {
-        if (!get().isStopped) return;
-        set({ isStopped: false });
+        const id = get().activeSessionId;
+        if (!id || !get().isStopped) return;
+        patch(id, { isStopped: false });
         try {
-          await dapStepIn(currentThreadId());
+          await dapStepIn(id, currentThreadId());
         } catch {
           // ignore
         }
       },
 
       stepOut: async () => {
-        if (!get().isStopped) return;
-        set({ isStopped: false });
+        const id = get().activeSessionId;
+        if (!id || !get().isStopped) return;
+        patch(id, { isStopped: false });
         try {
-          await dapStepOut(currentThreadId());
+          await dapStepOut(id, currentThreadId());
         } catch {
           // ignore
         }
       },
 
       selectFrame: async (frameId) => {
-        set({ selectedFrameId: frameId });
+        const id = get().activeSessionId;
+        if (!id) return;
+        patch(id, { selectedFrameId: frameId });
         if (!get().scopes[frameId]) {
-          await loadFrameScopes(frameId);
+          await loadFrameScopes(id, frameId);
         }
         await evaluateWatches();
       },
 
       loadVariables: async (variablesReference) => {
-        if (get().variables[variablesReference]) return;
+        const id = get().activeSessionId;
+        if (!id || get().variables[variablesReference]) return;
         try {
-          const variables = await dapVariables(variablesReference);
-          set({ variables: { ...get().variables, [variablesReference]: variables } });
+          const variables = await dapVariables(id, variablesReference);
+          const session = get().sessions[id];
+          if (session) {
+            patch(id, { variables: { ...session.variables, [variablesReference]: variables } });
+          }
         } catch {
           // ignore
         }
@@ -384,12 +442,11 @@ export const useDebugStore = create<DebugState & DebugActions>(
       evaluateInConsole: async (expression) => {
         const trimmed = expression.trim();
         if (!trimmed) return;
-        set({
-          consoleEntries: appendConsoleEntry(get().consoleEntries, "input", trimmed),
-          consoleHistory: pushConsoleHistory(get().consoleHistory, trimmed),
-        });
-        if (get().status !== "running") {
-          set({
+        set({ consoleHistory: pushConsoleHistory(get().consoleHistory, trimmed) });
+        patchActive({ consoleEntries: appendConsoleEntry(get().consoleEntries, "input", trimmed) });
+        const id = get().activeSessionId;
+        if (!id || get().status !== "running") {
+          patchActive({
             consoleEntries: appendConsoleEntry(
               get().consoleEntries,
               "error",
@@ -399,26 +456,29 @@ export const useDebugStore = create<DebugState & DebugActions>(
           return;
         }
         try {
-          const result = await dapEvaluate(trimmed, get().selectedFrameId ?? undefined, "repl");
-          set({
-            consoleEntries: appendConsoleEntry(get().consoleEntries, "result", result.result),
-          });
+          const result = await dapEvaluate(id, trimmed, get().selectedFrameId ?? undefined, "repl");
+          const entries = get().sessions[id]?.consoleEntries ?? [];
+          patch(id, { consoleEntries: appendConsoleEntry(entries, "result", result.result) });
         } catch (err) {
-          set({ consoleEntries: appendConsoleEntry(get().consoleEntries, "error", String(err)) });
+          const entries = get().sessions[id]?.consoleEntries ?? [];
+          patch(id, { consoleEntries: appendConsoleEntry(entries, "error", String(err)) });
         }
       },
 
       clearConsole: () => {
-        set({ consoleEntries: [] });
+        patchActive({ consoleEntries: [] });
       },
 
       handleDapEvent: (payload) => {
+        const id = payload.sessionId;
+        const session = id ? get().sessions[id] : undefined;
+        if (!id || !session) return;
         const effect = mapDapEvent(payload);
 
         if (effect.appendOutput) {
-          set({
+          patch(id, {
             consoleEntries: appendConsoleEntry(
-              get().consoleEntries,
+              session.consoleEntries,
               outputEntryKind(effect.outputCategory),
               effect.appendOutput,
             ),
@@ -426,53 +486,63 @@ export const useDebugStore = create<DebugState & DebugActions>(
         }
 
         if (effect.sessionEnded) {
-          set({ ...clearedSessionState });
+          patch(id, pausedStateCleared);
           return;
         }
 
         if (effect.isStopped) {
           const threadId = effect.stoppedThreadId ?? 1;
-          set({
+          patch(id, {
             isStopped: true,
             stopReason: effect.stopReason ?? null,
             stoppedThreadId: threadId,
           });
-          void loadStackTrace(threadId);
+          void loadStackTrace(id, threadId);
         } else if (effect.isStopped === false) {
-          set({
-            isStopped: false,
-            stopReason: null,
-            frames: [],
-            selectedFrameId: null,
-            scopes: {},
-            variables: {},
-          });
+          patch(id, pausedStateCleared);
         }
       },
 
       handleStatusEvent: (payload) => {
+        const id = payload.sessionId;
         switch (payload.status) {
-          case "starting":
-            set({ status: "starting", statusError: null });
-            break;
-          case "running":
-            set({ status: "running", statusError: null });
-            break;
-          case "stopped":
+          case "starting": {
+            const session = newSession(id, payload.name ?? "Debug", payload.adapter ?? null);
             set({
-              ...clearedSessionState,
-              status: "inactive",
-              statusError: null,
-              sessionName: null,
+              sessions: { ...get().sessions, [id]: session },
+              activeSessionId: id,
+              ...sessionFields(session),
             });
             break;
+          }
+          case "running":
+            patch(id, { status: "running", statusError: null });
+            break;
           case "error":
-            set({
-              ...clearedSessionState,
+            patch(id, {
+              ...pausedStateCleared,
               status: "error",
               statusError: payload.error ?? null,
             });
             break;
+          case "stopped": {
+            const { sessions, activeSessionId } = get();
+            if (!sessions[id]) break;
+            const rest = { ...sessions };
+            delete rest[id];
+            if (id !== activeSessionId) {
+              set({ sessions: rest });
+              break;
+            }
+            const next = nextSessionId(sessions, id);
+            set({
+              sessions: rest,
+              activeSessionId: next,
+              ...sessionFields(next ? rest[next] : undefined),
+            });
+            void evaluateWatches();
+            break;
+          }
         }
       },
     };

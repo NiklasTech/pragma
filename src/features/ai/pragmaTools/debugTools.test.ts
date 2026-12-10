@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   stepOver: vi.fn(),
   stopSession: vi.fn(),
   loadVariables: vi.fn(),
+  selectSession: vi.fn(),
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -57,6 +58,9 @@ const paused = () => ({
   breakpoints: { "/p/app.py": [12] },
   breakpointSettings: { "/p/app.py": { 12: { condition: "count > 2" } } },
   consoleEntries: [{ id: "1", kind: "output", text: "started\n" }],
+  sessions: {},
+  activeSessionId: "1",
+  selectSession: mocks.selectSession,
   toggleBreakpoint: mocks.toggleBreakpoint,
   setBreakpointSettings: mocks.setBreakpointSettings,
   stepOver: mocks.stepOver,
@@ -71,7 +75,7 @@ beforeEach(() => {
   useDebugExceptions.setState({
     mode: { uncaught: true, all: false },
     support: null,
-    details: null,
+    details: {},
   });
 });
 
@@ -100,7 +104,7 @@ describe("describeDebugState", () => {
 describe("DEBUG_TOOLS", () => {
   it("shows the exception the program stopped on", () => {
     useDebugExceptions.setState({
-      details: { type: "ZeroDivisionError", message: "division by zero" },
+      details: { "1": { type: "ZeroDivisionError", message: "division by zero" } },
     });
     const text = describeDebugState({ ...paused(), stopReason: "exception" } as never, "/p");
     expect(text).toContain("Exception: ZeroDivisionError: division by zero");
@@ -157,6 +161,6 @@ describe("DEBUG_TOOLS", () => {
     mocks.approve.mockResolvedValue(true);
     mocks.evaluate.mockResolvedValue({ result: "6", type: "int", variablesReference: 0 });
     expect(await DEBUG_TOOLS.debug_evaluate({ expression: "count * 2" }, context)).toBe("6 (int)");
-    expect(mocks.evaluate).toHaveBeenCalledWith("count * 2", 1, "repl");
+    expect(mocks.evaluate).toHaveBeenCalledWith("1", "count * 2", 1, "repl");
   });
 });

@@ -9,6 +9,7 @@ import { testDebugConfig } from "@/features/debug/debugTest";
 import { findTests, testKind } from "@/features/debug/testCases";
 import { useDebugExceptions } from "@/features/debug/exceptionBreakpoints";
 import { useDebugStore } from "@/features/debug/store";
+import { findSession } from "@/features/debug/debugSessions";
 import { invoke } from "@tauri-apps/api/core";
 import { detectLanguage } from "@/shared/lib/language";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
@@ -47,6 +48,16 @@ export function formatVariables(variables: readonly DebugVariable[]): string[] {
 /** The debug session as text: state, where it paused, stack, locals, breakpoints and console. */
 export function describeDebugState(state: DebugSnapshot, root: string): string {
   const parts: string[] = [];
+  const sessions = Object.values(state.sessions);
+  if (sessions.length > 1) {
+    const list = sessions.map((session) => {
+      const shown = session.id === state.activeSessionId ? " (shown below)" : "";
+      const what =
+        session.status === "running" ? (session.isStopped ? "paused" : "running") : session.status;
+      return `- ${session.sessionName}: ${what}${shown}`;
+    });
+    parts.push(`Debug sessions (pick one with session):\n${list.join("\n")}`);
+  }
   if (state.status === "inactive") {
     parts.push("No debug session runs. Start one with debug_start.");
   } else if (state.status === "error") {
@@ -63,7 +74,9 @@ export function describeDebugState(state: DebugSnapshot, root: string): string {
     parts.push(
       `${state.sessionName ?? "The program"} is paused (${state.stopReason ?? "paused"})${where}.`,
     );
-    const exception = useDebugExceptions.getState().details;
+    const exception = state.activeSessionId
+      ? useDebugExceptions.getState().details[state.activeSessionId]
+      : undefined;
     if (state.stopReason === "exception" && exception) {
       parts.push(
         `Exception: ${[exception.type, exception.message].filter(Boolean).join(": ") || "unknown"}`,
@@ -158,11 +171,32 @@ async function currentState(context: PragmaToolContext): Promise<string> {
   return describeDebugState(useDebugStore.getState(), context.cwd);
 }
 
-async function state(_args: unknown, context: PragmaToolContext): Promise<string> {
+/**
+ * Selects the session `args.session` names; null when it names none of them, so the caller can
+ * answer with the list.
+ */
+function pickSession(args: unknown): string | null {
+  const name = readStringInput(args, "session").trim();
+  if (!name) return "";
+  const { sessions, activeSessionId, selectSession } = useDebugStore.getState();
+  const session = findSession(sessions, name, activeSessionId);
+  if (!session) {
+    const names = Object.values(sessions).map((item) => item.sessionName);
+    return `There is no debug session named "${name}".${names.length ? ` Running: ${names.join(", ")}.` : ""}`;
+  }
+  if (session.id !== activeSessionId) selectSession(session.id);
+  return "";
+}
+
+async function state(args: unknown, context: PragmaToolContext): Promise<string> {
+  const missing = pickSession(args);
+  if (missing) return missing;
   return currentState(context);
 }
 
 async function variables(args: unknown): Promise<string> {
+  const missing = pickSession(args);
+  if (missing) return missing;
   const ref = Math.trunc(readNumberInput(args, "ref") ?? 0);
   if (ref < 1) throw new Error("ref is required");
   if (!useDebugStore.getState().isStopped) return "The program is not paused, so no variables.";
@@ -230,9 +264,6 @@ async function start(args: unknown, context: PragmaToolContext): Promise<string>
   const testName = readStringInput(args, "test").trim();
   if (!name && !path) throw new Error("name or file is required");
   if (testName && !path) throw new Error("test needs the file it is in");
-  if (useDebugStore.getState().status === "running") {
-    return "A debug session already runs. Stop it with debug_control first.";
-  }
   if (useRunConfigStore.getState().workspaceRoot !== context.rootPath) {
     return "Debugging works in the folder that is open in Pragma's window only.";
   }
@@ -298,6 +329,8 @@ const STEPS = {
 
 async function control(args: unknown, context: PragmaToolContext): Promise<string> {
   const action = readStringInput(args, "action");
+  const missing = pickSession(args);
+  if (missing) return missing;
   const store = useDebugStore.getState();
   if (store.status !== "running") return describeDebugState(store, context.cwd);
 
@@ -326,14 +359,21 @@ async function control(args: unknown, context: PragmaToolContext): Promise<strin
 async function evaluate(args: unknown, context: PragmaToolContext): Promise<string> {
   const expression = readStringInput(args, "expression").trim();
   if (!expression) throw new Error("expression is required");
+  const missing = pickSession(args);
+  if (missing) return missing;
   const store = useDebugStore.getState();
-  if (store.status !== "running" || !store.isStopped) {
+  if (!store.activeSessionId || store.status !== "running" || !store.isStopped) {
     return "The program is not paused, so there is nothing to evaluate in.";
   }
   if (!(await allowed(context, "debug_evaluate", args, expression))) {
     return "The user did not allow evaluating it.";
   }
-  const result = await dapEvaluate(expression, store.selectedFrameId ?? undefined, "repl");
+  const result = await dapEvaluate(
+    store.activeSessionId,
+    expression,
+    store.selectedFrameId ?? undefined,
+    "repl",
+  );
   const type = result.type ? ` (${result.type})` : "";
   const ref = result.variablesReference > 0 ? ` [ref ${result.variablesReference}]` : "";
   return `${clip(result.result)}${type}${ref}`;

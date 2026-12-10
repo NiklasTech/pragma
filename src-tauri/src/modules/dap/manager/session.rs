@@ -8,7 +8,7 @@ use crate::modules::dap::types::{
 };
 use crate::modules::run::{parse_command, process_env, resolve_cwd};
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
@@ -37,6 +37,8 @@ struct LaunchParams<'a> {
 }
 
 pub(super) struct RunningSession {
+    /// The adapter id (`node`, `python`, ...), which says the files its breakpoints apply to.
+    pub(super) adapter: String,
     pub(super) client: DapClient,
     capabilities: DapCapabilities,
     /// The exception filters the adapter offers.
@@ -50,20 +52,21 @@ pub(super) struct RunningSession {
     child_handle: Option<tokio::task::JoinHandle<()>>,
 }
 
-pub(super) type SessionSlot = Arc<RwLock<Option<Arc<RunningSession>>>>;
+/// The running debug sessions by id; several can run at once.
+pub(super) type SessionMap = Arc<RwLock<HashMap<String, Arc<RunningSession>>>>;
 
 pub struct DapManager {
     pub(super) app_handle: AppHandle,
-    pub(super) session: SessionSlot,
-    pub(super) start_lock: Mutex<()>,
+    pub(super) sessions: SessionMap,
+    next_id: AtomicU64,
 }
 
 impl DapManager {
     pub fn new(app_handle: AppHandle) -> Self {
         Self {
             app_handle,
-            session: Arc::new(RwLock::new(None)),
-            start_lock: Mutex::new(()),
+            sessions: Arc::new(RwLock::new(HashMap::new())),
+            next_id: AtomicU64::new(1),
         }
     }
 
@@ -71,16 +74,12 @@ impl DapManager {
         Self::new(app_handle)
     }
 
-    pub async fn start_session(&self, params: DapStartRequest) -> std::result::Result<(), String> {
-        let _guard = self.start_lock.lock().await;
-
-        {
-            let session = self.session.read().await;
-            if session.is_some() {
-                return Err("A debug session is already running. Stop it first.".to_string());
-            }
-        }
-
+    /// Starts a debug session next to the running ones and returns its id.
+    pub async fn start_session(
+        &self,
+        params: DapStartRequest,
+    ) -> std::result::Result<String, String> {
+        let id = self.next_id.fetch_add(1, Ordering::SeqCst).to_string();
         let adapter = params.adapter.as_str();
         let entry = ADAPTERS
             .iter()
@@ -116,19 +115,29 @@ impl DapManager {
         }
         let cwd = resolve_cwd(params.cwd.as_deref(), &params.workspace_root);
         let env = process_env(&cwd, &params.env_files, &params.env).env;
+        let name = params.name.clone().unwrap_or_else(|| adapter.to_string());
 
-        self.emit_status(DapSessionStatus::Starting, Some(adapter), None);
+        let _ = self.app_handle.emit(
+            "dap_status_changed",
+            DapStatusEvent {
+                session_id: id.clone(),
+                status: DapSessionStatus::Starting,
+                adapter: Some(adapter.to_string()),
+                name: Some(name.clone()),
+                error: None,
+            },
+        );
 
         let (client, child, events, stderr_lines) = match DapClient::start(config).await {
             Ok(parts) => parts,
             Err(e) => {
-                self.emit_status(DapSessionStatus::Error, Some(adapter), Some(e.to_string()));
+                self.emit_status(&id, DapSessionStatus::Error, Some(e.to_string()));
                 return Err(e.to_string());
             }
         };
 
         let child = Arc::new(Mutex::new(child));
-        let children = Arc::new(ChildSessions::new(entry.dap_id));
+        let children = Arc::new(ChildSessions::new(entry.dap_id, id.clone()));
         children.set_exceptions(params.exceptions).await;
         for file in &params.breakpoints {
             children.remember(&file.path, &file.breakpoints).await;
@@ -146,8 +155,8 @@ impl DapManager {
         let (initialized_tx, initialized_rx) = tokio::sync::oneshot::channel::<()>();
         let event_handle = tokio::spawn(Self::forward_events(
             self.app_handle.clone(),
-            adapter.to_string(),
-            Arc::clone(&self.session),
+            id.clone(),
+            Arc::clone(&self.sessions),
             events,
             Some(initialized_tx),
             ended.clone(),
@@ -155,6 +164,7 @@ impl DapManager {
         let log_handle = tokio::spawn(Self::forward_logs(
             self.app_handle.clone(),
             adapter.to_string(),
+            id.clone(),
             stderr_lines,
         ));
 
@@ -162,7 +172,7 @@ impl DapManager {
             adapter,
             dap_id: entry.dap_id,
             request,
-            name: params.name.as_deref().unwrap_or(adapter),
+            name: &name,
             program: &program,
             args: &args,
             cwd: &cwd,
@@ -187,38 +197,42 @@ impl DapManager {
                 if let Some(handle) = child_handle {
                     handle.abort();
                 }
-                self.emit_status(DapSessionStatus::Error, Some(adapter), Some(e.clone()));
+                self.emit_status(&id, DapSessionStatus::Error, Some(e.clone()));
                 return Err(e);
             }
         };
 
         {
-            let mut session = self.session.write().await;
-            *session = Some(Arc::new(RunningSession {
-                client,
-                capabilities,
-                exception_filters,
-                terminate_debuggee: request != "attach",
-                child,
-                event_handle,
-                log_handle,
-                children,
-                child_handle,
-            }));
+            let mut sessions = self.sessions.write().await;
+            sessions.insert(
+                id.clone(),
+                Arc::new(RunningSession {
+                    adapter: adapter.to_string(),
+                    client,
+                    capabilities,
+                    exception_filters,
+                    terminate_debuggee: request != "attach",
+                    child,
+                    event_handle,
+                    log_handle,
+                    children,
+                    child_handle,
+                }),
+            );
         }
 
         // The program can end before the handshake returns; then the session ends right away.
         if ended.is_some_and(|ended| ended.load(Ordering::SeqCst)) {
-            let session = self.session.write().await.take();
+            let session = self.sessions.write().await.remove(&id);
             if let Some(session) = session {
                 Self::stop_running_session(&session).await;
             }
-            self.emit_status(DapSessionStatus::Stopped, Some(adapter), None);
-            return Ok(());
+            self.emit_status(&id, DapSessionStatus::Stopped, None);
+            return Ok(id);
         }
 
-        self.emit_status(DapSessionStatus::Running, Some(adapter), None);
-        Ok(())
+        self.emit_status(&id, DapSessionStatus::Running, None);
+        Ok(id)
     }
 
     async fn handshake(
@@ -314,25 +328,17 @@ impl DapManager {
         Ok((capabilities, exception_filters))
     }
 
-    pub async fn stop_session(&self) -> std::result::Result<(), String> {
-        let session = {
-            let mut slot = self.session.write().await;
-            slot.take()
-        };
-
-        let session = session.ok_or_else(|| "No active debug session".to_string())?;
+    pub async fn stop_session(&self, session_id: &str) -> std::result::Result<(), String> {
+        let session = self.sessions.write().await.remove(session_id);
+        let session = session.ok_or_else(|| NO_SESSION.to_string())?;
         Self::stop_running_session(&session).await;
-        self.emit_status(DapSessionStatus::Stopped, None, None);
+        self.emit_status(session_id, DapSessionStatus::Stopped, None);
         Ok(())
     }
 
     pub async fn shutdown_all(&self) {
-        let session = {
-            let mut slot = self.session.write().await;
-            slot.take()
-        };
-
-        if let Some(session) = session {
+        let sessions: Vec<_> = self.sessions.write().await.drain().collect();
+        for (_, session) in sessions {
             Self::stop_running_session(&session).await;
         }
     }
@@ -374,52 +380,64 @@ impl DapManager {
         session.log_handle.abort();
     }
 
-    pub(super) async fn get_client(&self) -> std::result::Result<DapClient, String> {
-        self.get_client_with_capabilities()
-            .await
-            .map(|(client, _)| client)
-    }
-
-    /// The newest child session, else the session itself.
-    pub(super) async fn get_client_with_capabilities(
+    /// The child session of `session_id` that stopped last, else the session itself.
+    pub(super) async fn get_client(
         &self,
-    ) -> std::result::Result<(DapClient, DapCapabilities), String> {
-        let session = self.get_session().await?;
+        session_id: &str,
+    ) -> std::result::Result<DapClient, String> {
+        let session = self.get_session(session_id).await?;
         Ok(match session.children.active().await {
-            Some(child) => child,
-            None => (session.client.clone(), session.capabilities),
+            Some((client, _)) => client,
+            None => session.client.clone(),
         })
     }
 
-    pub(super) async fn get_session(&self) -> std::result::Result<Arc<RunningSession>, String> {
-        self.session
+    pub(super) async fn get_session(
+        &self,
+        session_id: &str,
+    ) -> std::result::Result<Arc<RunningSession>, String> {
+        self.sessions
             .read()
             .await
-            .clone()
-            .ok_or_else(|| "No active debug session".to_string())
+            .get(session_id)
+            .cloned()
+            .ok_or_else(|| NO_SESSION.to_string())
     }
 
-    /// The session and all its child sessions, the newest last.
-    pub(super) async fn all_clients(
-        &self,
-    ) -> std::result::Result<Vec<(DapClient, DapCapabilities)>, String> {
-        let session = self.get_session().await?;
-        let mut clients = vec![(session.client.clone(), session.capabilities)];
-        clients.extend(session.children.clients().await);
-        Ok(clients)
+    /// Every running session, oldest first.
+    pub(super) async fn all_sessions(&self) -> Vec<Arc<RunningSession>> {
+        let sessions = self.sessions.read().await;
+        let mut ids: Vec<&String> = sessions.keys().collect();
+        ids.sort_by_key(|id| id.parse::<u64>().unwrap_or(u64::MAX));
+        ids.into_iter()
+            .map(|id| Arc::clone(&sessions[id]))
+            .collect()
     }
 
-    fn emit_status(&self, status: DapSessionStatus, adapter: Option<&str>, error: Option<String>) {
+    fn emit_status(&self, session_id: &str, status: DapSessionStatus, error: Option<String>) {
         let _ = self.app_handle.emit(
             "dap_status_changed",
             DapStatusEvent {
+                session_id: session_id.to_string(),
                 status,
-                adapter: adapter.map(|a| a.to_string()),
+                adapter: None,
+                name: None,
                 error,
             },
         );
     }
 }
+
+impl RunningSession {
+    /// The session and all its child sessions, the newest last.
+    pub(super) async fn clients(&self) -> Vec<(DapClient, DapCapabilities)> {
+        let mut clients = vec![(self.client.clone(), self.capabilities)];
+        clients.extend(self.children.clients().await);
+        clients
+    }
+}
+
+const NO_SESSION: &str = "No such debug session; it may have ended.";
 
 /// Sends the breakpoints of every file that has some.
 async fn send_breakpoints(

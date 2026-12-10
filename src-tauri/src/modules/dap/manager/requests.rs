@@ -6,30 +6,35 @@ use crate::modules::dap::types::{
 use super::DapManager;
 
 impl DapManager {
+    /// Sends a file's breakpoints to every session whose adapter debugs such files; the newest
+    /// session's answer is the one the editor shows.
     pub async fn set_breakpoints(
         &self,
         file_path: &str,
         breakpoints: &[DapSourceBreakpoint],
     ) -> std::result::Result<Vec<DapBreakpoint>, String> {
-        let session = self.get_session().await?;
-        session.children.remember(file_path, breakpoints).await;
-        // Every session gets them; the newest one's answer is the one the editor shows.
         let mut body = None;
-        for (client, capabilities) in self.all_clients().await? {
-            body = Some(
-                client
-                    .request(
-                        "setBreakpoints",
-                        Some(serde_json::json!({
-                            "source": { "path": file_path },
-                            "breakpoints": to_request_breakpoints(breakpoints, capabilities),
-                            "sourceModified": false,
-                        })),
-                        None,
-                    )
-                    .await
-                    .map_err(|e| e.to_string())?,
-            );
+        for session in self.all_sessions().await {
+            if !debugs_file(&session.adapter, file_path) {
+                continue;
+            }
+            session.children.remember(file_path, breakpoints).await;
+            for (client, capabilities) in session.clients().await {
+                body = Some(
+                    client
+                        .request(
+                            "setBreakpoints",
+                            Some(serde_json::json!({
+                                "source": { "path": file_path },
+                                "breakpoints": to_request_breakpoints(breakpoints, capabilities),
+                                "sourceModified": false,
+                            })),
+                            None,
+                        )
+                        .await
+                        .map_err(|e| e.to_string())?,
+                );
+            }
         }
         let body = body.unwrap_or_default();
 
@@ -40,8 +45,12 @@ impl DapManager {
         serde_json::from_value(breakpoints).map_err(|e| e.to_string())
     }
 
-    pub async fn continue_(&self, thread_id: u64) -> std::result::Result<(), String> {
-        let client = self.get_client().await?;
+    pub async fn continue_(
+        &self,
+        session_id: &str,
+        thread_id: u64,
+    ) -> std::result::Result<(), String> {
+        let client = self.get_client(session_id).await?;
         client
             .request(
                 "continue",
@@ -53,8 +62,8 @@ impl DapManager {
         Ok(())
     }
 
-    pub async fn pause(&self, thread_id: u64) -> std::result::Result<(), String> {
-        let client = self.get_client().await?;
+    pub async fn pause(&self, session_id: &str, thread_id: u64) -> std::result::Result<(), String> {
+        let client = self.get_client(session_id).await?;
         client
             .request(
                 "pause",
@@ -66,8 +75,8 @@ impl DapManager {
         Ok(())
     }
 
-    pub async fn next(&self, thread_id: u64) -> std::result::Result<(), String> {
-        let client = self.get_client().await?;
+    pub async fn next(&self, session_id: &str, thread_id: u64) -> std::result::Result<(), String> {
+        let client = self.get_client(session_id).await?;
         client
             .request(
                 "next",
@@ -79,8 +88,12 @@ impl DapManager {
         Ok(())
     }
 
-    pub async fn step_in(&self, thread_id: u64) -> std::result::Result<(), String> {
-        let client = self.get_client().await?;
+    pub async fn step_in(
+        &self,
+        session_id: &str,
+        thread_id: u64,
+    ) -> std::result::Result<(), String> {
+        let client = self.get_client(session_id).await?;
         client
             .request(
                 "stepIn",
@@ -92,8 +105,12 @@ impl DapManager {
         Ok(())
     }
 
-    pub async fn step_out(&self, thread_id: u64) -> std::result::Result<(), String> {
-        let client = self.get_client().await?;
+    pub async fn step_out(
+        &self,
+        session_id: &str,
+        thread_id: u64,
+    ) -> std::result::Result<(), String> {
+        let client = self.get_client(session_id).await?;
         client
             .request(
                 "stepOut",
@@ -107,9 +124,10 @@ impl DapManager {
 
     pub async fn stack_trace(
         &self,
+        session_id: &str,
         thread_id: u64,
     ) -> std::result::Result<Vec<DapStackFrame>, String> {
-        let client = self.get_client().await?;
+        let client = self.get_client(session_id).await?;
         let body = client
             .request(
                 "stackTrace",
@@ -130,8 +148,12 @@ impl DapManager {
         serde_json::from_value(frames).map_err(|e| e.to_string())
     }
 
-    pub async fn scopes(&self, frame_id: u64) -> std::result::Result<Vec<DapScope>, String> {
-        let client = self.get_client().await?;
+    pub async fn scopes(
+        &self,
+        session_id: &str,
+        frame_id: u64,
+    ) -> std::result::Result<Vec<DapScope>, String> {
+        let client = self.get_client(session_id).await?;
         let body = client
             .request(
                 "scopes",
@@ -150,9 +172,10 @@ impl DapManager {
 
     pub async fn variables(
         &self,
+        session_id: &str,
         variables_reference: u64,
     ) -> std::result::Result<Vec<DapVariable>, String> {
-        let client = self.get_client().await?;
+        let client = self.get_client(session_id).await?;
         let body = client
             .request(
                 "variables",
@@ -171,11 +194,12 @@ impl DapManager {
 
     pub async fn evaluate(
         &self,
+        session_id: &str,
         expression: &str,
         frame_id: Option<u64>,
         context: &str,
     ) -> std::result::Result<DapEvaluateResult, String> {
-        let client = self.get_client().await?;
+        let client = self.get_client(session_id).await?;
         let mut arguments = serde_json::json!({
             "expression": expression,
             "context": context,
@@ -189,5 +213,37 @@ impl DapManager {
             .await
             .map_err(|e| e.to_string())?;
         serde_json::from_value(body).map_err(|e| e.to_string())
+    }
+}
+
+/// Whether an adapter debugs `path`, by its extension; a file of unknown kind goes to every one.
+pub(crate) fn debugs_file(adapter: &str, path: &str) -> bool {
+    let extension = std::path::Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let adapters: &[&str] = match extension.as_str() {
+        "js" | "mjs" | "cjs" | "jsx" | "ts" | "mts" | "cts" | "tsx" | "vue" | "svelte" => &["node"],
+        "py" | "pyw" => &["python"],
+        "go" => &["go"],
+        "java" | "kt" => &["java"],
+        "rs" | "c" | "cc" | "cpp" | "cxx" | "h" | "hpp" | "m" | "mm" | "swift" | "zig" => &["lldb"],
+        _ => return true,
+    };
+    adapters.contains(&adapter)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::debugs_file;
+
+    #[test]
+    fn breakpoints_go_to_the_sessions_of_their_language() {
+        assert!(debugs_file("node", "/p/src/app.ts"));
+        assert!(!debugs_file("python", "/p/src/app.ts"));
+        assert!(debugs_file("python", "/p/job.py"));
+        assert!(debugs_file("lldb", "/p/src/main.rs"));
+        assert!(debugs_file("go", "/p/Makefile"));
     }
 }

@@ -5,6 +5,8 @@ import {
 } from "./breakpointSettings";
 
 export interface DapEventPayload {
+  /** The debug session the event comes from. */
+  sessionId?: string;
   event: string;
   body?: Record<string, unknown>;
 }

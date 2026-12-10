@@ -35,8 +35,12 @@ export interface DapInstallProgressEvent {
 }
 
 export interface DapStatusEventPayload {
+  /** The debug session the status is of; several can run at once. */
+  sessionId: string;
   status: "starting" | "running" | "stopped" | "error";
   adapter?: string | null;
+  /** Sent with `starting`. */
+  name?: string | null;
   error?: string | null;
 }
 
@@ -114,7 +118,8 @@ export function listenDapInstallProgress(
   return listen<DapInstallProgressEvent>("dap_install_progress", (event) => handler(event.payload));
 }
 
-export function dapStart(params: DapStartParams): Promise<void> {
+/** Starts a debug session next to the running ones; resolves with its id. */
+export function dapStart(params: DapStartParams): Promise<string> {
   return invoke("dap_start", { params: { exceptions: loadExceptionMode(), ...params } });
 }
 
@@ -122,8 +127,8 @@ export function dapListProcesses(): Promise<DapProcessInfo[]> {
   return invoke("dap_list_processes");
 }
 
-export function dapStop(): Promise<void> {
-  return invoke("dap_stop");
+export function dapStop(sessionId: string): Promise<void> {
+  return invoke("dap_stop", { sessionId });
 }
 
 export function dapSetBreakpoints(
@@ -133,46 +138,50 @@ export function dapSetBreakpoints(
   return invoke("dap_set_breakpoints", { filePath, breakpoints });
 }
 
-export function dapContinue(threadId: number): Promise<void> {
-  return invoke("dap_continue", { threadId });
+export function dapContinue(sessionId: string, threadId: number): Promise<void> {
+  return invoke("dap_continue", { sessionId, threadId });
 }
 
-export function dapPause(threadId: number): Promise<void> {
-  return invoke("dap_pause", { threadId });
+export function dapPause(sessionId: string, threadId: number): Promise<void> {
+  return invoke("dap_pause", { sessionId, threadId });
 }
 
-export function dapNext(threadId: number): Promise<void> {
-  return invoke("dap_next", { threadId });
+export function dapNext(sessionId: string, threadId: number): Promise<void> {
+  return invoke("dap_next", { sessionId, threadId });
 }
 
-export function dapStepIn(threadId: number): Promise<void> {
-  return invoke("dap_step_in", { threadId });
+export function dapStepIn(sessionId: string, threadId: number): Promise<void> {
+  return invoke("dap_step_in", { sessionId, threadId });
 }
 
-export function dapStepOut(threadId: number): Promise<void> {
-  return invoke("dap_step_out", { threadId });
+export function dapStepOut(sessionId: string, threadId: number): Promise<void> {
+  return invoke("dap_step_out", { sessionId, threadId });
 }
 
-export function dapStackTrace(threadId: number): Promise<DebugStackFrame[]> {
-  return invoke("dap_stack_trace", { threadId });
+export function dapStackTrace(sessionId: string, threadId: number): Promise<DebugStackFrame[]> {
+  return invoke("dap_stack_trace", { sessionId, threadId });
 }
 
-export function dapScopes(frameId: number): Promise<DebugScope[]> {
-  return invoke("dap_scopes", { frameId });
+export function dapScopes(sessionId: string, frameId: number): Promise<DebugScope[]> {
+  return invoke("dap_scopes", { sessionId, frameId });
 }
 
-export function dapVariables(variablesReference: number): Promise<DebugVariable[]> {
-  return invoke("dap_variables", { variablesReference });
+export function dapVariables(
+  sessionId: string,
+  variablesReference: number,
+): Promise<DebugVariable[]> {
+  return invoke("dap_variables", { sessionId, variablesReference });
 }
 
 export type DapEvaluateContext = "watch" | "repl" | "hover" | "clipboard";
 
 export function dapEvaluate(
+  sessionId: string,
   expression: string,
   frameId?: number,
   context?: DapEvaluateContext,
 ): Promise<DebugEvaluateResult> {
-  return invoke("dap_evaluate", { expression, frameId, context });
+  return invoke("dap_evaluate", { sessionId, expression, frameId, context });
 }
 
 let listenersInitialized = false;
@@ -193,6 +202,6 @@ export function initDebugListeners() {
 
   void listen<DapStatusEventPayload>("dap_status_changed", (event) => {
     useDebugStore.getState().handleStatusEvent(event.payload);
-    useDebugExceptions.getState().handleSessionStatus(event.payload.status);
+    useDebugExceptions.getState().handleSessionStatus(event.payload);
   });
 }
