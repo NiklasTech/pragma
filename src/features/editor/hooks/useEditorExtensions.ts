@@ -15,6 +15,8 @@ import {
 import { useDebugStore } from "@/features/debug/store";
 import { breakpointGutter, getBreakpointLines } from "@/features/debug/breakpointGutter";
 import { debugEditorExtension } from "@/features/debug/debugEditor";
+import { debugTest } from "@/features/debug/debugTest";
+import { testGutter } from "@/features/debug/testGutter";
 import { useBreakpointEditorStore } from "@/features/debug/breakpointEditor";
 import { sameLines } from "@/features/debug/debugState";
 import {
@@ -127,6 +129,10 @@ export function useEditorExtensions({
           ),
         ),
         debugEditorExtension(),
+        testGutter(
+          () => filePathRef.current,
+          (file, test) => void debugTest(file, test),
+        ),
         lintGutter(),
         lineNumbersCompartment.of(showLineNumbers ? lineNumbers() : []),
         blameCompartment.of([]),

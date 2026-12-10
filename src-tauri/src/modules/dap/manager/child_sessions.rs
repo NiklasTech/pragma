@@ -38,6 +38,8 @@ pub(super) struct ChildSessions {
     breakpoints: Mutex<BTreeMap<String, Vec<DapSourceBreakpoint>>>,
     exceptions: Mutex<ExceptionMode>,
     children: Mutex<Vec<ChildSession>>,
+    /// The child that stopped last; a test runner starts several and any of them may pause.
+    stopped: Mutex<Option<u64>>,
 }
 
 impl ChildSessions {
@@ -48,6 +50,7 @@ impl ChildSessions {
             breakpoints: Mutex::new(BTreeMap::new()),
             exceptions: Mutex::new(ExceptionMode::default()),
             children: Mutex::new(Vec::new()),
+            stopped: Mutex::new(None),
         }
     }
 
@@ -74,12 +77,13 @@ impl ChildSessions {
             .collect()
     }
 
-    /// The newest child session, which gets stepping and inspection requests.
+    /// The child that stopped last, else the newest: it gets stepping and inspection requests.
     pub(super) async fn active(&self) -> Option<(DapClient, DapCapabilities)> {
-        self.children
-            .lock()
-            .await
-            .last()
+        let stopped = *self.stopped.lock().await;
+        let children = self.children.lock().await;
+        stopped
+            .and_then(|id| children.iter().find(|child| child.id == id))
+            .or_else(|| children.last())
             .map(|child| (child.client.clone(), child.capabilities))
     }
 
@@ -90,6 +94,10 @@ impl ChildSessions {
             .iter()
             .map(|child| (child.client.clone(), child.capabilities))
             .collect()
+    }
+
+    async fn note_stopped(&self, id: u64) {
+        *self.stopped.lock().await = Some(id);
     }
 
     async fn forget(&self, id: u64) {
@@ -281,6 +289,9 @@ async fn forward_child_events(
                 let _ = tx.send(());
             }
         }
+        if message.event == "stopped" {
+            sessions.note_stopped(id).await;
+        }
         let _ = app_handle.emit(
             "dap_event",
             DapEvent {
@@ -425,6 +436,37 @@ mod tests {
                 "configurationDone"
             ]
         );
+    }
+
+    #[tokio::test]
+    async fn requests_go_to_the_child_that_stopped_last() {
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let sessions = ChildSessions::new("pwa-node");
+        for (id, log_points) in [(1, true), (2, false)] {
+            let (client, _events) = DapClient::connect_tcp(port).await.unwrap();
+            sessions.children.lock().await.push(ChildSession {
+                id,
+                client,
+                capabilities: DapCapabilities {
+                    supports_log_points: log_points,
+                    ..DapCapabilities::default()
+                },
+                exception_filters: Vec::new(),
+                event_handle: tokio::spawn(async {}),
+            });
+        }
+        let log_points = |active: Option<(DapClient, DapCapabilities)>| {
+            active.map(|(_, capabilities)| capabilities.supports_log_points)
+        };
+
+        assert_eq!(log_points(sessions.active().await), Some(false));
+        sessions.note_stopped(1).await;
+        assert_eq!(log_points(sessions.active().await), Some(true));
+        sessions.forget(1).await;
+        assert_eq!(log_points(sessions.active().await), Some(false));
     }
 
     #[tokio::test]

@@ -6,6 +6,7 @@ pub mod install;
 mod launch_args;
 pub mod manager;
 mod processes;
+pub mod test_target;
 pub mod types;
 
 use crate::modules::workspace_trust::require_trusted;

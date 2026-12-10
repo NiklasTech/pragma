@@ -87,6 +87,7 @@ const COMMANDS: &[&str] = &[
     "dap_step_in",
     "dap_step_out",
     "dap_stop",
+    "dap_test_config",
     "dap_variables",
     "delete_file",
     "delete_font",

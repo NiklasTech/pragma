@@ -165,7 +165,7 @@ describe("getDefaultShortcuts", () => {
 
   it("contains all registered actions", () => {
     const defaults = getDefaultShortcuts(false);
-    expect(Object.keys(defaults)).toHaveLength(57);
+    expect(Object.keys(defaults)).toHaveLength(58);
     expect(defaults["view.showActivity"]).toEqual({ ctrl: true, alt: true, code: "Digit0" });
     expect(defaults["chat.send"]).toEqual({ key: "Enter" });
     expect(defaults["terminal.previousCommand"]).toEqual({ ctrl: true, key: "ArrowUp" });
@@ -191,6 +191,7 @@ describe("getDefaultShortcuts", () => {
     expect(defaults["debug.stepOut"]).toEqual({ shift: true, code: "F11" });
     expect(defaults["debug.toggleBreakpoint"]).toEqual({ code: "F9" });
     expect(defaults["debug.attach"]).toBeNull();
+    expect(defaults["debug.testAtCursor"]).toBeNull();
     expect(defaults["agent.toggle"]).toBeNull();
     expect(defaults["voice.holdToDictate"]).toBeNull();
   });

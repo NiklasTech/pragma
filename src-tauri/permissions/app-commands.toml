@@ -89,6 +89,7 @@ permissions = [
   "allow-dap-step-in",
   "allow-dap-step-out",
   "allow-dap-stop",
+  "allow-dap-test-config",
   "allow-dap-variables",
   "allow-delete-file",
   "allow-delete-font",

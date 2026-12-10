@@ -304,6 +304,7 @@ pub fn run() {
             modules::dap::dap_set_exception_breakpoints,
             modules::dap::dap_exception_support,
             modules::dap::dap_exception_info,
+            modules::dap::test_target::dap_test_config,
             modules::dap::dap_list_processes,
             modules::mcp::mcp_load_config,
             modules::mcp::mcp_save_config,
