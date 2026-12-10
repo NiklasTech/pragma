@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
-import { resumableCliSession, resumeCommand } from "./resume";
+import { cliStartCommand, resumableCliSession, resumeCommand } from "./resume";
 
 const claude = {
   kind: "terminal",
@@ -40,5 +40,64 @@ describe("resumeCommand", () => {
     expect(resumableCliSession({ ...claude, cliSessionId: "x; rm -rf" })).toBeNull();
     expect(await resumeCommand({ ...claude, cliSessionId: undefined }, "claude")).toBe("claude");
     expect(invoke).not.toHaveBeenCalled();
+  });
+});
+
+describe("cliStartCommand", () => {
+  const gemini = {
+    kind: "terminal",
+    cliProviderId: "google-gemini",
+    cliSessionId: "11111111-2222-4333-8444-555555555555",
+  } as const;
+  const id = /^[0-9a-f-]{36}$/;
+
+  beforeEach(() => {
+    invoke.mockReset();
+  });
+
+  it("gives a new Gemini conversation an id Pragma keeps", async () => {
+    const start = await cliStartCommand({ ...gemini, cliSessionId: undefined }, "gemini", false);
+    expect(start.cliSessionId).toMatch(id);
+    expect(start.command).toBe(`gemini --session-id ${start.cliSessionId}`);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("resumes a stored Gemini conversation, or starts it under its id when it has no file", async () => {
+    invoke.mockResolvedValueOnce(true);
+    expect(await cliStartCommand(gemini, "gemini", false)).toEqual({
+      command: `gemini --resume ${gemini.cliSessionId}`,
+      cliSessionId: gemini.cliSessionId,
+    });
+    expect(invoke).toHaveBeenCalledWith("gemini_session_exists", {
+      sessionId: gemini.cliSessionId,
+    });
+    invoke.mockResolvedValueOnce(false);
+    expect((await cliStartCommand(gemini, "gemini", false)).command).toBe(
+      `gemini --session-id ${gemini.cliSessionId}`,
+    );
+  });
+
+  it("takes a new id when asked for a fresh start or when the check fails", async () => {
+    const fresh = await cliStartCommand(gemini, "gemini", true);
+    expect(fresh.cliSessionId).not.toBe(gemini.cliSessionId);
+    invoke.mockRejectedValueOnce("no folder");
+    const failed = await cliStartCommand(gemini, "gemini", false);
+    expect(failed.cliSessionId).toMatch(id);
+    expect(failed.cliSessionId).not.toBe(gemini.cliSessionId);
+  });
+
+  it("leaves Claude Code to its own resume and other CLIs as they are", async () => {
+    invoke.mockResolvedValueOnce(true);
+    expect(await cliStartCommand(claude, "claude", false)).toEqual({
+      command: `claude --resume ${claude.cliSessionId}`,
+      cliSessionId: null,
+    });
+    expect(await cliStartCommand(claude, "claude", true)).toEqual({
+      command: "claude",
+      cliSessionId: null,
+    });
+    expect(
+      await cliStartCommand({ ...claude, cliProviderId: "openai-codex" }, "codex", false),
+    ).toEqual({ command: "codex", cliSessionId: null });
   });
 });

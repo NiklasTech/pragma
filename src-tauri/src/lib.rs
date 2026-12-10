@@ -415,6 +415,7 @@ pub fn run() {
             commands::claude_brief::claude_session_summary,
             commands::claude_resume::claude_session_exists,
             commands::claude_resume::claude_session_share,
+            commands::gemini_resume::gemini_session_exists,
             commands::cli::cli_check_all_statuses,
             commands::cli::cli_install,
             commands::cli::cli_start_login,

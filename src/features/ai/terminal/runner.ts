@@ -246,6 +246,13 @@ export function getTerminalCliSessionId(sessionId: string): string | null {
   return entries.get(sessionId)?.cliSessionId ?? null;
 }
 
+/// Records the id Pragma gave the conversation of a CLI that cannot report it itself.
+export function noteTerminalCliSession(sessionId: string, cliSessionId: string): void {
+  const entry = entries.get(sessionId);
+  if (entry) entry.cliSessionId = cliSessionId;
+  for (const listener of cliSessionListeners) listener(sessionId, cliSessionId);
+}
+
 /// Reports the id a CLI gives its conversation, also when it starts another one.
 export function subscribeTerminalCliSession(
   listener: (sessionId: string, cliSessionId: string) => void,
