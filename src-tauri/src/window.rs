@@ -14,6 +14,7 @@ fn apply_window_chrome<'a, R: tauri::Runtime, M: Manager<R>>(
             .decorations(true)
             .title_bar_style(tauri::TitleBarStyle::Overlay)
             .hidden_title(true)
+            .accept_first_mouse(true)
     }
     #[cfg(target_os = "windows")]
     {

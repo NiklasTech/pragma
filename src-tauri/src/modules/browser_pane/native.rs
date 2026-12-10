@@ -110,6 +110,7 @@ pub async fn browser_webview_show<R: Runtime>(
     }
 
     let builder = WebviewBuilder::new(&label, WebviewUrl::External(url))
+        .accept_first_mouse(true)
         .on_navigation(move |target| is_allowed_url(target, origin.as_ref()));
     webview
         .window()
