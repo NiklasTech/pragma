@@ -29,6 +29,7 @@ import {
   getTerminalEntryStatus,
   getTerminalSize,
   getTerminalStatus,
+  noteTerminalCliSession,
   resizeTerminal,
   restartTerminal,
   subscribeTerminalOutput,
@@ -42,7 +43,7 @@ import {
   hyperlinkHandler,
 } from "@/features/terminal/lib/terminalLinkProvider";
 import { isPaneShortcut } from "../panes/paneCommands";
-import { resumableCliSession, resumeCommand } from "./resume";
+import { cliStartCommand, resumableCliSession } from "./resume";
 import { isShellSession, SHELL_TITLE } from "./shell";
 import { isSizeJump } from "./sizeJump";
 import { useTerminalStatus } from "./useTerminalStatus";
@@ -208,9 +209,11 @@ export function TerminalPane({ session }: TerminalPaneProps) {
     // A terminal of an earlier run goes on with its conversation instead of starting a new one.
     const fresh = freshStartRef.current;
     freshStartRef.current = false;
-    if (!fresh && resumableCliSession(session) && getTerminalEntryStatus(session.id) === null) {
-      void resumeCommand(session, command).then((resume) => {
-        if (!disposed) void startTerminal(resume);
+    if (manifest && getTerminalEntryStatus(session.id) === null) {
+      void cliStartCommand(session, command, fresh).then((start) => {
+        if (disposed) return;
+        if (start.cliSessionId) noteTerminalCliSession(session.id, start.cliSessionId);
+        void startTerminal(start.command);
       });
     } else {
       void startTerminal(command);
