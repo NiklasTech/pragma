@@ -40,6 +40,7 @@ export async function openFloatingWebview(options: {
       ? {
           titleBarStyle: "overlay",
           hiddenTitle: true,
+          acceptFirstMouse: true,
         }
       : {}),
     resizable: true,
