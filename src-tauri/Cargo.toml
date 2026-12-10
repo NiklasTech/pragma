@@ -51,7 +51,7 @@ zip = { version = "9.2", default-features = false, features = ["deflate"] }
 tokio-util = "0.7"
 shellwords = "1.1.0"
 sysinfo = "0.40"
-bollard = "0.21"
+bollard = "0.22"
 ignore = "0.4"
 regex = "1.0"
 tauri-plugin-clipboard-manager = "~2.5"

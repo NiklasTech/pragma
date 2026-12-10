@@ -360,7 +360,8 @@ pub async fn docker_start_container(req: ContainerActionRequest) -> Result<(), S
     docker
         .start_container(&req.id, None)
         .await
-        .map_err(|e| format!("Failed to start container: {e}"))
+        .map_err(|e| format!("Failed to start container: {e}"))?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -376,7 +377,8 @@ pub async fn docker_stop_container(req: ContainerActionRequest) -> Result<(), St
     docker
         .stop_container(&req.id, Some(options))
         .await
-        .map_err(|e| format!("Failed to stop container: {e}"))
+        .map_err(|e| format!("Failed to stop container: {e}"))?;
+    Ok(())
 }
 
 #[tauri::command]
