@@ -11,7 +11,7 @@ use model::ParakeetModel;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 use tauri::Emitter;
 use tokio_util::sync::CancellationToken;
@@ -38,14 +38,14 @@ struct ActiveDownload {
 struct LoadedModel {
     id: &'static str,
     model: ParakeetModel,
-    // ONNX Runtime allows one environment per process; it lives as long as the model's sessions.
-    _environment: ort::environment::Environment,
 }
 
 #[derive(Default)]
 pub struct ParakeetState {
     download: Mutex<Option<ActiveDownload>>,
     model: Arc<Mutex<Option<LoadedModel>>>,
+    // ort allows only one environment per process lifetime, so it outlives every model unload.
+    environment: Arc<OnceLock<ort::environment::Environment>>,
     uses: Arc<AtomicU64>,
 }
 
@@ -288,6 +288,21 @@ pub async fn parakeet_remove(
     Ok(current_status(&app, &state, spec))
 }
 
+fn shared_environment<'a>(
+    cell: &'a OnceLock<ort::environment::Environment>,
+    library: &Path,
+) -> Result<&'a ort::environment::Environment, String> {
+    if let Some(environment) = cell.get() {
+        return Ok(environment);
+    }
+    let environment = ort::init_from(library)
+        .map_err(|e| format!("Cannot load ONNX Runtime: {e}"))?
+        .with_name("pragma-parakeet")
+        .build()
+        .map_err(|e| format!("Cannot start ONNX Runtime: {e}"))?;
+    Ok(cell.get_or_init(|| environment))
+}
+
 fn wav_samples(wav: &[u8]) -> Result<Vec<f32>, String> {
     let info = parse_wav(wav)?;
     if info.sample_rate != SAMPLE_RATE {
@@ -330,6 +345,7 @@ pub async fn parakeet_transcribe(
 
     let generation = state.uses.fetch_add(1, Ordering::SeqCst) + 1;
     let loaded = state.model.clone();
+    let shared = state.environment.clone();
     let library = runtime_dir(&root).join(runtime.file_name);
     let result = tokio::task::spawn_blocking(move || {
         let mut slot = loaded
@@ -337,15 +353,10 @@ pub async fn parakeet_transcribe(
             .map_err(|_| "Parakeet model state is unavailable".to_string())?;
         if !matches!(slot.as_ref(), Some(current) if current.id == spec.id) {
             *slot = None;
-            let environment = ort::init_from(&library)
-                .map_err(|e| format!("Cannot load ONNX Runtime: {e}"))?
-                .with_name("pragma-parakeet")
-                .build()
-                .map_err(|e| format!("Cannot start ONNX Runtime: {e}"))?;
+            let environment = shared_environment(&shared, &library)?;
             *slot = Some(LoadedModel {
                 id: spec.id,
-                model: ParakeetModel::load(&environment, &dir)?,
-                _environment: environment,
+                model: ParakeetModel::load(environment, &dir)?,
             });
         }
         match slot.as_mut() {
@@ -408,6 +419,24 @@ mod tests {
     fn converts_pcm16_to_normalized_samples() {
         let samples = wav_samples(&wav(16_000, &[0, 16384, -32768])).unwrap();
         assert_eq!(samples, vec![0.0, 0.5, -1.0]);
+    }
+
+    /// `PARAKEET_TEST_DIR=<.../stt/parakeet> cargo test --lib reloads_after_idle_unload -- --ignored`
+    #[test]
+    #[ignore = "needs an installed ONNX Runtime and the Parakeet V3 model"]
+    fn reloads_after_idle_unload() {
+        let Ok(root) = std::env::var("PARAKEET_TEST_DIR") else {
+            return;
+        };
+        let root = PathBuf::from(root);
+        let library =
+            runtime_dir(root.parent().unwrap()).join(install::runtime().unwrap().file_name);
+        let dir = root.join("models").join("parakeet-v3");
+        let cell = OnceLock::new();
+        let first = ParakeetModel::load(shared_environment(&cell, &library).unwrap(), &dir);
+        assert!(first.is_ok());
+        drop(first);
+        assert!(ParakeetModel::load(shared_environment(&cell, &library).unwrap(), &dir).is_ok());
     }
 
     #[test]
