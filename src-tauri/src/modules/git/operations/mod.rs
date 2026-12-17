@@ -1,5 +1,6 @@
 mod blame;
 mod branch;
+mod branch_release;
 mod commit;
 mod compare;
 mod conflict;
@@ -22,6 +23,7 @@ pub use branch::{
     checkout_branch, create_branch, delete_branch, get_branches, has_uncommitted_changes,
     rename_branch,
 };
+pub use branch_release::{release_branch, BranchRelease};
 pub use commit::{
     checkout_commit, cherry_pick_commit, commit, commit_details, commit_file_diff, commit_files,
     create_branch_from_commit, reset_to_commit, revert_commit, show_commit_diff,

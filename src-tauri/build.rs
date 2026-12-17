@@ -173,6 +173,7 @@ const COMMANDS: &[&str] = &[
     "git_pull",
     "git_push",
     "git_rebase_branch",
+    "git_release_branch",
     "git_remote_branches",
     "git_remotes",
     "git_rename_branch",
