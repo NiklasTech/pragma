@@ -36,6 +36,7 @@ export function ExtensionSettings() {
   const rootPath = useFileExplorerStore((s) => s.rootPath);
   const summaries = useExtensionsStore((s) => s.summaries);
   const statuses = useExtensionsStore((s) => s.statuses);
+  const agentTools = useExtensionsStore((s) => s.agentTools);
   const extensionSettings = useSettingsStore((s) => s.extensions);
 
   const handleReload = () => {
@@ -95,7 +96,7 @@ export function ExtensionSettings() {
     <div className="flex flex-col gap-2">
       <SettingSection
         title="Extensions"
-        badge={summaries.length > 0 ? { label: String(summaries.length) } : undefined}
+        badge={{ label: "experimental", variant: "warning" }}
         action={
           <>
             <Button variant="outline" size="xs" onClick={handleReload} className="gap-1">
@@ -115,8 +116,9 @@ export function ExtensionSettings() {
       >
         {summaries.length === 0 && (
           <p className="py-3 text-[12.5px] leading-relaxed text-fg-muted">
-            No extensions in .pragma/extensions yet. An extension adds commands and views to Pragma
-            only; agents do not see it. docs/EXTENSIONS.md has the manifest format and API.
+            No extensions in .pragma/extensions yet. An extension adds commands and views to Pragma,
+            and agents get the tools it registers. Extensions are experimental: the manifest and API
+            may change in any release. docs/EXTENSIONS.md has the format and API.
           </p>
         )}
 
@@ -126,6 +128,7 @@ export function ExtensionSettings() {
             summary={summary}
             runtime={statusOf(statuses, summary.id)}
             enabled={extensionSettings[summary.id]?.enabled ?? true}
+            hasAgentTools={agentTools.some((tool) => tool.extensionId === summary.id)}
             onToggle={(enabled) => handleToggle(summary.id, enabled)}
             onRemove={() => void handleRemove(summary.id)}
           />
@@ -139,11 +142,19 @@ interface ExtensionRowProps {
   summary: ExtensionSummary;
   runtime: ExtensionRuntimeState;
   enabled: boolean;
+  hasAgentTools: boolean;
   onToggle: (enabled: boolean) => void;
   onRemove: () => void;
 }
 
-function ExtensionRow({ summary, runtime, enabled, onToggle, onRemove }: ExtensionRowProps) {
+function ExtensionRow({
+  summary,
+  runtime,
+  enabled,
+  hasAgentTools,
+  onToggle,
+  onRemove,
+}: ExtensionRowProps) {
   const isError = runtime.status === "error" || summary.error !== null;
   const error = runtime.error ?? summary.error;
   const running = !isError && runtime.status === "running";
@@ -180,7 +191,9 @@ function ExtensionRow({ summary, runtime, enabled, onToggle, onRemove }: Extensi
       >
         {isError ? "failed" : running ? "running" : "off"}
       </span>
-      <span className="font-mono text-[11px] text-fg-subtle">pragma only</span>
+      <span className="font-mono text-[11px] text-fg-subtle">
+        {hasAgentTools ? "agent tools" : "pragma only"}
+      </span>
       <span className="flex items-center justify-end gap-1">
         <Switch
           checked={enabled && !isError}
