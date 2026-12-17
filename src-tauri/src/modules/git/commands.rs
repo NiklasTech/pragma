@@ -491,6 +491,20 @@ pub async fn git_smart_checkout(
 }
 
 #[tauri::command]
+pub async fn git_release_branch(
+    repo_path: String,
+    branch_name: String,
+) -> Result<operations::BranchRelease, String> {
+    if repo_path.is_empty() {
+        return Err("Repository path is required".to_string());
+    }
+    if branch_name.is_empty() {
+        return Err("Branch name is required".to_string());
+    }
+    blocking(move || operations::release_branch(&repo_path, &branch_name).map_err(Into::into)).await
+}
+
+#[tauri::command]
 pub async fn git_commit_details(
     repo_path: String,
     sha: String,

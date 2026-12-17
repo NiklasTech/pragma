@@ -238,6 +238,7 @@ pub fn run() {
             modules::git::commands::git_resolve_conflict,
             modules::git::commands::git_blame,
             modules::git::commands::git_smart_checkout,
+            modules::git::commands::git_release_branch,
             modules::git::commands::git_commit_details,
             modules::git::commands::git_checkout_commit,
             modules::git::commands::git_create_branch_from_commit,

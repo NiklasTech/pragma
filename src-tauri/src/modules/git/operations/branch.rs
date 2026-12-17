@@ -49,7 +49,7 @@ fn other_worktree(path: &str, own_root: &std::path::Path) -> Option<String> {
 }
 
 /// A name starting with `-` would reach git as an option instead of a branch.
-fn ensure_safe_branch_name(branch_name: &str) -> Result<()> {
+pub(super) fn ensure_safe_branch_name(branch_name: &str) -> Result<()> {
     if is_safe_branch_name(branch_name) {
         Ok(())
     } else {

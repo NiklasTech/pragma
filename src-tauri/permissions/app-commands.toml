@@ -175,6 +175,7 @@ permissions = [
   "allow-git-pull",
   "allow-git-push",
   "allow-git-rebase-branch",
+  "allow-git-release-branch",
   "allow-git-remote-branches",
   "allow-git-remotes",
   "allow-git-rename-branch",

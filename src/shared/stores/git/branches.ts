@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { saveWorkspace, loadWorkspace } from "../workspace";
 import type { GitActions, GitBranch, GitSlice } from "./types";
 import { errorText } from "@/shared/lib/errorText";
-import { branchWorktree, offerBranchWorktree, worktreeFromCheckoutError } from "./branchWorktree";
+import { branchWorktree, checkoutTakingOver, takeOverBranch } from "./branchWorktree";
 
 export const createBranchesSlice: GitSlice<
   Pick<
@@ -33,10 +33,7 @@ export const createBranchesSlice: GitSlice<
     const { repoPath, snapshot, branches } = get();
     if (!repoPath) return;
     const worktree = branchWorktree(branches, branchName);
-    if (worktree) {
-      offerBranchWorktree(branchName, worktree);
-      return;
-    }
+    if (worktree && !(await takeOverBranch(repoPath, branchName, worktree))) return;
 
     const currentBranch = snapshot?.repo.branch;
 
@@ -45,13 +42,14 @@ export const createBranchesSlice: GitSlice<
       if (currentBranch) {
         await saveWorkspace(repoPath, currentBranch);
       }
-      await invoke("git_checkout_branch", { repoPath, branchName });
+      const done = await checkoutTakingOver(repoPath, branchName, () =>
+        invoke("git_checkout_branch", { repoPath, branchName }).then(() => true),
+      );
+      if (!done) return;
       await loadWorkspace(repoPath, branchName);
       await get().refreshAll();
     } catch (err) {
-      const elsewhere = worktreeFromCheckoutError(errorText(err));
-      if (elsewhere) offerBranchWorktree(branchName, elsewhere);
-      else set({ error: String(err) });
+      set({ error: String(err) });
     } finally {
       set({ actionBusy: null });
     }
@@ -61,10 +59,7 @@ export const createBranchesSlice: GitSlice<
     const { repoPath, snapshot, branches } = get();
     if (!repoPath) return;
     const worktree = branchWorktree(branches, branchName);
-    if (worktree) {
-      offerBranchWorktree(branchName, worktree);
-      return;
-    }
+    if (worktree && !(await takeOverBranch(repoPath, branchName, worktree))) return;
 
     const currentBranch = snapshot?.repo.branch;
 
@@ -73,13 +68,16 @@ export const createBranchesSlice: GitSlice<
       if (currentBranch) {
         await saveWorkspace(repoPath, currentBranch);
       }
-      const result = await invoke<{
-        stashed: boolean;
-        stash_ref: string | null;
-        checkout_ok: boolean;
-        pop_ok: boolean;
-        pop_conflict: boolean;
-      }>("git_smart_checkout", { repoPath, branchName });
+      const result = await checkoutTakingOver(repoPath, branchName, () =>
+        invoke<{
+          stashed: boolean;
+          stash_ref: string | null;
+          checkout_ok: boolean;
+          pop_ok: boolean;
+          pop_conflict: boolean;
+        }>("git_smart_checkout", { repoPath, branchName }),
+      );
+      if (!result) return;
 
       if (!result.checkout_ok) {
         throw new Error("Checkout failed");
