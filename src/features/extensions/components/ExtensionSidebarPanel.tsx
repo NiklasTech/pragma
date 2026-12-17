@@ -29,6 +29,9 @@ export function ExtensionSidebarPanel() {
         <span className="text-ui-xs text-fg-subtle">
           Extensions can contribute panels via their manifest or the pragma.panels API.
         </span>
+        <span className="text-ui-xs text-fg-subtle">
+          Extensions are experimental: the API may change in any release.
+        </span>
       </div>
     );
   }

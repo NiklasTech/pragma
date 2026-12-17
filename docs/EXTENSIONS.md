@@ -7,6 +7,10 @@ through a typed `postMessage` bridge. An extension can never crash the host: a
 broken manifest or a runtime failure marks the extension as errored in the
 Extension Manager (Settings > Extensions and tools) and everything else keeps working.
 
+Extensions are **experimental**. The manifest and the API may change in any
+release until the extension epic ([#885](https://github.com/NiklasTech/pragma/issues/885))
+declares them stable; see the stability promise in [VISION.md](VISION.md).
+
 ## Directory layout
 
 ```
@@ -200,8 +204,9 @@ await pragma.agent.registerTool(
 ```
 
 Agents see the tool as `ext__<extension id>__<name>` (at most 64 characters).
-Built-in agents in Agent Mode and child sessions offer it, and coding CLIs that
-use ACP get it through Pragma's MCP bridge. Tools that are not `readOnly` follow
+Built-in agents in Agent Mode and child sessions offer it. Coding CLIs get it
+through Pragma's MCP server: in Pragma chat (ACP) and in the terminal panes of
+Claude Code, Codex and Copilot. Tools that are not `readOnly` follow
 the same approval rules as Pragma's own tools: they ask for approval unless
 Auto-approve is on or the agent settings approve all actions. The handler has 60
 seconds; its return value (a string or JSON) becomes the tool result.
