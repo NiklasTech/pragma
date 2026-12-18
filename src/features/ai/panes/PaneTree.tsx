@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { Warning } from "@phosphor-icons/react";
 
 import {
@@ -19,6 +19,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/shared/components/ui/resizable";
+import type { GroupImperativeHandle } from "react-resizable-panels";
 import { cn } from "@/shared/lib/utils";
 import { useAIStore } from "@/shared/stores/ai";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
@@ -41,6 +42,7 @@ import { EmptyLeafView } from "./EmptyLeafView";
 import { collectLeaves } from "./layout";
 import { usePaneMaximizeStore } from "./maximize";
 import { PaneHeader } from "./PaneHeader";
+import { edgeAtPointer, paneSizeLimits, type ResizeLock } from "./resizeLock";
 import { animateRestore } from "./transition";
 import { togglePaneZoom } from "./paneCommands";
 import { buildCloseConfirm, type CloseConfirm, type SessionCloseTarget } from "./sessionClose";
@@ -64,6 +66,8 @@ import {
 } from "./store";
 
 const MIN_PANE_SIZE = `${160}px`;
+/** Half of the fine pointer's resize target (`resizeTargetMinimumSize`). */
+const EDGE_REACH = 6;
 
 function LeafContent({ leaf, focused }: { leaf: Leaf; focused: boolean }) {
   const rootPath = useFileExplorerStore((state) => state.rootPath) ?? "";
@@ -266,11 +270,49 @@ function SplitView({ node, totalLeaves }: { node: SplitNode; totalLeaves: number
   const [initial, setInitial] = useState({ key: childKey, sizes: node.sizes });
   if (initial.key !== childKey) setInitial({ key: childKey, sizes: node.sizes });
   const defaultSizes = initial.key === childKey ? initial.sizes : node.sizes;
+  const groupRef = useRef<GroupImperativeHandle>(null);
+  const [lock, setLock] = useState<ResizeLock | null>(null);
+
+  const dragging = useRef(false);
+
+  // A drag moves only the two panes beside the edge. The other panes are held while the pointer
+  // is on that edge: limits that change during a drag would end it.
+  const followPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragging.current) return;
+    const edges = [...event.currentTarget.children]
+      .filter((child) => child.hasAttribute("data-separator"))
+      .map((edge) => edge.getBoundingClientRect());
+    const handle = edgeAtPointer(edges, event.clientX, event.clientY, orientation, EDGE_REACH);
+    if (handle === (lock?.handle ?? -1)) return;
+    const layout = groupRef.current?.getLayout();
+    setLock(
+      handle === -1 || !layout
+        ? null
+        : { handle, sizes: node.children.map((child) => layout[child.id] ?? 0) },
+    );
+  };
+
+  const startDrag = () => {
+    if (!lock) return;
+    dragging.current = true;
+    const release = () => {
+      dragging.current = false;
+      setLock(null);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+  };
 
   return (
     <ResizablePanelGroup
       id={node.id}
       orientation={orientation}
+      groupRef={groupRef}
+      onPointerMoveCapture={followPointer}
+      onPointerLeave={() => !dragging.current && setLock(null)}
+      onPointerDownCapture={startDrag}
       className="h-full w-full"
       disabled={paneMaximized}
       resizeTargetMinimumSize={{ fine: 12, coarse: 24 }}
@@ -285,7 +327,7 @@ function SplitView({ node, totalLeaves }: { node: SplitNode; totalLeaves: number
           key={child.id}
           id={child.id}
           defaultSize={`${defaultSizes[index] ?? 100 / node.children.length}%`}
-          minSize={MIN_PANE_SIZE}
+          {...paneSizeLimits(index, lock, MIN_PANE_SIZE)}
         >
           <PaneNodeView node={child} totalLeaves={totalLeaves} />
         </ResizablePanel>,
