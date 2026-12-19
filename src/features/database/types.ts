@@ -135,6 +135,24 @@ export interface TablePage {
   durationMs: number;
 }
 
+export type ExportFormat = "csv" | "json" | "sql";
+
+export interface CsvPreview {
+  delimiter: string;
+  /** The first rows, the header among them if the file has one. */
+  rows: string[][];
+  hasMore: boolean;
+}
+
+export interface CsvImport {
+  path: string;
+  delimiter: string;
+  hasHeader: boolean;
+  /** Empty fields become NULL instead of empty text. */
+  emptyAsNull: boolean;
+  fields: { column: string; field: number }[];
+}
+
 export interface StatementResult {
   /** Empty when the statement returns no table. */
   columns: string[];

@@ -152,6 +152,56 @@ pub fn statement(
     })
 }
 
+/// How many rows go into one INSERT; engines limit the number of values in a statement.
+pub fn rows_per_insert(columns: usize) -> usize {
+    (30_000 / columns.max(1)).clamp(1, 500)
+}
+
+/// One INSERT for several rows with a value for each of `names`.
+pub fn insert_many(
+    dialect: Dialect,
+    table: &str,
+    columns: &[Column],
+    names: &[&str],
+    rows: &[Vec<Option<String>>],
+) -> Result<Edit, String> {
+    let targets: Vec<&Column> = names
+        .iter()
+        .map(|name| check_writable(columns, name))
+        .collect::<Result<_, _>>()?;
+    let mut values = Values {
+        dialect,
+        written_out: false,
+        values: Vec::new(),
+    };
+    let rows: Vec<String> = rows
+        .iter()
+        .map(|row| {
+            let parts: Vec<String> = targets
+                .iter()
+                .zip(row)
+                .map(|(column, value)| {
+                    let placeholder = values.add(value);
+                    dialect.stored(column, value, placeholder)
+                })
+                .collect();
+            format!("({})", parts.join(", "))
+        })
+        .collect();
+    let names: Vec<String> = targets
+        .iter()
+        .map(|column| dialect.quote(&column.name))
+        .collect();
+    Ok(Edit {
+        sql: format!(
+            "INSERT INTO {table} ({}) VALUES {}",
+            names.join(", "),
+            rows.join(", ")
+        ),
+        values: values.values,
+    })
+}
+
 /// The statements as the user sees them before they run.
 pub fn preview(
     dialect: Dialect,

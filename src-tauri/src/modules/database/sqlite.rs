@@ -17,6 +17,7 @@ use sqlx::{
 use super::consoles::{changes_rows, Console, Consoles, RunStatement};
 use super::edits::{self, Assignment, Change};
 use super::filters::{conditions, find, order_by, Dialect};
+use super::rows::{RowSink, Value};
 use super::{
     message, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, StatementResult,
     Table, TableDetails, TableKind, IDLE_TIMEOUT, MAX_ROWS,
@@ -53,25 +54,25 @@ pub(super) fn check_file(path: &Path) -> Result<(), String> {
     }
 }
 
-fn cell(row: &SqliteRow, index: usize) -> Result<Cell, sqlx::Error> {
-    let value = row.try_get_raw(index)?;
-    if value.is_null() {
-        return Ok(Cell::Null);
+fn value(row: &SqliteRow, index: usize) -> Result<Value, sqlx::Error> {
+    let raw = row.try_get_raw(index)?;
+    if raw.is_null() {
+        return Ok(Value::Null);
     }
-    let kind = value.type_info().name().to_string();
+    let kind = raw.type_info().name().to_string();
     Ok(match kind.as_str() {
-        "INTEGER" => Cell::integer(row.try_get_unchecked(index)?),
-        "REAL" => Cell::real(row.try_get_unchecked(index)?),
+        "INTEGER" => Value::Integer(row.try_get_unchecked(index)?),
+        "REAL" => Value::Real(row.try_get_unchecked(index)?),
         "TEXT" => {
             let bytes: Vec<u8> = row.try_get_unchecked(index)?;
-            Cell::text(String::from_utf8_lossy(&bytes).into_owned())
+            Value::Text(String::from_utf8_lossy(&bytes).into_owned())
         }
-        _ => Cell::blob(row.try_get_unchecked(index)?),
+        _ => Value::Blob(row.try_get_unchecked(index)?),
     })
 }
 
-fn cells(row: &SqliteRow) -> Result<Vec<Cell>, sqlx::Error> {
-    (0..row.len()).map(|index| cell(row, index)).collect()
+fn row_values(row: &SqliteRow) -> Result<Vec<Value>, sqlx::Error> {
+    (0..row.len()).map(|index| value(row, index)).collect()
 }
 
 fn bind(values: Vec<Option<String>>) -> Result<SqliteArguments, String> {
@@ -288,8 +289,8 @@ impl Sqlite {
         let rows = found
             .iter()
             .take(limit)
-            .map(cells)
-            .collect::<Result<_, _>>()
+            .map(|row| Ok(row_values(row)?.into_iter().map(Cell::from).collect()))
+            .collect::<Result<_, sqlx::Error>>()
             .map_err(message)?;
         Ok(Page {
             columns: names,
@@ -385,17 +386,92 @@ impl Sqlite {
         Ok(self.consoles.add(id, connection, canceled, 0).await)
     }
 
+    async fn console(&self, id: &str) -> Result<Arc<Console<SqliteConnection>>, String> {
+        match self.consoles.get(id).await {
+            Some(console) => Ok(console),
+            None => self.open_console(id).await,
+        }
+    }
+
     pub async fn run(
         &self,
         id: &str,
         statements: &[String],
         limit: usize,
     ) -> Result<Vec<StatementResult>, String> {
-        let console = match self.consoles.get(id).await {
-            Some(console) => console,
-            None => self.open_console(id).await?,
-        };
+        let console = self.console(id).await?;
         self.consoles.run(id, console, statements, limit).await
+    }
+
+    /// Hands all rows of a table to `sink`, in full.
+    pub async fn read_table(
+        &self,
+        _schema: &str,
+        table: &str,
+        request: &PageRequest,
+        with_generated: bool,
+        sink: &mut dyn RowSink,
+    ) -> Result<(), String> {
+        let mut columns = self.existing(table).await?;
+        let (filter, bound) = conditions(DIALECT, &columns, &request.filters)?;
+        let order = order_by(DIALECT, &columns, &request.sort)?;
+        columns.retain(|column| with_generated || !column.generated);
+        let parts: Vec<String> = columns
+            .iter()
+            .map(|column| DIALECT.quote(&column.name))
+            .collect();
+        let sql = format!(
+            "SELECT {} FROM {}{filter}{order}",
+            parts.join(", "),
+            DIALECT.quote(table)
+        );
+        sink.columns(columns.iter().map(|column| column.name.clone()).collect());
+        let mut stream = sqlx::query_with(AssertSqlSafe(sql), bind(bound)?).fetch(&self.pool);
+        while let Some(row) = stream.try_next().await.map_err(message)? {
+            if !sink.wants_row() {
+                break;
+            }
+            let values = row_values(&row);
+            sink.row(values.map_err(message)?);
+        }
+        Ok(())
+    }
+
+    /// Runs a statement in a console and hands all its rows to `sink`, in full.
+    pub async fn read_query(
+        &self,
+        id: &str,
+        sql: &str,
+        sink: &mut dyn RowSink,
+    ) -> Result<(), String> {
+        let console = self.console(id).await?;
+        self.consoles.read(id, console, sql, sink).await
+    }
+
+    /// Inserts rows, all of them or none; `names` says which column each value is for.
+    pub async fn insert_rows(
+        &self,
+        _schema: &str,
+        table: &str,
+        names: &[&str],
+        rows: &[Vec<Option<String>>],
+    ) -> Result<(), String> {
+        let columns = self.existing(table).await?;
+        let name = DIALECT.quote(table);
+        let mut transaction = self.pool.begin().await.map_err(message)?;
+        let size = edits::rows_per_insert(names.len());
+        for (index, part) in rows.chunks(size).enumerate() {
+            let edit = edits::insert_many(DIALECT, &name, &columns, names, part)?;
+            sqlx::query_with(AssertSqlSafe(edit.sql), bind(edit.values)?)
+                .execute(&mut *transaction)
+                .await
+                .map_err(|error| {
+                    let first = index * size + 1;
+                    let last = first + part.len() - 1;
+                    format!("Rows {first} to {last}: {}", message(error))
+                })?;
+        }
+        transaction.commit().await.map_err(message)
     }
 
     pub async fn cancel(&self, id: &str) {
@@ -414,31 +490,31 @@ impl RunStatement for SqliteConnection {
     async fn run_statement(
         &mut self,
         sql: &str,
-        limit: usize,
-        result: &mut StatementResult,
+        sink: &mut dyn RowSink,
     ) -> Result<(), sqlx::Error> {
         // The columns come from the statement itself, so an empty result still shows its header.
         let prepared = (&mut *self)
             .prepare(AssertSqlSafe(sql.to_string()).into_sql_str())
             .await?;
-        result.columns = prepared
+        let names: Vec<String> = prepared
             .columns()
             .iter()
             .map(|column| column.name().to_string())
             .collect();
+        let has_columns = !names.is_empty();
+        if has_columns {
+            sink.columns(names);
+        }
         let mut stream = sqlx::raw_sql(AssertSqlSafe(sql.to_string())).fetch_many(&mut *self);
         while let Some(step) = stream.try_next().await? {
             match step {
                 Either::Left(done) => {
-                    if changes_rows(sql) && result.columns.is_empty() {
-                        result.affected = Some(done.rows_affected());
+                    if changes_rows(sql) && !has_columns {
+                        sink.affected(done.rows_affected());
                     }
                 }
-                Either::Right(_) if result.rows.len() == limit => {
-                    result.truncated = true;
-                    break;
-                }
-                Either::Right(row) => result.rows.push(cells(&row)?),
+                Either::Right(_) if !sink.wants_row() => break,
+                Either::Right(row) => sink.row(row_values(&row)?),
             }
         }
         Ok(())

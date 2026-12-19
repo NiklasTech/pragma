@@ -14,9 +14,10 @@ use sqlx::{
     SqlSafeStr, Statement, TypeInfo, ValueRef,
 };
 
-use super::consoles::{changes_rows, reads_rows, Consoles, RunStatement};
+use super::consoles::{changes_rows, reads_rows, Console, Consoles, RunStatement};
 use super::edits::{self, Assignment, Change};
 use super::filters::{conditions, find, order_by, Dialect};
+use super::rows::{RowSink, Value};
 use super::{
     message, reach, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, ServerSpec,
     StatementResult, Table, TableDetails, TableKind, Tls, CONNECT_TIMEOUT, IDLE_TIMEOUT, MAX_ROWS,
@@ -97,19 +98,14 @@ fn is_integer(type_name: &str) -> bool {
     )
 }
 
-fn cell_of_text(type_name: &str, text: String) -> Cell {
+fn value_of_text(type_name: &str, text: String) -> Value {
     if is_integer(type_name) {
-        return match text.parse() {
-            Ok(number) => Cell::integer(number),
-            Err(_) => Cell::text(text),
-        };
+        Value::integer(&text)
+    } else if matches!(type_name, "float" | "double") {
+        Value::real(&text)
+    } else {
+        Value::Text(text)
     }
-    if matches!(type_name, "float" | "double") {
-        if let Ok(number) = text.parse() {
-            return Cell::real(number);
-        }
-    }
-    Cell::text(text)
 }
 
 /// The column as it is selected for the grid: text, or size and first bytes of binary data.
@@ -124,10 +120,19 @@ fn selected(column: &Column) -> String {
     }
 }
 
+/// The column as it is selected for a file: binary data whole, as hex.
+fn exported(column: &Column) -> String {
+    if is_binary(&column.type_name) {
+        format!("HEX({})", DIALECT.quote(&column.name))
+    } else {
+        selected(column)
+    }
+}
+
 fn cell_of_column(column: &Column, text: Option<String>) -> Cell {
     let Some(text) = text else { return Cell::Null };
     if !is_binary(&column.type_name) {
-        return cell_of_text(&column.type_name, text);
+        return Cell::from(value_of_text(&column.type_name, text));
     }
     let (size, hex) = text.split_once(':').unwrap_or(("0", ""));
     Cell::blob_from_hex(&hex.to_ascii_lowercase(), size.parse().unwrap_or_default())
@@ -143,24 +148,24 @@ fn is_readable(kind: &str, bytes: &[u8]) -> bool {
         })
 }
 
-fn cell(row: &MySqlRow, index: usize) -> Result<Cell, sqlx::Error> {
-    let value = row.try_get_raw(index)?;
-    if value.is_null() {
-        return Ok(Cell::Null);
+fn value(row: &MySqlRow, index: usize) -> Result<Value, sqlx::Error> {
+    let raw = row.try_get_raw(index)?;
+    if raw.is_null() {
+        return Ok(Value::Null);
     }
-    let kind = value.type_info().name().to_ascii_lowercase();
+    let kind = raw.type_info().name().to_ascii_lowercase();
     let kind = kind.trim_end_matches(" unsigned");
     let bytes: Vec<u8> = row.try_get_unchecked(index)?;
     if kind == "bit" {
         let number = bytes
             .iter()
             .fold(0_u64, |number, byte| (number << 8) | u64::from(*byte));
-        return Ok(cell_of_text(kind, number.to_string()));
+        return Ok(value_of_text(kind, number.to_string()));
     }
     if is_binary(kind) && !is_readable(kind, &bytes) {
-        return Ok(Cell::blob(&bytes));
+        return Ok(Value::Blob(bytes));
     }
-    Ok(cell_of_text(
+    Ok(value_of_text(
         kind,
         String::from_utf8_lossy(&bytes).into_owned(),
     ))
@@ -534,13 +539,8 @@ impl MySql {
         Ok(bytes.map(|bytes| String::from_utf8_lossy(&bytes).into_owned()))
     }
 
-    pub async fn run(
-        &self,
-        id: &str,
-        statements: &[String],
-        limit: usize,
-    ) -> Result<Vec<StatementResult>, String> {
-        let console = match self.consoles.get(id).await {
+    async fn console(&self, id: &str) -> Result<Arc<Console<Session>>, String> {
+        Ok(match self.consoles.get(id).await {
             Some(console) => console,
             None => {
                 let mut connection = self.options.connect().await.map_err(message)?;
@@ -559,8 +559,100 @@ impl MySql {
                 let canceled = Arc::new(AtomicBool::new(false));
                 self.consoles.add(id, session, canceled, thread).await
             }
-        };
+        })
+    }
+
+    pub async fn run(
+        &self,
+        id: &str,
+        statements: &[String],
+        limit: usize,
+    ) -> Result<Vec<StatementResult>, String> {
+        let console = self.console(id).await?;
         self.consoles.run(id, console, statements, limit).await
+    }
+
+    /// Hands all rows of a table to `sink`, in full.
+    pub async fn read_table(
+        &self,
+        schema: &str,
+        table: &str,
+        request: &PageRequest,
+        with_generated: bool,
+        sink: &mut dyn RowSink,
+    ) -> Result<(), String> {
+        let mut columns = self.columns(schema, table).await?;
+        let (filter, bound) = conditions(DIALECT, &columns, &request.filters)?;
+        let order = order_by(DIALECT, &columns, &request.sort)?;
+        columns.retain(|column| with_generated || !column.generated);
+        let parts: Vec<String> = columns.iter().map(exported).collect();
+        let sql = format!(
+            "SELECT {} FROM {}{filter}{order}",
+            parts.join(", "),
+            qualified(schema, table)
+        );
+        sink.columns(columns.iter().map(|column| column.name.clone()).collect());
+        let mut stream = sqlx::query_with(AssertSqlSafe(sql), bind(bound)?).fetch(&self.pool);
+        while let Some(row) = stream.try_next().await.map_err(message)? {
+            if !sink.wants_row() {
+                break;
+            }
+            let values = columns
+                .iter()
+                .enumerate()
+                .map(|(index, column)| {
+                    let bytes: Option<Vec<u8>> = row.try_get_unchecked(index)?;
+                    let Some(bytes) = bytes else {
+                        return Ok(Value::Null);
+                    };
+                    let text = String::from_utf8_lossy(&bytes).into_owned();
+                    Ok(if is_binary(&column.type_name) {
+                        Value::blob_from_hex(&text)
+                    } else {
+                        value_of_text(&column.type_name, text)
+                    })
+                })
+                .collect::<Result<Vec<_>, sqlx::Error>>();
+            sink.row(values.map_err(message)?);
+        }
+        Ok(())
+    }
+
+    /// Runs a statement in a console and hands all its rows to `sink`, in full.
+    pub async fn read_query(
+        &self,
+        id: &str,
+        sql: &str,
+        sink: &mut dyn RowSink,
+    ) -> Result<(), String> {
+        let console = self.console(id).await?;
+        self.consoles.read(id, console, sql, sink).await
+    }
+
+    /// Inserts rows, all of them or none; `names` says which column each value is for.
+    pub async fn insert_rows(
+        &self,
+        schema: &str,
+        table: &str,
+        names: &[&str],
+        rows: &[Vec<Option<String>>],
+    ) -> Result<(), String> {
+        let columns = self.columns(schema, table).await?;
+        let name = qualified(schema, table);
+        let mut transaction = self.pool.begin().await.map_err(message)?;
+        let size = edits::rows_per_insert(names.len());
+        for (index, part) in rows.chunks(size).enumerate() {
+            let edit = edits::insert_many(DIALECT, &name, &columns, names, part)?;
+            sqlx::query_with(AssertSqlSafe(edit.sql), bind(edit.values)?)
+                .execute(&mut *transaction)
+                .await
+                .map_err(|error| {
+                    let first = index * size + 1;
+                    let last = first + part.len() - 1;
+                    format!("Rows {first} to {last}: {}", message(error))
+                })?;
+        }
+        transaction.commit().await.map_err(message)
     }
 
     pub async fn cancel(&self, id: &str) {
@@ -591,10 +683,11 @@ impl RunStatement for Session {
     async fn run_statement(
         &mut self,
         sql: &str,
-        limit: usize,
-        result: &mut StatementResult,
+        sink: &mut dyn RowSink,
     ) -> Result<(), sqlx::Error> {
         let mut stopped = false;
+        let mut has_columns = false;
+        let mut affected = None;
         let mut stream =
             sqlx::raw_sql(AssertSqlSafe(sql.to_string())).fetch_many(&mut self.connection);
         loop {
@@ -604,40 +697,40 @@ impl RunStatement for Session {
             };
             let Some(step) = step else { break };
             match step {
-                Either::Left(done) => {
-                    if changes_rows(sql) && result.columns.is_empty() {
-                        result.affected = Some(done.rows_affected());
-                    }
-                }
-                Either::Right(_) if result.rows.len() >= limit => {
-                    result.truncated = true;
-                    // The rest would have to be read before the next statement; an open
-                    // transaction survives this.
-                    if !stopped {
-                        stopped = true;
-                        stop_query(&self.pool, self.thread).await;
-                    }
-                }
+                Either::Left(done) => affected = Some(done.rows_affected()),
                 Either::Right(row) => {
-                    if result.columns.is_empty() {
-                        result.columns = names(row.columns());
+                    if !has_columns {
+                        has_columns = true;
+                        sink.columns(names(row.columns()));
                     }
-                    let cells = (0..row.len())
-                        .map(|index| cell(&row, index))
+                    if !sink.wants_row() {
+                        // The rest would have to be read before the next statement; an open
+                        // transaction survives this.
+                        if !stopped {
+                            stopped = true;
+                            stop_query(&self.pool, self.thread).await;
+                        }
+                        continue;
+                    }
+                    let values = (0..row.len())
+                        .map(|index| value(&row, index))
                         .collect::<Result<_, _>>()?;
-                    result.rows.push(cells);
+                    sink.row(values);
                 }
             }
         }
         drop(stream);
-        if result.rows.is_empty() && reads_rows(sql) {
+        if !has_columns && reads_rows(sql) {
             let prepared = (&mut self.connection)
                 .prepare(AssertSqlSafe(sql.to_string()).into_sql_str())
                 .await?;
-            result.columns = names(prepared.columns());
+            has_columns = !prepared.columns().is_empty();
+            if has_columns {
+                sink.columns(names(prepared.columns()));
+            }
         }
-        if !result.columns.is_empty() {
-            result.affected = None;
+        if let Some(count) = affected.filter(|_| !has_columns && changes_rows(sql)) {
+            sink.affected(count);
         }
         Ok(())
     }

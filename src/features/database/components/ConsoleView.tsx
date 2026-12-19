@@ -127,7 +127,7 @@ export function ConsoleView({
         </ResizablePanel>
         <ResizableHandle className="bg-border-subtle" />
         <ResizablePanel defaultSize="55%" minSize="15%">
-          <ConsoleResults consoleId={consoleId} run={run} />
+          <ConsoleResults connectionId={connectionId} consoleId={consoleId} run={run} />
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>

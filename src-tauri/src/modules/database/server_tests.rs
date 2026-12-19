@@ -136,6 +136,7 @@ fn check(variable: &str, engine: Engine) {
         filters(&server).await;
         runs(&server).await;
         edits(&server).await;
+        files(&server).await;
         keeps_transactions(&server).await;
         cuts_and_cancels(&server).await;
         refuses(&server).await;
@@ -396,6 +397,109 @@ async fn edits(server: &Server) {
     apply(remove).await.unwrap();
 }
 
+/// Exports the table in every format, and brings the SQL and the CSV back in.
+async fn files(server: &Server) {
+    let folder = tempfile::tempdir().unwrap();
+    let path = |name: &str| folder.path().join(name).to_string_lossy().into_owned();
+    let request = || PageRequest {
+        sort: vec![Sort {
+            column: "id".into(),
+            descending: false,
+        }],
+        ..PageRequest::default()
+    };
+    let export = |format, name: &'static str| {
+        let path = path(name);
+        async move {
+            export_table(
+                &server.id,
+                &server.schema,
+                "users",
+                request(),
+                format,
+                &path,
+            )
+            .await
+            .unwrap()
+        }
+    };
+    assert_eq!(export(ExportFormat::Csv, "users.csv").await, 3);
+    assert_eq!(export(ExportFormat::Json, "users.json").await, 3);
+    assert_eq!(export(ExportFormat::Sql, "users.sql").await, 3);
+    let json: Vec<serde_json::Value> =
+        serde_json::from_str(&std::fs::read_to_string(path("users.json")).unwrap()).unwrap();
+    assert_eq!(json[2]["id"], 9_007_199_254_740_993_i64);
+    assert_eq!(json[0]["photo"], "\\x00ff");
+
+    let before = server
+        .run("files", &["SELECT * FROM users ORDER BY id"], 10)
+        .await;
+    let inserts = std::fs::read_to_string(path("users.sql")).unwrap();
+    let again = [
+        "DELETE FROM posts",
+        "DELETE FROM users",
+        &inserts,
+        "SELECT * FROM users ORDER BY id",
+    ];
+    let after = server.run("files", &again, 10).await;
+    assert!(after[2].error.is_none(), "{:?}", after[2].error);
+    assert_eq!(after[3].rows, before[0].rows);
+
+    server.run("files", &["DELETE FROM users"], 1).await;
+    let columns = [
+        "id", "name", "score", "price", "settings", "feeling", "created",
+    ];
+    let header = preview_header(&path("users.csv"));
+    let import = CsvImport {
+        path: path("users.csv"),
+        delimiter: ',',
+        has_header: true,
+        empty_as_null: true,
+        fields: columns
+            .iter()
+            .map(|column| super::import::FieldMapping {
+                column: column.to_string(),
+                field: header.iter().position(|name| name == column).unwrap(),
+            })
+            .collect(),
+    };
+    let count = import_csv(&server.id, &server.schema, "users", import.clone()).await;
+    assert_eq!(count.unwrap(), 3);
+    assert_eq!(
+        server
+            .found("price", FilterOp::Equals, "12345678901234.56789")
+            .await,
+        1
+    );
+    assert_eq!(server.found("score", FilterOp::IsNull, "").await, 1);
+    // A second time every row is there already, and nothing is added.
+    let error = import_csv(&server.id, &server.schema, "users", import)
+        .await
+        .unwrap_err();
+    assert!(error.starts_with("Rows 1 to 3:"), "{error}");
+
+    let query = path("query.csv");
+    let sql = "SELECT id, name FROM users WHERE id < 3 ORDER BY id";
+    let rows = export_query(&server.id, "files", sql, ExportFormat::Csv, &query).await;
+    assert_eq!(rows.unwrap(), 2);
+    assert!(std::fs::read_to_string(&query)
+        .unwrap()
+        .starts_with("id,name\r\n1,Ada\r\n"));
+    let change = "DELETE FROM users";
+    assert!(
+        export_query(&server.id, "files", change, ExportFormat::Csv, &query)
+            .await
+            .is_err()
+    );
+    server
+        .run("files", &["DELETE FROM users", &inserts], 1)
+        .await;
+}
+
+fn preview_header(path: &str) -> Vec<String> {
+    csv_preview(path, None).unwrap().rows.remove(0)
+}
+
 async fn keeps_transactions(server: &Server) {
     let count = || async {
         count(&server.id, &server.schema, "users", &[])
@@ -416,7 +520,8 @@ async fn keeps_transactions(server: &Server) {
 async fn cuts_and_cancels(server: &Server) {
     let (many, endless) = match server.engine {
         Engine::Postgres => (
-            "SELECT i FROM generate_series(1, 20000000) AS i",
+            // Comes row by row and would take minutes, so only stopping it ends it in time.
+            "SELECT generate_series(1, 2000000000) AS i",
             "SELECT pg_sleep(30)",
         ),
         // A recursion this deep works on both, and four joins of it never end.

@@ -11,9 +11,12 @@ use sqlx::{
     Statement, TypeInfo, ValueRef,
 };
 
-use super::consoles::{changes_rows, reads_rows, transaction_after, Consoles, RunStatement};
+use super::consoles::{
+    changes_rows, reads_rows, transaction_after, Console, Consoles, RunStatement,
+};
 use super::edits::{self, Assignment, Change};
 use super::filters::{conditions, find, order_by, Dialect};
+use super::rows::{RowSink, Value};
 use super::{
     message, reach, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, ServerSpec,
     StatementResult, Table, TableDetails, TableKind, Tls, CONNECT_TIMEOUT, IDLE_TIMEOUT, MAX_ROWS,
@@ -62,30 +65,20 @@ fn options(spec: &ServerSpec, password: Option<&str>) -> PgConnectOptions {
     options.disable_statement_logging()
 }
 
-fn cell(kind: &str, text: Option<&str>) -> Cell {
-    let Some(text) = text else { return Cell::Null };
+fn value(kind: &str, text: Option<&str>) -> Value {
+    let Some(text) = text else { return Value::Null };
     match kind.to_ascii_lowercase().as_str() {
-        "int2" | "int4" | "int8" | "oid" => text
-            .parse()
-            .map_or_else(|_| Cell::text(text.into()), Cell::integer),
-        "float4" | "float8" => text
-            .parse()
-            .map_or_else(|_| Cell::text(text.into()), Cell::real),
-        "bool" => Cell::text(
-            if text.starts_with('t') {
-                "true"
-            } else {
-                "false"
-            }
-            .into(),
-        ),
+        "int2" | "int4" | "int8" | "oid" => Value::integer(text),
+        "float4" | "float8" => Value::real(text),
+        "bool" if text.starts_with('t') => Value::Text("true".into()),
+        "bool" => Value::Text("false".into()),
         "bytea" => match text.strip_prefix("\\x") {
-            Some(hex) => Cell::blob_from_hex(hex, hex.len() / 2),
-            None => Cell::text(text.into()),
+            Some(hex) => Value::blob_from_hex(hex),
+            None => Value::Text(text.into()),
         },
         // Filled up with spaces to the length of the column.
-        "char" | "bpchar" => Cell::text(text.trim_end_matches(' ').into()),
-        _ => Cell::text(text.into()),
+        "char" | "bpchar" => Value::Text(text.trim_end_matches(' ').into()),
+        _ => Value::Text(text.into()),
     }
 }
 
@@ -405,7 +398,7 @@ impl Postgres {
                     .enumerate()
                     .map(|(index, column)| {
                         let text: Option<&str> = row.try_get(index)?;
-                        Ok(cell(&column.type_name, text))
+                        Ok(Cell::from(value(&column.type_name, text)))
                     })
                     .collect()
             })
@@ -486,13 +479,8 @@ impl Postgres {
             .map_err(message)
     }
 
-    pub async fn run(
-        &self,
-        id: &str,
-        statements: &[String],
-        limit: usize,
-    ) -> Result<Vec<StatementResult>, String> {
-        let console = match self.consoles.get(id).await {
+    async fn console(&self, id: &str) -> Result<Arc<Console<Session>>, String> {
+        Ok(match self.consoles.get(id).await {
             Some(console) => console,
             None => {
                 let mut connection = self.options.connect().await.map_err(message)?;
@@ -510,8 +498,95 @@ impl Postgres {
                 let server_id = u64::try_from(pid).unwrap_or_default();
                 self.consoles.add(id, session, canceled, server_id).await
             }
-        };
+        })
+    }
+
+    pub async fn run(
+        &self,
+        id: &str,
+        statements: &[String],
+        limit: usize,
+    ) -> Result<Vec<StatementResult>, String> {
+        let console = self.console(id).await?;
         self.consoles.run(id, console, statements, limit).await
+    }
+
+    /// Hands all rows of a table to `sink`, in full.
+    pub async fn read_table(
+        &self,
+        schema: &str,
+        table: &str,
+        request: &PageRequest,
+        with_generated: bool,
+        sink: &mut dyn RowSink,
+    ) -> Result<(), String> {
+        let mut columns = self.existing(schema, table).await?.columns;
+        let (filter, bound) = conditions(DIALECT, &columns, &request.filters)?;
+        let order = order_by(DIALECT, &columns, &request.sort)?;
+        columns.retain(|column| with_generated || !column.generated);
+        let parts: Vec<String> = columns
+            .iter()
+            .map(|column| format!("{}::text", DIALECT.quote(&column.name)))
+            .collect();
+        let sql = format!(
+            "SELECT {} FROM {}{filter}{order}",
+            parts.join(", "),
+            qualified(schema, table)
+        );
+        sink.columns(columns.iter().map(|column| column.name.clone()).collect());
+        let mut stream = sqlx::query_with(AssertSqlSafe(sql), bind(bound)?).fetch(&self.pool);
+        while let Some(row) = stream.try_next().await.map_err(message)? {
+            if !sink.wants_row() {
+                break;
+            }
+            let values = columns
+                .iter()
+                .enumerate()
+                .map(|(index, column)| {
+                    let text: Option<&str> = row.try_get(index)?;
+                    Ok(value(&column.type_name, text))
+                })
+                .collect::<Result<Vec<_>, sqlx::Error>>();
+            sink.row(values.map_err(message)?);
+        }
+        Ok(())
+    }
+
+    /// Runs a statement in a console and hands all its rows to `sink`, in full.
+    pub async fn read_query(
+        &self,
+        id: &str,
+        sql: &str,
+        sink: &mut dyn RowSink,
+    ) -> Result<(), String> {
+        let console = self.console(id).await?;
+        self.consoles.read(id, console, sql, sink).await
+    }
+
+    /// Inserts rows, all of them or none; `names` says which column each value is for.
+    pub async fn insert_rows(
+        &self,
+        schema: &str,
+        table: &str,
+        names: &[&str],
+        rows: &[Vec<Option<String>>],
+    ) -> Result<(), String> {
+        let columns = self.existing(schema, table).await?.columns;
+        let name = qualified(schema, table);
+        let mut transaction = self.pool.begin().await.map_err(message)?;
+        let size = edits::rows_per_insert(names.len());
+        for (index, part) in rows.chunks(size).enumerate() {
+            let edit = edits::insert_many(DIALECT, &name, &columns, names, part)?;
+            sqlx::query_with(AssertSqlSafe(edit.sql), bind(edit.values)?)
+                .execute(&mut *transaction)
+                .await
+                .map_err(|error| {
+                    let first = index * size + 1;
+                    let last = first + part.len() - 1;
+                    format!("Rows {first} to {last}: {}", message(error))
+                })?;
+        }
+        transaction.commit().await.map_err(message)
     }
 
     async fn stop(&self, pid: u64) {
@@ -551,11 +626,12 @@ impl RunStatement for Session {
     async fn run_statement(
         &mut self,
         sql: &str,
-        limit: usize,
-        result: &mut StatementResult,
+        sink: &mut dyn RowSink,
     ) -> Result<(), sqlx::Error> {
         let mut cut_at: Option<Instant> = None;
         let mut stopped = false;
+        let mut has_columns = false;
+        let mut affected = None;
         // Without parameters the server sends every type as text.
         let mut stream =
             sqlx::raw_sql(AssertSqlSafe(sql.to_string())).fetch_many(&mut self.connection);
@@ -566,49 +642,49 @@ impl RunStatement for Session {
             };
             let Some(step) = step else { break };
             match step {
-                Either::Left(done) => {
-                    if changes_rows(sql) && result.columns.is_empty() {
-                        result.affected = Some(done.rows_affected());
-                    }
-                }
-                Either::Right(_) if result.rows.len() >= limit => {
-                    result.truncated = true;
-                    let since = *cut_at.get_or_insert_with(Instant::now);
-                    // Stopping the query would also end an open transaction, so that waits.
-                    if !stopped && !self.in_transaction && since.elapsed() > DRAIN_TIME {
-                        stopped = true;
-                        stop_query(&self.pool, self.pid).await;
-                    }
-                }
+                Either::Left(done) => affected = Some(done.rows_affected()),
                 Either::Right(row) => {
-                    if result.columns.is_empty() {
-                        result.columns = names(row.columns());
+                    if !has_columns {
+                        has_columns = true;
+                        sink.columns(names(row.columns()));
                     }
-                    let cells = (0..row.len())
+                    if !sink.wants_row() {
+                        let since = *cut_at.get_or_insert_with(Instant::now);
+                        // Stopping the query would also end an open transaction, so that waits.
+                        if !stopped && !self.in_transaction && since.elapsed() > DRAIN_TIME {
+                            stopped = true;
+                            stop_query(&self.pool, self.pid).await;
+                        }
+                        continue;
+                    }
+                    let values = (0..row.len())
                         .map(|index| {
-                            let value = row.try_get_raw(index)?;
-                            let kind = value.type_info().name().to_string();
-                            if value.is_null() {
-                                return Ok(Cell::Null);
+                            let raw = row.try_get_raw(index)?;
+                            let kind = raw.type_info().name().to_string();
+                            if raw.is_null() {
+                                return Ok(Value::Null);
                             }
-                            let text = value.as_str().map_err(sqlx::Error::Decode)?;
-                            Ok(cell(&kind, Some(text)))
+                            let text = raw.as_str().map_err(sqlx::Error::Decode)?;
+                            Ok(value(&kind, Some(text)))
                         })
                         .collect::<Result<_, sqlx::Error>>()?;
-                    result.rows.push(cells);
+                    sink.row(values);
                 }
             }
         }
         drop(stream);
         self.in_transaction = transaction_after(sql, self.in_transaction);
-        if result.rows.is_empty() && reads_rows(sql) {
+        if !has_columns && reads_rows(sql) {
             let prepared = (&mut self.connection)
                 .prepare(AssertSqlSafe(sql.to_string()).into_sql_str())
                 .await?;
-            result.columns = names(prepared.columns());
+            has_columns = !prepared.columns().is_empty();
+            if has_columns {
+                sink.columns(names(prepared.columns()));
+            }
         }
-        if !result.columns.is_empty() {
-            result.affected = None;
+        if let Some(count) = affected.filter(|_| !has_columns && changes_rows(sql)) {
+            sink.affected(count);
         }
         Ok(())
     }
