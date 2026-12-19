@@ -27,6 +27,7 @@ import { useFramePolicy } from "./framePolicy";
 import { browserFrame, registerBrowserFrame } from "./frames";
 import { DEFAULT_VIEW, frameSize } from "./frameSize";
 import { currentUrl, useBrowserHistoryStore } from "./history";
+import { restorePage, useSavedPagesStore } from "./savedPages";
 import { NativeBrowserView } from "./NativeBrowserView";
 import { parseBrowserUrl } from "./url";
 import { useFrameConsole } from "./useFrameConsole";
@@ -76,6 +77,19 @@ export function BrowserPane({
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const size = frameSize(stage, view);
   const server = useLiveServersStore((state) => (url ? serverOfUrl(state.servers, url) : null));
+
+  const liveRoot = server?.root ?? null;
+
+  useEffect(() => void restorePage(leafId), [leafId]);
+
+  useEffect(() => {
+    if (!url) return;
+    const { byLeaf, save } = useSavedPagesStore.getState();
+    const before = byLeaf[leafId];
+    // A live server that was stopped still belongs to its page.
+    const known = before?.url === url ? before.liveRoot : null;
+    save(leafId, { url, liveRoot: liveRoot ?? known });
+  }, [leafId, url, liveRoot]);
 
   useEffect(() => {
     const element = stageRef.current;

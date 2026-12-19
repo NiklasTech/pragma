@@ -66,7 +66,7 @@ function update(
   return next === history ? byLeaf : { ...byLeaf, [leafId]: next };
 }
 
-/// Per-pane history; it lives in memory only, so closing the pane or the app drops it.
+/// Per-pane history in memory; only the page shown outlives the app, see `savedPages.ts`.
 export const useBrowserHistoryStore = create<BrowserHistoryState>()((set) => ({
   byLeaf: {},
   navigate: (leafId, url) =>
