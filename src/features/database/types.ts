@@ -4,13 +4,31 @@ export interface SqliteTarget {
   readOnly: boolean;
 }
 
+/** How the connection to a server is encrypted; see `Tls` in the Rust module. */
+export type TlsMode = "off" | "prefer" | "require" | "verify";
+
+/** A server without its password, which stays in the system keychain. */
+export interface ServerTarget {
+  engine: "postgres" | "mysql";
+  host: string;
+  port: number;
+  user: string;
+  /** Empty for the server's default. */
+  database: string;
+  tls: TlsMode;
+  readOnly: boolean;
+}
+
+export type DatabaseTarget = SqliteTarget | ServerTarget;
+export type DatabaseEngine = DatabaseTarget["engine"];
+
 /** A database of a project. Kept on this computer, never in project files. */
 export interface DatabaseConnection {
   id: string;
   name: string;
   /** The project it belongs to. */
   rootPath: string;
-  target: SqliteTarget;
+  target: DatabaseTarget;
 }
 
 export interface DatabaseColumn {
@@ -38,6 +56,7 @@ export interface TableDetails {
   indexes: { name: string; unique: boolean; columns: string[] }[];
   foreignKeys: {
     columns: string[];
+    targetSchema: string;
     targetTable: string;
     targetColumns: string[];
     onUpdate: string;

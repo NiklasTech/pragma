@@ -1,24 +1,38 @@
 //! Database viewer: opens databases, describes them, and reads tables and queries in pages.
 
+mod consoles;
+mod filters;
 mod find;
+mod mysql;
+mod postgres;
+mod secret;
 mod sqlite;
 mod value;
 
+#[cfg(test)]
+mod server_tests;
 #[cfg(test)]
 mod tests;
 
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use sqlx::Connection as _;
 use tokio::sync::Mutex;
 
 pub use find::sqlite_files;
+use mysql::MySql;
+use postgres::Postgres;
+pub use secret::set_password;
 use sqlite::Sqlite;
 pub use value::Cell;
 
 /// The most rows one page or one statement returns.
 pub const MAX_ROWS: usize = 10_000;
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+const IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(
@@ -27,7 +41,56 @@ pub const MAX_ROWS: usize = 10_000;
     rename_all_fields = "camelCase"
 )]
 pub enum ConnectionSpec {
-    Sqlite { path: String, read_only: bool },
+    Sqlite {
+        path: String,
+        read_only: bool,
+    },
+    Postgres(ServerSpec),
+    #[serde(rename = "mysql")]
+    MySql(ServerSpec),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerSpec {
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    /// Empty for the server's default.
+    pub database: String,
+    pub tls: Tls,
+    pub read_only: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Tls {
+    Off,
+    /// Encrypted when the server can, without checking who it is.
+    Prefer,
+    Require,
+    /// Encrypted, and the certificate has to belong to the host.
+    Verify,
+}
+
+impl ServerSpec {
+    fn database(&self) -> Option<&str> {
+        Some(self.database.as_str()).filter(|name| !name.is_empty())
+    }
+
+    fn check(&self) -> Result<(), String> {
+        let texts = [&self.host, &self.user, &self.database];
+        if self.host.is_empty() || self.user.is_empty() || self.port == 0 {
+            return Err("A host, a port and a user are needed.".into());
+        }
+        if texts
+            .iter()
+            .any(|text| text.len() > 255 || text.chars().any(char::is_control))
+        {
+            return Err("The host, user or database name is not valid.".into());
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -48,6 +111,12 @@ pub enum TableKind {
 pub struct Column {
     pub name: String,
     pub data_type: String,
+    /// The type without length, as it can be used in a cast.
+    #[serde(skip)]
+    pub base_type: String,
+    /// The engine's short name of the type, such as "int4".
+    #[serde(skip)]
+    pub type_name: String,
     pub nullable: bool,
     /// Position in the primary key, from 1.
     pub primary_key: Option<u32>,
@@ -82,6 +151,7 @@ pub struct Index {
 #[serde(rename_all = "camelCase")]
 pub struct ForeignKey {
     pub columns: Vec<String>,
+    pub target_schema: String,
     pub target_table: String,
     /// Empty when the key points at the target's primary key without naming it.
     pub target_columns: Vec<String>,
@@ -161,12 +231,103 @@ pub struct StatementResult {
     pub error: Option<String>,
 }
 
-fn connections() -> &'static Mutex<HashMap<String, Arc<Sqlite>>> {
-    static CONNECTIONS: OnceLock<Mutex<HashMap<String, Arc<Sqlite>>>> = OnceLock::new();
+/// An open database. Every engine answers the same questions.
+enum Database {
+    Sqlite(Sqlite),
+    Postgres(Postgres),
+    MySql(MySql),
+}
+
+/// Asks the engine that is open; all of them have the same methods.
+macro_rules! ask {
+    ($database:expr, $open:ident => $answer:expr) => {
+        match $database {
+            Database::Sqlite($open) => $answer,
+            Database::Postgres($open) => $answer,
+            Database::MySql($open) => $answer,
+        }
+    };
+}
+
+impl Database {
+    async fn open(spec: &ConnectionSpec, password: Option<&str>) -> Result<Self, String> {
+        match spec {
+            ConnectionSpec::Sqlite { path, read_only } => {
+                Sqlite::open(path, *read_only).await.map(Self::Sqlite)
+            }
+            ConnectionSpec::Postgres(server) => {
+                server.check()?;
+                Postgres::open(server, password).await.map(Self::Postgres)
+            }
+            ConnectionSpec::MySql(server) => {
+                server.check()?;
+                MySql::open(server, password).await.map(Self::MySql)
+            }
+        }
+    }
+
+    async fn version(&self) -> Result<String, String> {
+        ask!(self, open => open.version().await)
+    }
+
+    async fn close(&self) {
+        ask!(self, open => open.close().await);
+    }
+}
+
+/// Connects once on its own: a pool keeps trying a refused address until its time is over and then
+/// cannot say why.
+async fn reach<O>(options: &O) -> Result<(), String>
+where
+    O: sqlx::ConnectOptions,
+    O::Connection: Sized,
+{
+    let connected = tokio::time::timeout(CONNECT_TIMEOUT, options.connect())
+        .await
+        .map_err(|_| message(sqlx::Error::PoolTimedOut))?;
+    let _ = connected.map_err(message)?.close().await;
+    Ok(())
+}
+
+/// What went wrong, in the database's own words and without names of layers in between.
+fn message(error: sqlx::Error) -> String {
+    match error {
+        sqlx::Error::Database(error) => {
+            let mut text = error.message().to_string();
+            if let Some(error) = error.try_downcast_ref::<sqlx::postgres::PgDatabaseError>() {
+                for more in [error.detail(), error.hint()].into_iter().flatten() {
+                    text.push('\n');
+                    text.push_str(more);
+                }
+            }
+            text
+        }
+        sqlx::Error::Io(error) => format!("The database cannot be reached: {error}"),
+        sqlx::Error::PoolTimedOut => "The database did not answer in time.".into(),
+        error => error.to_string(),
+    }
+}
+
+fn check_id(id: &str) -> Result<(), String> {
+    let valid = (1..=128).contains(&id.len())
+        && id
+            .chars()
+            .all(|letter| letter.is_ascii_alphanumeric() || matches!(letter, '-' | '_'));
+    if valid {
+        Ok(())
+    } else {
+        Err("Invalid id".into())
+    }
+}
+
+type Connections = Mutex<HashMap<String, Arc<Database>>>;
+
+fn connections() -> &'static Connections {
+    static CONNECTIONS: OnceLock<Connections> = OnceLock::new();
     CONNECTIONS.get_or_init(Mutex::default)
 }
 
-async fn connection(id: &str) -> Result<Arc<Sqlite>, String> {
+async fn connection(id: &str) -> Result<Arc<Database>, String> {
     connections()
         .lock()
         .await
@@ -175,13 +336,27 @@ async fn connection(id: &str) -> Result<Arc<Sqlite>, String> {
         .ok_or_else(|| "This database is not connected.".to_string())
 }
 
+/// The saved password of a server; a file has none.
+fn saved_password(id: &str, spec: &ConnectionSpec) -> Result<Option<String>, String> {
+    match spec {
+        ConnectionSpec::Sqlite { .. } => Ok(None),
+        ConnectionSpec::Postgres(_) | ConnectionSpec::MySql(_) => secret::password(id),
+    }
+}
+
 /// Opens a database under `id`. One that was open under the same id is closed first.
 pub async fn connect(id: &str, spec: ConnectionSpec) -> Result<ConnectionInfo, String> {
-    if id.is_empty() || id.len() > 128 {
-        return Err("Invalid connection id".into());
-    }
-    let ConnectionSpec::Sqlite { path, read_only } = spec;
-    let opened = Sqlite::open(&path, read_only).await?;
+    check_id(id)?;
+    let password = saved_password(id, &spec)?;
+    connect_with(id, &spec, password.as_deref()).await
+}
+
+async fn connect_with(
+    id: &str,
+    spec: &ConnectionSpec,
+    password: Option<&str>,
+) -> Result<ConnectionInfo, String> {
+    let opened = Database::open(spec, password).await?;
     let version = opened.version().await?;
     let previous = connections()
         .lock()
@@ -193,6 +368,22 @@ pub async fn connect(id: &str, spec: ConnectionSpec) -> Result<ConnectionInfo, S
     Ok(ConnectionInfo { version })
 }
 
+/// Tries settings out without keeping the connection. Without a password, the saved one is used.
+pub async fn test(
+    id: &str,
+    spec: ConnectionSpec,
+    password: Option<String>,
+) -> Result<ConnectionInfo, String> {
+    let password = match password {
+        Some(password) => Some(password),
+        None => saved_password(id, &spec)?,
+    };
+    let opened = Database::open(&spec, password.as_deref()).await?;
+    let version = opened.version().await;
+    opened.close().await;
+    Ok(ConnectionInfo { version: version? })
+}
+
 pub async fn disconnect(id: &str) {
     let removed = connections().lock().await.remove(id);
     if let Some(database) = removed {
@@ -201,19 +392,24 @@ pub async fn disconnect(id: &str) {
 }
 
 pub async fn schemas(id: &str) -> Result<Vec<Schema>, String> {
-    connection(id).await?.schemas().await
+    ask!(&*connection(id).await?, open => open.schemas().await)
 }
 
-pub async fn table_details(id: &str, table: &str) -> Result<TableDetails, String> {
-    connection(id).await?.table_details(table).await
+pub async fn table_details(id: &str, schema: &str, table: &str) -> Result<TableDetails, String> {
+    ask!(&*connection(id).await?, open => open.table_details(schema, table).await)
 }
 
-pub async fn rows(id: &str, table: &str, request: PageRequest) -> Result<Page, String> {
-    connection(id).await?.rows(table, request).await
+pub async fn rows(
+    id: &str,
+    schema: &str,
+    table: &str,
+    request: PageRequest,
+) -> Result<Page, String> {
+    ask!(&*connection(id).await?, open => open.rows(schema, table, request).await)
 }
 
-pub async fn count(id: &str, table: &str, filters: &[Filter]) -> Result<u64, String> {
-    connection(id).await?.count(table, filters).await
+pub async fn count(id: &str, schema: &str, table: &str, filters: &[Filter]) -> Result<u64, String> {
+    ask!(&*connection(id).await?, open => open.count(schema, table, filters).await)
 }
 
 /// Runs statements one after another in a console and stops at the first error. A console keeps
@@ -224,23 +420,19 @@ pub async fn run(
     statements: &[String],
     limit: usize,
 ) -> Result<Vec<StatementResult>, String> {
-    if console.is_empty() || console.len() > 128 {
-        return Err("Invalid console id".into());
-    }
-    connection(id)
-        .await?
-        .run(console, statements, limit.clamp(1, MAX_ROWS))
-        .await
+    check_id(console)?;
+    let limit = limit.clamp(1, MAX_ROWS);
+    ask!(&*connection(id).await?, open => open.run(console, statements, limit).await)
 }
 
 pub async fn cancel(id: &str, console: &str) -> Result<(), String> {
-    connection(id).await?.cancel(console).await;
+    ask!(&*connection(id).await?, open => open.cancel(console).await);
     Ok(())
 }
 
 /// Closes a console; a transaction left open in it is rolled back.
 pub async fn close_console(id: &str, console: &str) {
     if let Ok(database) = connection(id).await {
-        database.close_console(console).await;
+        ask!(&*database, open => open.close_console(console).await);
     }
 }

@@ -12,6 +12,24 @@ pub async fn database_connect(
 }
 
 #[tauri::command]
+pub async fn database_test(
+    connection_id: String,
+    spec: ConnectionSpec,
+    password: Option<String>,
+) -> Result<ConnectionInfo, String> {
+    database::test(&connection_id, spec, password).await
+}
+
+/// Saves a server's password in the keychain, or removes it when there is none.
+#[tauri::command(async)]
+pub fn database_set_password(
+    connection_id: String,
+    password: Option<String>,
+) -> Result<(), String> {
+    database::set_password(&connection_id, password.as_deref())
+}
+
+#[tauri::command]
 pub async fn database_disconnect(connection_id: String) -> Result<(), String> {
     database::disconnect(&connection_id).await;
     Ok(())
@@ -25,27 +43,30 @@ pub async fn database_schemas(connection_id: String) -> Result<Vec<Schema>, Stri
 #[tauri::command]
 pub async fn database_table_details(
     connection_id: String,
+    schema: String,
     table: String,
 ) -> Result<TableDetails, String> {
-    database::table_details(&connection_id, &table).await
+    database::table_details(&connection_id, &schema, &table).await
 }
 
 #[tauri::command]
 pub async fn database_rows(
     connection_id: String,
+    schema: String,
     table: String,
     request: PageRequest,
 ) -> Result<Page, String> {
-    database::rows(&connection_id, &table, request).await
+    database::rows(&connection_id, &schema, &table, request).await
 }
 
 #[tauri::command]
 pub async fn database_count(
     connection_id: String,
+    schema: String,
     table: String,
     filters: Vec<Filter>,
 ) -> Result<u64, String> {
-    database::count(&connection_id, &table, &filters).await
+    database::count(&connection_id, &schema, &table, &filters).await
 }
 
 #[tauri::command]

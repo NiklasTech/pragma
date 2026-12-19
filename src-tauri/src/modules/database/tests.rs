@@ -76,14 +76,14 @@ fn describes_tables_views_keys_and_indexes() {
             .collect();
         assert_eq!(keys, [Some(2), Some(1)]);
 
-        let users = table_details("describe", "users").await.unwrap();
+        let users = table_details("describe", "main", "users").await.unwrap();
         assert!(users.indexes[0].unique);
         assert_eq!(users.indexes[0].columns, ["name"]);
         assert!(users.ddl.contains("CREATE UNIQUE INDEX users_name"));
-        let posts = table_details("describe", "posts").await.unwrap();
+        let posts = table_details("describe", "main", "posts").await.unwrap();
         assert_eq!(posts.foreign_keys[0].target_table, "users");
         assert_eq!(posts.foreign_keys[0].on_delete, "CASCADE");
-        assert!(table_details("describe", "missing").await.is_err());
+        assert!(table_details("describe", "main", "missing").await.is_err());
         disconnect("describe").await;
         assert!(super::schemas("describe").await.is_err());
     });
@@ -102,7 +102,9 @@ fn reads_pages_with_sort_and_filters() {
             }],
             ..PageRequest::default()
         };
-        let page = rows("pages", "users", request(2, vec![])).await.unwrap();
+        let page = rows("pages", "main", "users", request(2, vec![]))
+            .await
+            .unwrap();
         assert!(page.has_more);
         // Too large for a JavaScript number, so it arrives as text with all its digits.
         assert_eq!(page.rows[0][0], Cell::Text("9007199254740993".into()));
@@ -110,7 +112,7 @@ fn reads_pages_with_sort_and_filters() {
 
         let found = |op, column: &str, value: &str| {
             let filters = vec![filter(column, op, value)];
-            async move { count("pages", "users", &filters).await.unwrap() }
+            async move { count("pages", "main", "users", &filters).await.unwrap() }
         };
         assert_eq!(found(FilterOp::Contains, "name", "0%").await, 1);
         assert_eq!(found(FilterOp::Contains, "name", "%").await, 1);
@@ -118,10 +120,14 @@ fn reads_pages_with_sort_and_filters() {
         assert_eq!(found(FilterOp::IsNull, "score", "").await, 1);
         assert_eq!(found(FilterOp::NotEquals, "score", "3").await, 2);
 
-        let odd = rows("pages", "odd \"name", request_all()).await.unwrap();
+        let odd = rows("pages", "main", "odd \"name", request_all())
+            .await
+            .unwrap();
         assert_eq!(odd.columns, ["a", "b"]);
         let injected = vec![filter("name\" = '' OR 1=1 --", FilterOp::Equals, "")];
-        assert!(rows("pages", "users", request(5, injected)).await.is_err());
+        assert!(rows("pages", "main", "users", request(5, injected))
+            .await
+            .is_err());
         disconnect("pages").await;
     });
 }
@@ -156,7 +162,7 @@ fn runs_statements_until_one_fails() {
             .as_deref()
             .unwrap()
             .contains("no such column"));
-        assert_eq!(count("console", "users", &[]).await.unwrap(), 3);
+        assert_eq!(count("console", "main", "users", &[]).await.unwrap(), 3);
         disconnect("console").await;
     });
 }
@@ -175,7 +181,7 @@ fn a_console_keeps_its_transaction_and_rolls_back_when_closed() {
             .await
             .unwrap();
         assert!(inside[0].rows.is_empty());
-        assert_eq!(count("transaction", "users", &[]).await.unwrap(), 3);
+        assert_eq!(count("transaction", "main", "users", &[]).await.unwrap(), 3);
         close_console("transaction", "one").await;
         let after = super::run("transaction", "two", &sql("SELECT * FROM users"), 10)
             .await
@@ -217,7 +223,7 @@ fn read_only_refuses_changes() {
             .await
             .unwrap();
         assert!(results[0].error.as_deref().unwrap().contains("readonly"));
-        assert_eq!(count("readonly", "users", &[]).await.unwrap(), 3);
+        assert_eq!(count("readonly", "main", "users", &[]).await.unwrap(), 3);
         disconnect("readonly").await;
     });
 }

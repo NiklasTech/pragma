@@ -1,5 +1,9 @@
+import { toast } from "sonner";
+
+import { errorText } from "@/shared/lib/errorText";
 import { useEditorStore, type DatabaseTab } from "@/shared/stores/editor";
 
+import { databaseApi } from "./api";
 import { useConnectionsStore, type SqlConsole } from "./connections";
 import { useConsoleRuns } from "./consoleRuns";
 import { useLiveDatabases } from "./live";
@@ -31,16 +35,26 @@ export function openDatabaseTab(tab: DatabaseTab, panelId: string | null): void 
 
 const lastPanel = () => useEditorStore.getState().lastFocusedPanelId;
 
-export function openTable(connectionId: string, table: string, panelId = lastPanel()): void {
+export function tableTabId(connectionId: string, schema: string, table: string): string {
+  return `database:${connectionId}:${schema}:${table}`;
+}
+
+export function openTable(
+  connectionId: string,
+  schema: string,
+  table: string,
+  panelId = lastPanel(),
+): void {
   openDatabaseTab(
     {
-      id: `database:${connectionId}:${table}`,
+      id: tableTabId(connectionId, schema, table),
       kind: "database",
       path: "",
       name: table,
       connectionId,
       view: "table",
       target: table,
+      schema,
     },
     panelId,
   );
@@ -91,7 +105,16 @@ export function closeDatabase(connectionId: string): void {
 
 export function removeDatabase(connectionId: string): void {
   closeDatabase(connectionId);
-  useConnectionsStore.getState().remove(connectionId);
+  const { connections, remove } = useConnectionsStore.getState();
+  const isServer = connections.some(
+    (item) => item.id === connectionId && item.target.engine !== "sqlite",
+  );
+  remove(connectionId);
+  if (isServer) {
+    databaseApi
+      .setPassword(connectionId, null)
+      .catch((error: unknown) => toast.error(errorText(error)));
+  }
 }
 
 export function removeConsole(consoleId: string): void {

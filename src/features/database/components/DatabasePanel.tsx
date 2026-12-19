@@ -3,36 +3,27 @@ import { open as pickFile } from "@tauri-apps/plugin-dialog";
 import { ArrowClockwise, Database, Plus } from "@phosphor-icons/react";
 
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
-import type { ActionMenuSpec } from "@/shared/components/ui/action-menu";
 import { Button } from "@/shared/components/ui/button";
-import { IconButton } from "@/shared/components/ui/icon-button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import { ICON_SIZE, IconButton } from "@/shared/components/ui/icon-button";
 import { Input } from "@/shared/components/ui/input";
 import { InputDialog } from "@/shared/components/ui/input-dialog";
-import { copyToClipboard } from "@/shared/lib/clipboard";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 
 import { databaseApi } from "../api";
 import { useConnectionsStore } from "../connections";
+import { describeTarget } from "../engines";
 import { useLiveDatabases } from "../live";
-import {
-  closeDatabase,
-  openConsole,
-  openNewConsole,
-  openTable,
-  removeConsole,
-  removeDatabase,
-} from "../openDatabase";
-import { quoteName } from "../quoteName";
-import { useTableViews } from "../tableViews";
+import { treeMenu, type Rename } from "../treeMenu";
 import { treeRows, type TreeRow } from "../treeRows";
+import { ConnectionDialog, newServer, type ConnectionDraft } from "./ConnectionDialog";
 import { DatabaseTree } from "./DatabaseTree";
-
-interface Rename {
-  title: string;
-  name: string;
-  apply: (name: string) => void;
-}
 
 /** The Databases view: the project's databases, and files in the project that could be opened. */
 export function DatabasePanel() {
@@ -45,12 +36,13 @@ export function DatabasePanel() {
   const [search, setSearch] = useState("");
   const [found, setFound] = useState<string[]>([]);
   const [rename, setRename] = useState<Rename | null>(null);
+  const [draft, setDraft] = useState<ConnectionDraft | null>(null);
 
   const connections = useMemo(
     () => all.filter((item) => item.rootPath === rootPath),
     [all, rootPath],
   );
-  const known = new Set(connections.map((item) => item.target.path));
+  const known = new Set(connections.map((item) => describeTarget(item.target)));
   const suggestions = found.filter((path) => !known.has(path));
 
   const look = useCallback(() => {
@@ -94,148 +86,19 @@ export function DatabasePanel() {
   };
 
   const toggle = (row: TreeRow) => {
-    if (row.kind === "group") setRowOpen(`closed:${row.key}`, row.open);
+    if (row.kind === "group" || row.kind === "schema") setRowOpen(`closed:${row.key}`, row.open);
     else if (row.kind === "connection") {
       setRowOpen(row.key, !row.open);
       if (!row.open) void useLiveDatabases.getState().open(row.connection.id);
     } else if (row.kind === "table") setRowOpen(row.key, !row.open);
   };
 
-  const menuFor = (row: TreeRow): ActionMenuSpec | null => {
-    if (row.kind === "connection") {
-      const { connection } = row;
-      const { id, target } = connection;
-      const isLive = live[id]?.state === "open";
-      return {
-        head: target.path,
-        tone: isLive ? "done" : "idle",
-        groups: [
-          {
-            items: [
-              { key: "q", label: "new console", onSelect: () => openNewConsole(id) },
-              {
-                key: "r",
-                label: "refresh",
-                onSelect: () => void useLiveDatabases.getState().refresh(id),
-              },
-            ],
-          },
-          {
-            items: [
-              {
-                key: "o",
-                label: target.readOnly ? "allow changes" : "make read-only",
-                onSelect: () => {
-                  useConnectionsStore
-                    .getState()
-                    .update(id, { target: { ...target, readOnly: !target.readOnly } });
-                  if (isLive) void useLiveDatabases.getState().reconnect(id);
-                },
-              },
-              {
-                key: "n",
-                label: "rename",
-                onSelect: () =>
-                  setRename({
-                    title: "Rename database",
-                    name: connection.name,
-                    apply: (name) => useConnectionsStore.getState().update(id, { name }),
-                  }),
-              },
-              { key: "c", label: "copy path", onSelect: () => void copyToClipboard(target.path) },
-            ],
-          },
-          {
-            items: [
-              {
-                key: "d",
-                label: "disconnect",
-                disabled: !isLive,
-                onSelect: () => {
-                  setRowOpen(id, false);
-                  closeDatabase(id);
-                },
-              },
-              {
-                key: "x",
-                label: "remove from list",
-                danger: true,
-                onSelect: () => removeDatabase(id),
-              },
-            ],
-          },
-        ],
-      };
-    }
-    if (row.kind === "table") {
-      const { connectionId, table } = row;
-      const show = (section: "structure" | "ddl") => {
-        openTable(connectionId, table.name);
-        useTableViews.getState().change(`database:${connectionId}:${table.name}`, { section });
-      };
-      return {
-        head: table.name,
-        groups: [
-          {
-            items: [
-              { key: "o", label: "open", onSelect: () => openTable(connectionId, table.name) },
-              { key: "s", label: "show structure", onSelect: () => show("structure") },
-              { key: "d", label: "show DDL", onSelect: () => show("ddl") },
-              {
-                key: "q",
-                label: "query in a console",
-                onSelect: () =>
-                  openNewConsole(
-                    connectionId,
-                    `SELECT *\nFROM ${quoteName(table.name)}\nLIMIT 100;\n`,
-                  ),
-              },
-              { key: "c", label: "copy name", onSelect: () => void copyToClipboard(table.name) },
-            ],
-          },
-        ],
-      };
-    }
-    if (row.kind === "console") {
-      const { console } = row;
-      return {
-        head: console.name,
-        groups: [
-          {
-            items: [
-              { key: "o", label: "open", onSelect: () => openConsole(console) },
-              {
-                key: "n",
-                label: "rename",
-                onSelect: () =>
-                  setRename({
-                    title: "Rename console",
-                    name: console.name,
-                    apply: (name) => {
-                      useConnectionsStore.getState().updateConsole(console.id, { name });
-                      useEditorStore.setState((state) => ({
-                        tabs: state.tabs.map((tab) =>
-                          tab.kind === "database" && tab.target === console.id
-                            ? { ...tab, name }
-                            : tab,
-                        ),
-                      }));
-                    },
-                  }),
-              },
-              {
-                key: "x",
-                label: "delete",
-                danger: true,
-                onSelect: () => removeConsole(console.id),
-              },
-            ],
-          },
-        ],
-      };
-    }
-    return null;
-  };
+  const menuFor = (row: TreeRow) =>
+    treeMenu(row, {
+      rename: setRename,
+      edit: (connection) => setDraft({ connection, password: null, isNew: false }),
+      collapse: (key) => setRowOpen(key, false),
+    });
 
   const rows = treeRows({ connections, consoles, live, open, search });
   const activeKey =
@@ -245,7 +108,8 @@ export function DatabasePanel() {
           activeTab.view === "console"
             ? row.kind === "console" && row.console.id === activeTab.target
             : row.kind === "table" &&
-              row.connectionId === activeTab.connectionId &&
+              row.connection.id === activeTab.connectionId &&
+              row.schema === (activeTab.schema ?? "main") &&
               row.table.name === activeTab.target,
         )?.key ?? null);
 
@@ -279,7 +143,24 @@ export function DatabasePanel() {
           size="sm"
           onClick={look}
         />
-        <IconButton icon={Plus} label="Open SQLite file" size="sm" onClick={() => void choose()} />
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="ghost" size="icon-sm" aria-label="Add database" title="Add database">
+                <Plus size={ICON_SIZE.sm} />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="end" className="min-w-[190px]">
+            <DropdownMenuItem onClick={() => void choose()}>SQLite file...</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setDraft(newServer(rootPath, "postgres"))}>
+              PostgreSQL...
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setDraft(newServer(rootPath, "mysql"))}>
+              MySQL or MariaDB...
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       {connections.length > 0 ? (
         <DatabaseTree rows={rows} activeKey={activeKey} onToggle={toggle} menuFor={menuFor} />
@@ -288,10 +169,17 @@ export function DatabasePanel() {
           <PanelEmptyState
             icon={Database}
             title="No databases yet"
-            description="Open a SQLite file to browse its tables and run queries."
+            description="Open a SQLite file or connect to a server to browse tables and run queries."
           >
             <Button variant="outline" size="sm" onClick={() => void choose()}>
               Open SQLite file
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setDraft(newServer(rootPath, "postgres"))}
+            >
+              Connect to server
             </Button>
           </PanelEmptyState>
         )
@@ -312,6 +200,17 @@ export function DatabasePanel() {
             </Button>
           ))}
         </div>
+      )}
+      {draft && (
+        <ConnectionDialog
+          draft={draft}
+          onClose={() => setDraft(null)}
+          onSaved={(connectionId) => {
+            setDraft(null);
+            setRowOpen(connectionId, true);
+            void useLiveDatabases.getState().reconnect(connectionId);
+          }}
+        />
       )}
       <InputDialog
         open={rename !== null}

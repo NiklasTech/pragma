@@ -3,7 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import type { LiveDatabase } from "./live";
 import { treeRows } from "./treeRows";
 import { activeFilters, nextSort } from "./tableViews";
-import { quoteName } from "./quoteName";
 import type { DatabaseConnection, DatabaseTable } from "./types";
 
 const connection: DatabaseConnection = {
@@ -53,21 +52,41 @@ describe("treeRows", () => {
   });
 
   it("lists consoles, tables, views and the columns of an open table", () => {
-    expect(keys(["c", "c/table/users"])).toEqual([
+    expect(keys(["c", "c/main/table/users"])).toEqual([
       "c",
       "c/console/q",
-      "c/table",
-      "c/table/users",
-      "c/table/users/id",
-      "c/table/posts",
-      "c/view",
-      "c/view/names",
+      "c/main/table",
+      "c/main/table/users",
+      "c/main/table/users/id",
+      "c/main/table/posts",
+      "c/main/view",
+      "c/main/view/names",
     ]);
   });
 
   it("closes groups, but a search looks into them", () => {
-    expect(keys(["c", "closed:c/table"])).not.toContain("c/table/users");
-    expect(keys(["c", "closed:c/table"], "USER")).toEqual(["c", "c/table", "c/table/users"]);
+    expect(keys(["c", "closed:c/main/table"])).not.toContain("c/main/table/users");
+    expect(keys(["c", "closed:c/main/table"], "USER")).toEqual([
+      "c",
+      "c/main/table",
+      "c/main/table/users",
+    ]);
+  });
+
+  it("adds a level when there are several schemas, and leaves out empty ones", () => {
+    const schemas = [
+      { name: "public", tables: [table("users")] },
+      { name: "audit", tables: [table("log")] },
+      { name: "empty", tables: [] },
+    ];
+    expect(keys(["c", "closed:c/audit"], "", live({ schemas }))).toEqual([
+      "c",
+      "c/console/q",
+      "c/public",
+      "c/public/table",
+      "c/public/table/users",
+      "c/audit",
+    ]);
   });
 
   it("says why a database has nothing to show", () => {
@@ -91,13 +110,5 @@ describe("table view helpers", () => {
   it("ignores a text filter without text, but not a comparison with empty text", () => {
     const filter = (op: "contains" | "equals") => ({ column: "a", op, value: "" });
     expect(activeFilters([filter("contains"), filter("equals")])).toEqual([filter("equals")]);
-  });
-
-  it("quotes names only when needed", () => {
-    expect([quoteName("users"), quoteName("order"), quoteName('a "b')]).toEqual([
-      "users",
-      '"order"',
-      '"a ""b"',
-    ]);
   });
 });

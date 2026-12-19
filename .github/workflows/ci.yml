@@ -122,6 +122,19 @@ jobs:
           # Pull requests only read the cache; their own entries would evict main's.
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # Started before clippy, so they are ready long before the tests ask for them.
+      - name: Start test databases (Ubuntu)
+        if: needs.changes.outputs.rust == 'true' && matrix.os == 'ubuntu-latest'
+        run: |
+          docker run -d -p 127.0.0.1:15432:5432 -e POSTGRES_USER=shop -e POSTGRES_PASSWORD=test postgres:17-alpine
+          docker run -d -p 127.0.0.1:13306:3306 -e MYSQL_ROOT_PASSWORD=test -e MYSQL_DATABASE=shop mysql:8.4
+          docker run -d -p 127.0.0.1:13307:3306 -e MARIADB_ROOT_PASSWORD=test -e MARIADB_DATABASE=shop mariadb:11
+          {
+            echo "PRAGMA_TEST_POSTGRES=shop:test@127.0.0.1:15432/shop"
+            echo "PRAGMA_TEST_MYSQL=root:test@127.0.0.1:13306/shop"
+            echo "PRAGMA_TEST_MARIADB=root:test@127.0.0.1:13307/shop"
+          } >> "$GITHUB_ENV"
+
       - name: Run clippy
         if: needs.changes.outputs.rust == 'true'
         working-directory: src-tauri

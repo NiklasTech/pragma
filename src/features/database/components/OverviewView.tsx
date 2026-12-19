@@ -2,6 +2,7 @@ import { Eye, Lock, Table, Terminal } from "@phosphor-icons/react";
 
 import { Button } from "@/shared/components/ui/button";
 
+import { describeTarget, ENGINES } from "../engines";
 import type { LiveDatabase } from "../live";
 import { openNewConsole, openTable } from "../openDatabase";
 import type { DatabaseConnection } from "../types";
@@ -14,8 +15,11 @@ export function OverviewView({
   connection: DatabaseConnection;
   database: LiveDatabase;
 }) {
-  const tables = database.schemas.flatMap((schema) => schema.tables);
-  const { path } = connection.target;
+  const tables = database.schemas.flatMap((schema) =>
+    schema.tables.map((table) => ({ schema: schema.name, table })),
+  );
+  const { target } = connection;
+  const path = describeTarget(target);
   const inProject = path.startsWith(`${connection.rootPath}/`);
   const shownPath = inProject ? path.slice(connection.rootPath.length + 1) : path;
   return (
@@ -25,9 +29,9 @@ export function OverviewView({
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-ui-lg font-semibold">{connection.name}</h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-ui-xs text-fg-muted">
-              {connection.target.readOnly && <Lock size={12} aria-label="Read-only" />}
+              {target.readOnly && <Lock size={12} aria-label="Read-only" />}
               <span className="truncate" title={path}>
-                SQLite {database.version}, {shownPath}
+                {ENGINES[target.engine].label} {database.version}, {shownPath}
               </span>
             </p>
           </div>
@@ -42,11 +46,11 @@ export function OverviewView({
           </p>
         ) : (
           <div className="mt-4 divide-y divide-border-subtle border-y border-border-subtle">
-            {tables.map((table) => (
+            {tables.map(({ schema, table }) => (
               <Button
-                key={table.name}
+                key={`${schema}.${table.name}`}
                 variant="ghost"
-                onClick={() => openTable(connection.id, table.name)}
+                onClick={() => openTable(connection.id, schema, table.name)}
                 className="h-8 w-full justify-start gap-2 rounded-none px-2 font-mono text-ui-xs font-normal"
               >
                 {table.kind === "view" ? (

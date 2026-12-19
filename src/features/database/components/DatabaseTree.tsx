@@ -11,6 +11,7 @@ import {
   Spinner,
   Table,
   Terminal,
+  TreeStructure,
 } from "@phosphor-icons/react";
 
 import { ActionContextMenu, type ActionMenuSpec } from "@/shared/components/ui/action-menu";
@@ -26,10 +27,14 @@ const INDENT: Record<TreeRow["kind"], number> = {
   connection: 4,
   console: 22,
   note: 26,
+  schema: 22,
   group: 22,
   table: 34,
   column: 62,
 };
+
+/** How much further rows below a schema are indented. */
+const NESTED = 14;
 
 function Caret({ open }: { open: boolean }) {
   const Icon = open ? CaretDown : CaretRight;
@@ -68,6 +73,14 @@ function RowContent({ row }: { row: TreeRow }): ReactNode {
         <span className={cn("truncate", row.error ? "text-status-error" : "text-fg-subtle")}>
           {row.text}
         </span>
+      );
+    case "schema":
+      return (
+        <>
+          <Caret open={row.open} />
+          <TreeStructure size={13} className="shrink-0" />
+          <span className="truncate text-fg-default">{row.name}</span>
+        </>
       );
     case "group":
       return (
@@ -128,7 +141,7 @@ export function DatabaseTree({
   });
 
   const activate = (row: TreeRow) => {
-    if (row.kind === "table") openTable(row.connectionId, row.table.name);
+    if (row.kind === "table") openTable(row.connection.id, row.schema, row.table.name);
     else if (row.kind === "console") openConsole(row.console);
     else onToggle(row);
   };
@@ -143,6 +156,7 @@ export function DatabaseTree({
       >
         {virtualizer.getVirtualItems().map((item) => {
           const row = rows[item.index];
+          const extra = "nested" in row && row.nested ? NESTED : 0;
           return (
             <ActionContextMenu key={item.key} menu={() => menuFor(row)}>
               <div
@@ -161,7 +175,8 @@ export function DatabaseTree({
                     size="icon-xs"
                     aria-label={row.open ? "Hide columns" : "Show columns"}
                     onClick={() => onToggle(row)}
-                    className="absolute left-[16px] z-10 size-4 hover:bg-transparent"
+                    style={{ left: 16 + extra }}
+                    className="absolute z-10 size-4 hover:bg-transparent"
                   >
                     <Caret open={row.open} />
                   </Button>
@@ -170,7 +185,7 @@ export function DatabaseTree({
                   variant="ghost"
                   title={row.kind === "note" ? row.text : undefined}
                   onClick={() => activate(row)}
-                  style={{ paddingLeft: INDENT[row.kind] }}
+                  style={{ paddingLeft: INDENT[row.kind] + extra }}
                   className="h-full min-w-0 flex-1 justify-start gap-1.5 rounded-[5px] pr-2 font-mono text-ui-xs font-normal hover:bg-transparent"
                 >
                   <RowContent row={row} />

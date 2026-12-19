@@ -16,11 +16,11 @@ import { errorText } from "@/shared/lib/errorText";
 
 import { databaseApi } from "../api";
 import { cellText } from "../cells";
+import { ENGINES, tableInSql } from "../engines";
 import { findTable, useLiveDatabases } from "../live";
 import { openNewConsole, openTable } from "../openDatabase";
-import { quoteName } from "../quoteName";
 import { activeFilters, nextSort, PAGE_SIZE, useTableView, useTableViews } from "../tableViews";
-import type { Cell, TableDetails, TablePage } from "../types";
+import type { Cell, DatabaseConnection, TableDetails, TablePage } from "../types";
 import { FilterBar } from "./FilterBar";
 import { GridWithValue } from "./GridWithValue";
 import { SqlText } from "./SqlText";
@@ -37,16 +37,19 @@ interface Loaded {
 /** A table: its rows in pages, its structure and the SQL that made it. */
 export function TableView({
   tabId,
-  connectionId,
+  connection,
+  schema,
   tableName,
 }: {
   tabId: string;
-  connectionId: string;
+  connection: DatabaseConnection;
+  schema: string;
   tableName: string;
 }) {
+  const connectionId = connection.id;
   const view = useTableView(tabId);
   const change = useTableViews((s) => s.change);
-  const table = useLiveDatabases((s) => findTable(s.byId[connectionId], tableName));
+  const table = useLiveDatabases((s) => findTable(s.byId[connectionId], schema, tableName));
   const refreshSchemas = useLiveDatabases((s) => s.refresh);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [total, setTotal] = useState<number | null>(null);
@@ -65,7 +68,7 @@ export function TableView({
     let current = true;
     setLoading(true);
     databaseApi
-      .rows(connectionId, tableName, { offset, limit: PAGE_SIZE, sort, filters: applied })
+      .rows(connectionId, schema, tableName, { offset, limit: PAGE_SIZE, sort, filters: applied })
       .then((page) => {
         if (!current) return;
         setLoaded({ page, offset, part: JSON.stringify([offset, sort, applied]) });
@@ -76,31 +79,31 @@ export function TableView({
     return () => {
       current = false;
     };
-  }, [connectionId, tableName, section, offset, sort, applied, revision]);
+  }, [connectionId, schema, tableName, section, offset, sort, applied, revision]);
 
   // Counting reads the whole table, so it follows on its own and never holds the rows back.
   useEffect(() => {
     let current = true;
     setTotal(null);
     databaseApi
-      .count(connectionId, tableName, applied)
+      .count(connectionId, schema, tableName, applied)
       .then((count) => current && setTotal(count))
       .catch(() => {});
     return () => {
       current = false;
     };
-  }, [connectionId, tableName, applied, revision]);
+  }, [connectionId, schema, tableName, applied, revision]);
 
   useEffect(() => {
     let current = true;
     databaseApi
-      .tableDetails(connectionId, tableName)
+      .tableDetails(connectionId, schema, tableName)
       .then((found) => current && setDetails(found))
       .catch((reason: unknown) => current && setError(errorText(reason)));
     return () => {
       current = false;
     };
-  }, [connectionId, tableName, revision]);
+  }, [connectionId, schema, tableName, revision]);
 
   const refresh = () => {
     setRevision((value) => value + 1);
@@ -162,7 +165,10 @@ export function TableView({
           variant="ghost"
           size="sm"
           onClick={() =>
-            openNewConsole(connectionId, `SELECT *\nFROM ${quoteName(tableName)}\nLIMIT 100;\n`)
+            openNewConsole(
+              connectionId,
+              `SELECT *\nFROM ${tableInSql(connection.target, schema, tableName)}\nLIMIT 100;\n`,
+            )
           }
         >
           <Terminal size={13} />
@@ -206,18 +212,21 @@ export function TableView({
           <StructureView
             table={table}
             details={details}
-            onOpenTable={(target) => (
+            schema={schema}
+            onOpenTable={(targetSchema, target) => (
               <Button
                 variant="link"
                 className="h-auto p-0 text-ui-xs"
-                onClick={() => openTable(connectionId, target)}
+                onClick={() => openTable(connectionId, targetSchema, target)}
               >
-                {target}
+                {targetSchema === schema ? target : `${targetSchema}.${target}`}
               </Button>
             )}
           />
         )}
-        {section === "ddl" && details && <SqlText sql={details.ddl} />}
+        {section === "ddl" && details && (
+          <SqlText sql={details.ddl} dialect={ENGINES[connection.target.engine].dialect} />
+        )}
       </div>
 
       {section === "data" && page && (
