@@ -292,6 +292,7 @@ const COMMANDS: &[&str] = &[
     "run_launch_configs",
     "run_list_configs",
     "run_save_configs",
+    "preview_document",
     "preview_url",
     "run_start",
     "run_stop",

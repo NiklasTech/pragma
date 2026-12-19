@@ -1,0 +1,80 @@
+/* What github.com adds around its Markdown stylesheet, and what Pragma's CSS reset takes away. */
+.markdown-canvas {
+  background-color: #ffffff;
+}
+.markdown-canvas[data-mode="dark"] {
+  background-color: #0d1117;
+}
+.markdown-body {
+  max-width: 1012px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+}
+.markdown-body ul {
+  list-style-type: disc;
+}
+.markdown-body ul ul,
+.markdown-body ol ul {
+  list-style-type: circle;
+}
+.markdown-body ul ul ul,
+.markdown-body ul ol ul,
+.markdown-body ol ul ul,
+.markdown-body ol ol ul {
+  list-style-type: square;
+}
+.markdown-body ol {
+  list-style-type: decimal;
+}
+.markdown-body img {
+  display: inline;
+  vertical-align: baseline;
+}
+.markdown-body .markdown-alert-title .octicon {
+  margin-right: 8px;
+  overflow: visible;
+}
+.markdown-body .katex-display {
+  margin: 1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+.markdown-body .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.markdown-body [data-mermaid-source] {
+  margin-bottom: 16px;
+}
+.markdown-body [data-streamdown="mermaid-block"] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.markdown-body [data-streamdown="mermaid-block"] > div:first-child {
+  display: none;
+}
+.markdown-body [data-streamdown="mermaid-block"] > div:last-child {
+  border: 0;
+  background: none;
+}
+.markdown-body [data-streamdown="mermaid-block"] div:has(> button),
+.markdown-body [data-streamdown="mermaid-block-actions"] {
+  opacity: 0;
+}
+.markdown-body [data-streamdown="mermaid-block"]:is(:hover, :focus-within) div:has(> button),
+.markdown-body
+  [data-streamdown="mermaid-block"]:is(:hover, :focus-within)
+  [data-streamdown="mermaid-block-actions"] {
+  opacity: 1;
+}

@@ -7,8 +7,12 @@ import { Button } from "@/shared/components/ui/button";
 import { unlistenQuietly } from "@/shared/lib/unlisten";
 import { openFileAtLine } from "@/features/ai/components/openWorkspaceFile";
 import { HtmlPage } from "@/features/editor/preview/document/HtmlPage";
-import { MarkdownDocument } from "@/features/editor/preview/document/MarkdownDocument";
+import { MarkdownViewer } from "@/features/editor/preview/document/MarkdownViewer";
 import { usePreviewUrl } from "@/features/editor/preview/document/previewUrl";
+
+import { openAgentPreview } from "./open";
+
+const PREVIEWABLE = /\.(md|mdx|markdown|html?)$/i;
 
 /** The file's text, read again whenever it changes on disk. */
 function useFileText(path: string, enabled: boolean): string | null {
@@ -51,12 +55,45 @@ export function FilePreviewPane({ path, rootPath }: { path: string; rootPath: st
   const text = useFileText(path, !html);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const title = (
+    <span className="min-w-0 truncate font-mono text-ui-2xs text-fg-muted" title={path}>
+      {relativeTo(path, rootPath)}
+    </span>
+  );
+  const openInEditor = (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label="Open in editor"
+      title="Open in editor"
+      onClick={() => void openFileAtLine(path, null)}
+    >
+      <PencilSimple size={12} />
+    </Button>
+  );
+
+  if (!html && text !== null) {
+    return (
+      <div className="h-full w-full bg-bg-root">
+        <MarkdownViewer
+          path={path}
+          source={text}
+          documentUrl={url}
+          title={title}
+          actions={openInEditor}
+          onOpenFile={(file) => {
+            if (PREVIEWABLE.test(file)) openAgentPreview(rootPath, file, true);
+            else void openFileAtLine(file, null);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full w-full flex-col bg-bg-root">
       <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border-subtle px-3">
-        <span className="min-w-0 truncate font-mono text-ui-2xs text-fg-muted" title={path}>
-          {relativeTo(path, rootPath)}
-        </span>
+        {title}
         <div className="flex shrink-0 items-center gap-0.5">
           {html && (
             <>
@@ -81,26 +118,16 @@ export function FilePreviewPane({ path, rootPath }: { path: string; rootPath: st
               </Button>
             </>
           )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Open in editor"
-            title="Open in editor"
-            onClick={() => void openFileAtLine(path, null)}
-          >
-            <PencilSimple size={12} />
-          </Button>
+          {openInEditor}
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         {html ? (
           url && <HtmlPage url={url} path={path} reloadKey={reloadKey} />
-        ) : text === null ? (
+        ) : (
           <div className="flex h-full items-center justify-center text-ui-sm text-fg-muted">
             The file cannot be read yet.
           </div>
-        ) : (
-          <MarkdownDocument source={text} documentUrl={url} />
         )}
       </div>
     </div>

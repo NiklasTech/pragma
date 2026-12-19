@@ -26,7 +26,7 @@ import { formatShortcut, getIsMac, type ShortcutActionId } from "@/shared/lib/sh
 import { useSaveFile } from "@/shared/hooks/useSaveFile";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useLayoutStore } from "@/shell/layout/store";
+import { openPreviewPanel } from "@/shell/layout/previewPlacement";
 
 import { reopenClosedTab } from "../reopenClosedTab";
 
@@ -65,7 +65,7 @@ export function EditorTabActions({ panelId }: { panelId?: string }) {
           icon={Eye}
           label="Preview"
           shortcut={keys("view.togglePreview")}
-          onClick={onThisTab(() => useLayoutStore.getState().addFloatingPanel("preview"))}
+          onClick={onThisTab(() => openPreviewPanel(panelId ?? null))}
         />
       )}
       {file && (

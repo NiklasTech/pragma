@@ -4,6 +4,7 @@ import { EditorView } from "@codemirror/view";
 import { EditorState, type Text } from "@codemirror/state";
 import { getCM } from "@replit/codemirror-vim";
 import type { AIProvider, ProviderConfig } from "@/shared/stores/ai";
+import { registerEditorView } from "../editorViews";
 import type { CreateEditorExtensions } from "./useEditorExtensions";
 
 interface EditorMountContext {
@@ -86,6 +87,7 @@ export function useEditorMount({
     const view = new EditorView({ state, parent: container });
     viewRef.current = view;
     setEditorView(view);
+    const unregisterView = registerEditorView(filePath, view);
 
     const head = view.state.selection.main.head;
     const line = view.state.doc.lineAt(head);
@@ -121,6 +123,7 @@ export function useEditorMount({
         const cm = getCM(view);
         if (cm) cm.off("vim-mode-change", vimModeHandler);
       }
+      unregisterView();
       view.destroy();
       viewRef.current = null;
       setEditorView(null);

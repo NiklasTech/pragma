@@ -8,6 +8,7 @@ import { useTerminalStore } from "@/shared/stores/terminal";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { resolveDefaultTerminalPanelId } from "@/shared/lib/terminal-panels";
 import { dispatchTerminalFind, isTerminalFindFocused } from "@/shared/lib/terminal-events";
+import { openPreviewPanel } from "@/shell/layout/previewPlacement";
 import { useLayoutStore } from "@/shell/layout";
 import { resolveUiMode, useUiModeStore } from "@/shell/mode";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
@@ -189,7 +190,7 @@ export function useAppShortcutActions(): ShortcutActions {
         useLayoutStore.getState().addFloatingPanel("problems");
       },
       "view.togglePreview": () => {
-        useLayoutStore.getState().addFloatingPanel("preview");
+        openPreviewPanel(editorPanelId);
       },
       "debug.currentFile": () => {
         const debug = useDebugStore.getState();
