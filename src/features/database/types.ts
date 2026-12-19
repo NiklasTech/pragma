@@ -31,6 +31,16 @@ export interface DatabaseConnection {
   target: DatabaseTarget;
 }
 
+/** A server found in the project's `.env` files or in a running container, without its password. */
+export interface FoundServer {
+  id: string;
+  name: string;
+  /** "Docker", or the file it was found in. */
+  source: string;
+  engine: ServerTarget["engine"];
+  spec: Omit<ServerTarget, "engine">;
+}
+
 export interface DatabaseColumn {
   name: string;
   dataType: string;

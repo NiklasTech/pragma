@@ -1,6 +1,6 @@
 use crate::modules::database::{
-    self, Assignment, Change, ConnectionInfo, ConnectionSpec, Filter, Page, PageRequest, Schema,
-    StatementResult, TableDetails,
+    self, Assignment, Change, ConnectionInfo, ConnectionSpec, Filter, FoundServer, Page,
+    PageRequest, Schema, StatementResult, TableDetails,
 };
 
 #[tauri::command]
@@ -122,6 +122,22 @@ pub async fn database_close_console(
 ) -> Result<(), String> {
     database::close_console(&connection_id, &console_id).await;
     Ok(())
+}
+
+/// Servers in the project's `.env` files and in running containers, without passwords.
+#[tauri::command]
+pub async fn database_find_servers(root_path: String) -> Result<Vec<FoundServer>, String> {
+    database::servers(&root_path).await
+}
+
+/// Saves the password of a found server in the keychain for a connection.
+#[tauri::command]
+pub async fn database_adopt_password(
+    connection_id: String,
+    root_path: String,
+    found_id: String,
+) -> Result<(), String> {
+    database::adopt_password(&connection_id, &root_path, &found_id).await
 }
 
 #[tauri::command]

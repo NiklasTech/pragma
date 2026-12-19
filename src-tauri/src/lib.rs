@@ -464,6 +464,8 @@ pub fn run() {
             commands::database::database_cancel,
             commands::database::database_close_console,
             commands::database::database_find_files,
+            commands::database::database_find_servers,
+            commands::database::database_adopt_password,
             commands::docker::docker_list_containers,
             commands::docker_logs::docker_container_logs,
             commands::docker::docker_start_container,
