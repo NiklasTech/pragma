@@ -15,6 +15,7 @@ import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
 import { useLayoutStore } from "@/shell/layout/store";
 import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
+import { DatabaseTabIcon } from "@/features/database/components/DatabaseTabIcon";
 import { EditorTabActions } from "./EditorTabActions";
 import { useActiveTabInView } from "./useActiveTabInView";
 import { middleClickToClose } from "@/shared/lib/middleClick";
@@ -181,6 +182,8 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
                   <GitDiff size={14} className="shrink-0 text-status-success" />
                 ) : tab.kind === "history" ? (
                   <GitCommit size={14} className="shrink-0 text-primary" />
+                ) : tab.kind === "database" ? (
+                  <DatabaseTabIcon view={tab.view} />
                 ) : (
                   <img src={fileIconPath ?? undefined} alt="" className="size-3.5 shrink-0" />
                 )}

@@ -1,3 +1,5 @@
+import { isDatabasePath, openSqliteFile } from "@/features/database/openDatabase";
+import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useEditorStore, type PreviewTab } from "@/shared/stores/editor";
 
 const IMAGE_EXTENSIONS = new Set([
@@ -48,10 +50,15 @@ export function openPreviewTab(
   });
 }
 
-/// Opens images as previews and other binary files as placeholders; false for text files.
+/// Opens images as previews, databases in the database viewer and other binary files as
+/// placeholders; false for text files.
 export function openNonTextFile(path: string, panelId: string | null, err?: unknown): boolean {
   if (isImagePath(path)) {
     openPreviewTab(path, "image", panelId);
+    return true;
+  }
+  if (isDatabasePath(path)) {
+    openSqliteFile(useFileExplorerStore.getState().rootPath ?? "", path, panelId);
     return true;
   }
   if (err !== undefined && isBinaryFileError(err)) {

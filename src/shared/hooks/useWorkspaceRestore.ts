@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { useEditorStore, type FileTab } from "@/shared/stores/editor";
+import { useEditorStore, type DatabaseTab, type FileTab } from "@/shared/stores/editor";
+import { openDatabaseTab } from "@/features/database/openDatabase";
 import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { detectLanguage } from "@/shared/lib/language";
@@ -76,14 +77,21 @@ export function useWorkspaceRestore(): void {
         }
       }
 
-      // Restore previously opened file tabs.
-      const persistedTabs = editor.tabs.filter((t): t is FileTab => t.kind === "file");
+      // Restore previously opened files and databases.
+      const persistedTabs = editor.tabs.filter(
+        (t): t is FileTab | DatabaseTab => t.kind === "file" || t.kind === "database",
+      );
       const targetActiveId = editor.activeTabId;
       if (persistedTabs.length > 0) {
         // Clear stale (content-stripped) tabs and reopen from disk.
         useEditorStore.setState({ tabs: [], tabStates: [], activeTabId: null, activeTabIds: {} });
         const openedIds = new Set<string>();
         for (const tab of persistedTabs) {
+          if (tab.kind === "database") {
+            openDatabaseTab(tab, null);
+            openedIds.add(tab.id);
+            continue;
+          }
           if (openedIds.has(tab.path)) continue;
           try {
             const result = await invoke<FileReadResult>("read_text_file", {

@@ -5,6 +5,11 @@ import { Suspense, lazy } from "react";
 import { FileExplorer } from "@/features/sidebar/components/FileExplorer";
 import { ViewShelf } from "./ViewShelf";
 
+const DatabasePanel = lazy(() =>
+  import("@/features/database/components/DatabasePanel").then((m) => ({
+    default: m.DatabasePanel,
+  })),
+);
 const DockerPanel = lazy(() =>
   import("@/features/sidebar/components/DockerPanel").then((m) => ({ default: m.DockerPanel })),
 );
@@ -44,6 +49,8 @@ function SidebarViewContent({ tab }: { tab: SidebarTab }) {
       return <GitGraph />;
     case "git-status":
       return <GitStatus />;
+    case "database":
+      return <DatabasePanel />;
     case "docker":
       return <DockerPanel />;
     case "processes":

@@ -11,6 +11,7 @@ pub mod claude_resume;
 pub mod cli;
 pub mod cli_accounts;
 pub mod context;
+pub mod database;
 pub mod docker;
 pub mod docker_compose_service;
 pub mod docker_details;

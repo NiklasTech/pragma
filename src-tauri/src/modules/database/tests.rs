@@ -1,0 +1,269 @@
+use std::time::{Duration, Instant};
+
+use super::*;
+
+const SETUP: &[&str] = &[
+    "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, score REAL, note TEXT DEFAULT 'none', photo BLOB)",
+    "CREATE TABLE \"odd \"\"name\" (a INTEGER, b TEXT, PRIMARY KEY (b, a))",
+    "CREATE TABLE posts (id INTEGER PRIMARY KEY, author INTEGER REFERENCES users(id) ON DELETE CASCADE)",
+    "CREATE UNIQUE INDEX users_name ON users (name)",
+    "CREATE VIEW names AS SELECT name FROM users",
+    "INSERT INTO users (id, name, score, photo) VALUES (1, 'Ada', 1.5, x'00ff'), (2, '50% off', NULL, NULL), (9007199254740993, 'Big', 3, NULL)",
+];
+
+fn run<F: std::future::Future<Output = ()>>(test: F) {
+    tauri::async_runtime::block_on(test);
+}
+
+fn sql(text: &str) -> Vec<String> {
+    vec![text.to_string()]
+}
+
+async fn open(id: &str, read_only: bool) -> tempfile::TempDir {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("test.db");
+    std::fs::write(&path, "").unwrap();
+    let path = path.to_string_lossy().into_owned();
+    let spec = |read_only| ConnectionSpec::Sqlite {
+        path: path.clone(),
+        read_only,
+    };
+    connect(id, spec(false)).await.unwrap();
+    let setup: Vec<String> = SETUP.iter().map(|part| part.to_string()).collect();
+    let results = super::run(id, "setup", &setup, 10).await.unwrap();
+    assert!(
+        results.iter().all(|result| result.error.is_none()),
+        "{results:?}"
+    );
+    if read_only {
+        connect(id, spec(true)).await.unwrap();
+    }
+    folder
+}
+
+fn filter(column: &str, op: FilterOp, value: &str) -> Filter {
+    Filter {
+        column: column.into(),
+        op,
+        value: value.into(),
+    }
+}
+
+#[test]
+fn describes_tables_views_keys_and_indexes() {
+    run(async {
+        let _folder = open("describe", false).await;
+        let schemas = schemas("describe").await.unwrap();
+        let names: Vec<_> = schemas[0]
+            .tables
+            .iter()
+            .map(|table| (table.name.as_str(), table.kind))
+            .collect();
+        assert_eq!(
+            names,
+            [
+                ("names", TableKind::View),
+                ("odd \"name", TableKind::Table),
+                ("posts", TableKind::Table),
+                ("users", TableKind::Table)
+            ]
+        );
+        let odd = &schemas[0].tables[1];
+        let keys: Vec<_> = odd
+            .columns
+            .iter()
+            .map(|column| column.primary_key)
+            .collect();
+        assert_eq!(keys, [Some(2), Some(1)]);
+
+        let users = table_details("describe", "users").await.unwrap();
+        assert!(users.indexes[0].unique);
+        assert_eq!(users.indexes[0].columns, ["name"]);
+        assert!(users.ddl.contains("CREATE UNIQUE INDEX users_name"));
+        let posts = table_details("describe", "posts").await.unwrap();
+        assert_eq!(posts.foreign_keys[0].target_table, "users");
+        assert_eq!(posts.foreign_keys[0].on_delete, "CASCADE");
+        assert!(table_details("describe", "missing").await.is_err());
+        disconnect("describe").await;
+        assert!(super::schemas("describe").await.is_err());
+    });
+}
+
+#[test]
+fn reads_pages_with_sort_and_filters() {
+    run(async {
+        let _folder = open("pages", false).await;
+        let request = |limit, filters| PageRequest {
+            limit,
+            filters,
+            sort: vec![Sort {
+                column: "id".into(),
+                descending: true,
+            }],
+            ..PageRequest::default()
+        };
+        let page = rows("pages", "users", request(2, vec![])).await.unwrap();
+        assert!(page.has_more);
+        // Too large for a JavaScript number, so it arrives as text with all its digits.
+        assert_eq!(page.rows[0][0], Cell::Text("9007199254740993".into()));
+        assert_eq!(page.rows[1][2], Cell::Null);
+
+        let found = |op, column: &str, value: &str| {
+            let filters = vec![filter(column, op, value)];
+            async move { count("pages", "users", &filters).await.unwrap() }
+        };
+        assert_eq!(found(FilterOp::Contains, "name", "0%").await, 1);
+        assert_eq!(found(FilterOp::Contains, "name", "%").await, 1);
+        assert_eq!(found(FilterOp::Greater, "id", "1").await, 2);
+        assert_eq!(found(FilterOp::IsNull, "score", "").await, 1);
+        assert_eq!(found(FilterOp::NotEquals, "score", "3").await, 2);
+
+        let odd = rows("pages", "odd \"name", request_all()).await.unwrap();
+        assert_eq!(odd.columns, ["a", "b"]);
+        let injected = vec![filter("name\" = '' OR 1=1 --", FilterOp::Equals, "")];
+        assert!(rows("pages", "users", request(5, injected)).await.is_err());
+        disconnect("pages").await;
+    });
+}
+
+fn request_all() -> PageRequest {
+    PageRequest {
+        limit: 100,
+        ..PageRequest::default()
+    }
+}
+
+#[test]
+fn runs_statements_until_one_fails() {
+    run(async {
+        let _folder = open("console", false).await;
+        let statements = [
+            "UPDATE users SET note = 'x' WHERE id < 3",
+            "SELECT id, photo FROM users",
+            "SELECT id FROM users WHERE id = -1",
+            "SELECT missing FROM users",
+            "DELETE FROM users",
+        ]
+        .map(String::from);
+        let results = super::run("console", "one", &statements, 2).await.unwrap();
+        assert_eq!(results.len(), 4);
+        assert_eq!(results[0].affected, Some(2));
+        assert!(results[1].truncated && results[1].affected.is_none());
+        assert_eq!(results[1].rows[0][1], Cell::blob(&[0, 255]));
+        assert_eq!(results[2].columns, ["id"]);
+        assert!(results[3]
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("no such column"));
+        assert_eq!(count("console", "users", &[]).await.unwrap(), 3);
+        disconnect("console").await;
+    });
+}
+
+#[test]
+fn a_console_keeps_its_transaction_and_rolls_back_when_closed() {
+    run(async {
+        let _folder = open("transaction", false).await;
+        super::run("transaction", "one", &sql("BEGIN"), 10)
+            .await
+            .unwrap();
+        super::run("transaction", "one", &sql("DELETE FROM users"), 10)
+            .await
+            .unwrap();
+        let inside = super::run("transaction", "one", &sql("SELECT * FROM users"), 10)
+            .await
+            .unwrap();
+        assert!(inside[0].rows.is_empty());
+        assert_eq!(count("transaction", "users", &[]).await.unwrap(), 3);
+        close_console("transaction", "one").await;
+        let after = super::run("transaction", "two", &sql("SELECT * FROM users"), 10)
+            .await
+            .unwrap();
+        assert_eq!(after[0].rows.len(), 3);
+        disconnect("transaction").await;
+    });
+}
+
+#[test]
+fn a_long_query_can_be_canceled() {
+    run(async {
+        let _folder = open("cancel", false).await;
+        let endless = sql("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT count(*) FROM n");
+        let started = Instant::now();
+        let (results, ()) = tokio::join!(super::run("cancel", "one", &endless, 10), async {
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            assert!(super::run("cancel", "one", &sql("SELECT 1"), 1)
+                .await
+                .is_err());
+            cancel("cancel", "one").await.unwrap();
+        });
+        assert_eq!(results.unwrap()[0].error.as_deref(), Some("Canceled"));
+        assert!(started.elapsed() < Duration::from_secs(5));
+        // The console works on afterwards.
+        let next = super::run("cancel", "one", &sql("SELECT 1"), 1)
+            .await
+            .unwrap();
+        assert!(next[0].error.is_none());
+        disconnect("cancel").await;
+    });
+}
+
+#[test]
+fn read_only_refuses_changes() {
+    run(async {
+        let _folder = open("readonly", true).await;
+        let results = super::run("readonly", "one", &sql("DELETE FROM users"), 10)
+            .await
+            .unwrap();
+        assert!(results[0].error.as_deref().unwrap().contains("readonly"));
+        assert_eq!(count("readonly", "users", &[]).await.unwrap(), 3);
+        disconnect("readonly").await;
+    });
+}
+
+#[test]
+fn refuses_files_that_are_no_database() {
+    run(async {
+        let folder = tempfile::tempdir().unwrap();
+        let text = folder.path().join("notes.db");
+        std::fs::write(&text, "this is only a text file").unwrap();
+        let spec = |path: &std::path::Path| ConnectionSpec::Sqlite {
+            path: path.to_string_lossy().into_owned(),
+            read_only: false,
+        };
+        assert!(connect("text", spec(&text))
+            .await
+            .unwrap_err()
+            .contains("not a SQLite database"));
+        let missing = folder.path().join("missing.db");
+        assert!(connect("missing", spec(&missing)).await.is_err());
+        assert!(!missing.exists());
+    });
+}
+
+#[test]
+fn long_text_is_cut_at_a_character() {
+    let Cell::Partial { preview, size, .. } = Cell::text("ä".repeat(40_000) + "x") else {
+        panic!("expected a cut value");
+    };
+    assert_eq!(size, 80_001);
+    assert_eq!(preview.len(), 64 * 1024);
+}
+
+#[test]
+fn finds_databases_in_a_project_but_not_in_dependencies() {
+    let folder = tempfile::tempdir().unwrap();
+    let write = |path: &str, content: &[u8]| {
+        let path = folder.path().join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, content).unwrap();
+    };
+    write(".gitignore", b"*.db");
+    write("data/app.db", b"SQLite format 3\0rest");
+    write("data/Thumbs.db", b"something else entirely");
+    write("node_modules/x/cache.sqlite", b"SQLite format 3\0rest");
+    let files = sqlite_files(&folder.path().to_string_lossy()).unwrap();
+    assert_eq!(files.len(), 1);
+    assert!(files[0].ends_with("app.db"));
+}

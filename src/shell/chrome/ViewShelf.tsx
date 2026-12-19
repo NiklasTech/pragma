@@ -44,10 +44,15 @@ export function ViewShelf() {
               aria-pressed={active}
               onClick={() => (view.id === "git" ? showHistory() : setSidebarTab(view.id))}
               title={view.label}
-              className={cn("px-1.5 font-normal", active && "bg-bg-active text-fg-default")}
+              className={cn(
+                "px-1.5 font-normal",
+                active && "min-w-0 shrink bg-bg-active text-fg-default",
+              )}
             >
               <view.icon size={ICON_SIZE.sm} weight={active ? "fill" : "regular"} />
-              <span className={cn("@max-[240px]:hidden", !active && "@max-[372px]:hidden")}>
+              <span
+                className={cn("truncate @max-[240px]:hidden", !active && "@max-[372px]:hidden")}
+              >
                 {view.label}
               </span>
             </Button>

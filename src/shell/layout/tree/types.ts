@@ -5,6 +5,7 @@ export type SidebarTab =
   | "search"
   | "git"
   | "git-status"
+  | "database"
   | "docker"
   | "processes"
   | "debug"
