@@ -60,7 +60,7 @@ export function currentBrowserPage(): { leafId: string; url: string } {
 /// Screenshots the page in the browser pane once it has loaded.
 export async function runBrowserScreenshotTool(): Promise<ToolImageOutput> {
   const page = currentBrowserPage();
-  const { frame, waited } = await loadedBrowserFrame(page.leafId, page.url);
+  const { frame, waited } = await loadedBrowserFrame(page.leafId);
   if (waited) await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
   const image = await captureFrame(frame);
   return { text: `Screenshot of ${page.url} in the browser pane.`, images: [image] };
@@ -69,6 +69,6 @@ export async function runBrowserScreenshotTool(): Promise<ToolImageOutput> {
 /// Reads the console entries the page in the browser pane recorded since it loaded.
 export async function runBrowserConsoleTool(input: unknown): Promise<string> {
   const page = currentBrowserPage();
-  const { frame } = await loadedBrowserFrame(page.leafId, page.url);
+  const { frame } = await loadedBrowserFrame(page.leafId);
   return formatConsole(await requestFrameConsole(frame), readLimitInput(input));
 }

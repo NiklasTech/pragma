@@ -1,130 +1,118 @@
 //! The smallest HTTP/1.1 that a browser needs to load a page and its files: GET and HEAD, one
-//! request per connection, no directory listings.
+//! request per connection.
 
-use std::collections::HashMap;
-use std::path::{Component, Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::path::Path;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
-
-use super::Content;
+use tokio::net::TcpStream;
 
 const MAX_HEAD_BYTES: usize = 16 * 1024;
-const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 
-pub(super) async fn serve(listener: TcpListener, content: Arc<Mutex<Content>>) {
-    loop {
-        let Ok((stream, _)) = listener.accept().await else {
-            continue;
-        };
-        let content = Arc::clone(&content);
-        tauri::async_runtime::spawn(async move {
-            let _ = handle(stream, content).await;
-        });
+pub(super) const TEXT: &str = "text/plain; charset=utf-8";
+pub(super) const HTML: &str = "text/html; charset=utf-8";
+
+pub(super) struct Request {
+    pub method: String,
+    /// The path as it was asked for, without query and fragment; still percent-encoded.
+    pub path: String,
+    headers: Vec<(String, String)>,
+}
+
+impl Request {
+    /// Reads the request's head; `None` when the connection ended or sent too much.
+    pub async fn read(stream: &mut TcpStream) -> std::io::Result<Option<Self>> {
+        let mut head = Vec::new();
+        let mut buf = [0u8; 4096];
+        while !head.windows(4).any(|w| w == b"\r\n\r\n") {
+            let n = stream.read(&mut buf).await?;
+            if n == 0 || head.len() > MAX_HEAD_BYTES {
+                return Ok(None);
+            }
+            head.extend_from_slice(&buf[..n]);
+        }
+        Ok(Self::parse(&String::from_utf8_lossy(&head)))
+    }
+
+    pub fn parse(head: &str) -> Option<Self> {
+        let mut lines = head.lines();
+        let mut first = lines.next()?.split(' ');
+        let method = first.next()?.to_string();
+        let path = first.next()?.split(['?', '#']).next()?.to_string();
+        let headers = lines
+            .take_while(|line| !line.is_empty())
+            .filter_map(|line| line.split_once(':'))
+            .map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim().to_string()))
+            .collect();
+        Some(Self {
+            method,
+            path,
+            headers,
+        })
+    }
+
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
+    }
+
+    pub fn is_read(&self) -> bool {
+        self.method == "GET" || self.method == "HEAD"
     }
 }
 
-async fn handle(mut stream: TcpStream, content: Arc<Mutex<Content>>) -> std::io::Result<()> {
-    let mut head = Vec::new();
-    let mut buf = [0u8; 4096];
-    while !head.windows(4).any(|w| w == b"\r\n\r\n") {
-        let n = stream.read(&mut buf).await?;
-        if n == 0 || head.len() > MAX_HEAD_BYTES {
-            return Ok(());
-        }
-        head.extend_from_slice(&buf[..n]);
+fn reason(status: u16) -> &'static str {
+    match status {
+        200 => "OK",
+        206 => "Partial Content",
+        301 => "Moved Permanently",
+        403 => "Forbidden",
+        404 => "Not Found",
+        416 => "Range Not Satisfiable",
+        _ => "Method Not Allowed",
     }
-    let head = String::from_utf8_lossy(&head);
-    let mut parts = head.lines().next().unwrap_or_default().split(' ');
-    let method = parts.next().unwrap_or_default();
-    let target = parts.next().unwrap_or_default();
+}
 
-    let response = if method != "GET" && method != "HEAD" {
-        respond(
-            405,
-            "text/plain; charset=utf-8",
-            b"Method not allowed".to_vec(),
-        )
-    } else {
-        let (document, resolved) = {
-            let content = content.lock().map_err(|_| std::io::Error::other("lock"))?;
-            (document(&content, target), resolve(&content.roots, target))
-        };
-        match (document, resolved) {
-            (Some(html), _) => respond(200, "text/html; charset=utf-8", html.into_bytes()),
-            (None, Some(file)) => match read_file(&file).await {
-                Some(body) => respond(200, content_type(&file), body),
-                None => respond(404, "text/plain; charset=utf-8", b"Not found".to_vec()),
-            },
-            (None, None) => respond(404, "text/plain; charset=utf-8", b"Not found".to_vec()),
-        }
-    };
-    let (header, body) = response;
-    if method == "HEAD" {
-        stream.write_all(header.as_bytes()).await?;
-    } else {
-        stream.write_all(header.as_bytes()).await?;
-        stream.write_all(&body).await?;
+/// Writes the response's head; `extra` headers come before the fixed ones.
+pub(super) async fn send_head(
+    stream: &mut TcpStream,
+    status: u16,
+    content_type: &str,
+    length: Option<u64>,
+    extra: &[(&str, String)],
+) -> std::io::Result<()> {
+    let mut head = format!(
+        "HTTP/1.1 {status} {}\r\nContent-Type: {content_type}\r\n",
+        reason(status)
+    );
+    if let Some(length) = length {
+        head.push_str(&format!("Content-Length: {length}\r\n"));
+    }
+    for (name, value) in extra {
+        head.push_str(&format!("{name}: {value}\r\n"));
+    }
+    head.push_str(
+        "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
+    );
+    stream.write_all(head.as_bytes()).await
+}
+
+pub(super) async fn send(
+    stream: &mut TcpStream,
+    request: &Request,
+    status: u16,
+    content_type: &str,
+    body: &[u8],
+) -> std::io::Result<()> {
+    send_head(stream, status, content_type, Some(body.len() as u64), &[]).await?;
+    if request.method != "HEAD" {
+        stream.write_all(body).await?;
     }
     stream.shutdown().await
 }
 
-fn respond(status: u16, content_type: &str, body: Vec<u8>) -> (String, Vec<u8>) {
-    let reason = match status {
-        200 => "OK",
-        404 => "Not Found",
-        _ => "Method Not Allowed",
-    };
-    let header = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
-        body.len()
-    );
-    (header, body)
-}
-
-async fn read_file(path: &Path) -> Option<Vec<u8>> {
-    let meta = tokio::fs::metadata(path).await.ok()?;
-    if !meta.is_file() || meta.len() > MAX_FILE_BYTES {
-        return None;
-    }
-    tokio::fs::read(path).await.ok()
-}
-
-/// The page Pragma made under this token, if there is one.
-fn document(content: &Content, target: &str) -> Option<String> {
-    let token = target.split(['?', '#']).next()?.strip_prefix('/')?;
-    content
-        .documents
-        .iter()
-        .find(|(id, _)| id == token)
-        .map(|(_, html)| html.clone())
-}
-
-/// The file a request asks for: `/<token>/<path>` inside the token's folder, a folder's
-/// `index.html`, and nothing that leaves the folder, also not through a symlink.
-pub(super) fn resolve(roots: &HashMap<String, PathBuf>, target: &str) -> Option<PathBuf> {
-    let path = target.split(['?', '#']).next()?;
-    let rest = path.strip_prefix('/')?;
-    let (token, relative) = rest.split_once('/').unwrap_or((rest, ""));
-    let root = roots.get(token)?;
-    let decoded = decode(relative)?;
-    let relative = Path::new(&decoded);
-    if relative
-        .components()
-        .any(|part| !matches!(part, Component::Normal(_)))
-    {
-        return None;
-    }
-    let mut file = root.join(relative);
-    if file.is_dir() {
-        file = file.join("index.html");
-    }
-    let file = std::fs::canonicalize(file).ok()?;
-    file.starts_with(root).then_some(file)
-}
-
-fn decode(text: &str) -> Option<String> {
+pub(super) fn decode(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -153,16 +141,26 @@ pub(super) fn encode_segment(segment: &str) -> String {
         .collect()
 }
 
-fn content_type(path: &Path) -> &'static str {
+pub(super) fn escape_html(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+pub(super) const UNKNOWN_TYPE: &str = "application/octet-stream";
+
+pub(super) fn content_type(path: &Path) -> &'static str {
     let ext = path
         .extension()
         .map(|e| e.to_string_lossy().to_ascii_lowercase())
         .unwrap_or_default();
     match ext.as_str() {
-        "html" | "htm" => "text/html; charset=utf-8",
+        "html" | "htm" => HTML,
         "css" => "text/css; charset=utf-8",
         "js" | "mjs" | "cjs" => "text/javascript; charset=utf-8",
         "json" | "map" => "application/json; charset=utf-8",
+        "webmanifest" => "application/manifest+json; charset=utf-8",
         "svg" => "image/svg+xml",
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
@@ -175,12 +173,16 @@ fn content_type(path: &Path) -> &'static str {
         "ttf" => "font/ttf",
         "otf" => "font/otf",
         "wasm" => "application/wasm",
-        "mp4" => "video/mp4",
+        "mp4" | "m4v" => "video/mp4",
+        "mov" => "video/quicktime",
         "webm" => "video/webm",
         "mp3" => "audio/mpeg",
+        "m4a" => "audio/mp4",
+        "ogg" => "audio/ogg",
         "wav" => "audio/wav",
+        "pdf" => "application/pdf",
         "xml" => "application/xml; charset=utf-8",
-        "txt" | "md" | "markdown" | "csv" => "text/plain; charset=utf-8",
-        _ => "application/octet-stream",
+        "txt" | "md" | "markdown" | "csv" => TEXT,
+        _ => UNKNOWN_TYPE,
     }
 }

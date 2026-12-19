@@ -101,6 +101,25 @@
     );
   });
 
+  // Keeps the pane's address bar in step with the page: links, routers and redirects.
+  const tell = (replace) => {
+    window.parent.postMessage(
+      { type: "pragma:browser-location", url: location.href, replace },
+      "*",
+    );
+  };
+  for (const name of ["pushState", "replaceState"]) {
+    const original = history[name];
+    history[name] = function (...args) {
+      const result = original.apply(this, args);
+      tell(name === "replaceState");
+      return result;
+    };
+  }
+  window.addEventListener("popstate", () => tell(false));
+  window.addEventListener("hashchange", () => tell(false));
+  window.addEventListener("pageshow", () => tell(false));
+
   const MAX_READ = 40000;
   const MAX_LABEL = 80;
   const CONTROLS =

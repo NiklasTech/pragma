@@ -33,6 +33,7 @@ Paths are absolute or relative to the session's working folder (its worktree, el
 | `agent_browser_screenshot` |                                                    | Screenshot of the browser pane as an image                                                           |
 | `agent_browser_console`    | `limit?`                                           | Recent console messages, errors and failed requests of the page                                      |
 | `browser_navigate`         | `url?`, `action?`                                  | Opens a URL in the browser pane, or goes back, forward or reloads                                    |
+| `live_server_open`         | `path?`                                            | Serves an HTML file or folder on the live server, opens it and returns its URL and load errors       |
 | `browser_read`             |                                                    | Title, URL, visible text and the shown links, buttons and fields of the page                         |
 | `browser_click`            | `selector?`, `text?`                               | Clicks the element matched by CSS selector or by its visible label                                   |
 | `browser_type`             | `selector?`, `text?`, `value`, `submit?`           | Sets a field's value (also in React apps), optionally presses Enter and submits the form             |

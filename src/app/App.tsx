@@ -48,6 +48,7 @@ import { useLspSymbolCommands } from "./useLspSymbolCommands";
 import { useGitPaletteCommands } from "./useGitPaletteCommands";
 import { useAgentPaletteCommands } from "./useAgentPaletteCommands";
 import { useThemePaletteCommand } from "./useThemePaletteCommand";
+import { useLiveServerPaletteCommands } from "./useLiveServerPaletteCommands";
 import { useRunPaletteCommands } from "./useRunPaletteCommands";
 import { useRecentFolderPaletteCommand } from "./useRecentFolderPaletteCommand";
 import { useRepositoryPaletteCommands } from "./useRepositoryPaletteCommands";
@@ -110,6 +111,7 @@ export default function App() {
   useAgentPaletteCommands();
   useThemePaletteCommand();
   useRunPaletteCommands();
+  useLiveServerPaletteCommands();
   useRecentFolderPaletteCommand();
   useRepositoryPaletteCommands();
   useEffect(() => startLspDidCloseWatcher(), []);

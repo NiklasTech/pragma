@@ -22,6 +22,7 @@ const LABELS: Record<string, { label: string; detailKey?: string }> = {
   task_create: { label: "Add task", detailKey: "title" },
   task_update: { label: "Update task", detailKey: "task" },
   browser_navigate: { label: "Navigate browser", detailKey: "url" },
+  live_server_open: { label: "Open live server", detailKey: "path" },
   browser_read: { label: "Read page" },
   browser_click: { label: "Click in browser", detailKey: "text" },
   browser_type: { label: "Type in browser", detailKey: "text" },
