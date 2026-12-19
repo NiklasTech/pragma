@@ -12,7 +12,8 @@ use sqlx::{
 };
 
 use super::consoles::{changes_rows, reads_rows, transaction_after, Consoles, RunStatement};
-use super::filters::{conditions, order_by, Dialect};
+use super::edits::{self, Assignment, Change};
+use super::filters::{conditions, find, order_by, Dialect};
 use super::{
     message, reach, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, ServerSpec,
     StatementResult, Table, TableDetails, TableKind, Tls, CONNECT_TIMEOUT, IDLE_TIMEOUT, MAX_ROWS,
@@ -103,7 +104,7 @@ fn qualified(schema: &str, table: &str) -> String {
     format!("{}.{}", DIALECT.quote(schema), DIALECT.quote(table))
 }
 
-fn bind(values: Vec<String>) -> Result<PgArguments, String> {
+fn bind(values: Vec<Option<String>>) -> Result<PgArguments, String> {
     let mut arguments = PgArguments::default();
     for value in values {
         arguments.add(value).map_err(|error| error.to_string())?;
@@ -432,6 +433,57 @@ impl Postgres {
             .await
             .map_err(message)?;
         Ok(u64::try_from(count).unwrap_or_default())
+    }
+
+    pub async fn preview(
+        &self,
+        schema: &str,
+        table: &str,
+        changes: &[Change],
+    ) -> Result<Vec<String>, String> {
+        let columns = self.existing(schema, table).await?.columns;
+        edits::preview(DIALECT, &qualified(schema, table), &columns, changes)
+    }
+
+    pub async fn apply(&self, schema: &str, table: &str, changes: &[Change]) -> Result<(), String> {
+        let columns = self.existing(schema, table).await?.columns;
+        let name = qualified(schema, table);
+        // Dropped without a commit, the transaction is rolled back.
+        let mut transaction = self.pool.begin().await.map_err(message)?;
+        for change in changes {
+            let edit = edits::statement(DIALECT, &name, &columns, change, false)?;
+            let done = sqlx::query_with(AssertSqlSafe(edit.sql), bind(edit.values)?)
+                .execute(&mut *transaction)
+                .await
+                .map_err(message)?;
+            edits::check_affected(change, done.rows_affected())?;
+        }
+        transaction.commit().await.map_err(message)
+    }
+
+    pub async fn value(
+        &self,
+        schema: &str,
+        table: &str,
+        key: &[Assignment],
+        column: &str,
+    ) -> Result<Option<String>, String> {
+        let columns = self.existing(schema, table).await?.columns;
+        let column = find(&columns, column)?;
+        let mut values = Vec::new();
+        let condition = edits::key_condition(DIALECT, &columns, key, |value| {
+            values.push(value.clone());
+            DIALECT.placeholder(values.len())
+        })?;
+        let sql = format!(
+            "SELECT {} FROM {} WHERE {condition}",
+            DIALECT.as_text(&DIALECT.quote(&column.name)),
+            qualified(schema, table)
+        );
+        sqlx::query_scalar_with(AssertSqlSafe(sql), bind(values)?)
+            .fetch_one(&self.pool)
+            .await
+            .map_err(message)
     }
 
     pub async fn run(

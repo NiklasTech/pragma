@@ -15,7 +15,8 @@ use sqlx::{
 };
 
 use super::consoles::{changes_rows, Console, Consoles, RunStatement};
-use super::filters::{conditions, order_by, Dialect};
+use super::edits::{self, Assignment, Change};
+use super::filters::{conditions, find, order_by, Dialect};
 use super::{
     message, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, StatementResult,
     Table, TableDetails, TableKind, IDLE_TIMEOUT, MAX_ROWS,
@@ -73,7 +74,7 @@ fn cells(row: &SqliteRow) -> Result<Vec<Cell>, sqlx::Error> {
     (0..row.len()).map(|index| cell(row, index)).collect()
 }
 
-fn bind(values: Vec<String>) -> Result<SqliteArguments, String> {
+fn bind(values: Vec<Option<String>>) -> Result<SqliteArguments, String> {
     use sqlx::Arguments;
     let mut arguments = SqliteArguments::default();
     for value in values {
@@ -312,6 +313,62 @@ impl Sqlite {
             .await
             .map_err(message)?;
         Ok(u64::try_from(count).unwrap_or_default())
+    }
+
+    pub async fn preview(
+        &self,
+        _schema: &str,
+        table: &str,
+        changes: &[Change],
+    ) -> Result<Vec<String>, String> {
+        let columns = self.existing(table).await?;
+        edits::preview(DIALECT, &DIALECT.quote(table), &columns, changes)
+    }
+
+    pub async fn apply(
+        &self,
+        _schema: &str,
+        table: &str,
+        changes: &[Change],
+    ) -> Result<(), String> {
+        let columns = self.existing(table).await?;
+        let name = DIALECT.quote(table);
+        // Dropped without a commit, the transaction is rolled back.
+        let mut transaction = self.pool.begin().await.map_err(message)?;
+        for change in changes {
+            let edit = edits::statement(DIALECT, &name, &columns, change, false)?;
+            let done = sqlx::query_with(AssertSqlSafe(edit.sql), bind(edit.values)?)
+                .execute(&mut *transaction)
+                .await
+                .map_err(message)?;
+            edits::check_affected(change, done.rows_affected())?;
+        }
+        transaction.commit().await.map_err(message)
+    }
+
+    pub async fn value(
+        &self,
+        _schema: &str,
+        table: &str,
+        key: &[Assignment],
+        column: &str,
+    ) -> Result<Option<String>, String> {
+        let columns = self.existing(table).await?;
+        let column = find(&columns, column)?;
+        let mut values = Vec::new();
+        let condition = edits::key_condition(DIALECT, &columns, key, |value| {
+            values.push(value.clone());
+            DIALECT.placeholder(values.len())
+        })?;
+        let sql = format!(
+            "SELECT {} FROM {} WHERE {condition}",
+            DIALECT.as_text(&DIALECT.quote(&column.name)),
+            DIALECT.quote(table)
+        );
+        sqlx::query_scalar_with(AssertSqlSafe(sql), bind(values)?)
+            .fetch_one(&self.pool)
+            .await
+            .map_err(message)
     }
 
     async fn open_console(&self, id: &str) -> Result<Arc<Console<SqliteConnection>>, String> {

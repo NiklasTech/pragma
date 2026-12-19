@@ -135,6 +135,7 @@ fn check(variable: &str, engine: Engine) {
         reads(&server).await;
         filters(&server).await;
         runs(&server).await;
+        edits(&server).await;
         keeps_transactions(&server).await;
         cuts_and_cancels(&server).await;
         refuses(&server).await;
@@ -289,6 +290,110 @@ async fn runs(server: &Server) {
     server
         .run("errors", &["UPDATE users SET score = NULL WHERE id = 2"], 1)
         .await;
+}
+
+fn part(column: &str, value: Option<&str>) -> Assignment {
+    Assignment {
+        column: column.into(),
+        value: value.map(str::to_string),
+    }
+}
+
+async fn edits(server: &Server) {
+    let key = |id| vec![part("id", Some(id))];
+    let name = match server.engine {
+        Engine::Postgres => "it's \\ Grace",
+        Engine::MySql => "it's \\ Grace",
+    };
+    let apply = |changes: Vec<Change>| async move {
+        apply(&server.id, &server.schema, "users", &changes).await
+    };
+    let changes = vec![
+        Change::Insert {
+            values: vec![
+                part("id", Some("77")),
+                part("name", Some(name)),
+                part("score", Some("2.5")),
+                part("settings", Some("[1]")),
+                part("code", None),
+            ],
+        },
+        Change::Update {
+            key: key("9007199254740993"),
+            set: vec![
+                part("name", Some("Bigger")),
+                part("price", Some("0.12345")),
+                part("created", Some("2026-05-06 07:08:09")),
+            ],
+        },
+    ];
+    let shown = preview(&server.id, &server.schema, "users", &changes)
+        .await
+        .unwrap();
+    assert!(
+        shown[0].contains("it''s") && shown[1].contains("'Bigger'"),
+        "{shown:?}"
+    );
+    apply(changes).await.unwrap();
+    assert_eq!(server.found("name", FilterOp::Equals, name).await, 1);
+    assert_eq!(server.found("name", FilterOp::Equals, "Bigger").await, 1);
+    assert_eq!(server.found("price", FilterOp::Equals, "0.12345").await, 1);
+
+    // What is shown does the same as what runs.
+    let remove = vec![Change::Delete { key: key("77") }];
+    apply(remove.clone()).await.unwrap();
+    let again = server.run("shown", &[&shown[0]], 1).await;
+    assert_eq!(again[0].affected, Some(1), "{:?}", again[0].error);
+    assert_eq!(server.found("name", FilterOp::Equals, name).await, 1);
+    let full = value(&server.id, &server.schema, "users", &key("77"), "name").await;
+    assert_eq!(full.unwrap().as_deref(), Some(name));
+
+    // The second edit finds no row, so the first is not kept either.
+    let gone = vec![
+        Change::Update {
+            key: key("77"),
+            set: vec![part("name", Some("lost"))],
+        },
+        Change::Delete { key: key("78") },
+    ];
+    assert!(apply(gone)
+        .await
+        .unwrap_err()
+        .contains("not there any more"));
+    assert_eq!(server.found("name", FilterOp::Equals, "lost").await, 0);
+    // A neighbor that differs only in the last digit is another row.
+    assert!(apply(vec![Change::Delete {
+        key: key("9007199254740992")
+    }])
+    .await
+    .is_err());
+
+    let computed = vec![Change::Update {
+        key: key("77"),
+        set: vec![part("twice", Some("1"))],
+    }];
+    assert!(apply(computed).await.unwrap_err().contains("computed"));
+    assert!(apply(vec![Change::Delete { key: vec![] }]).await.is_err());
+    let flag = if server.engine == Engine::MySql {
+        "flags"
+    } else {
+        "active"
+    };
+    let value = if server.engine == Engine::MySql {
+        "9"
+    } else {
+        "false"
+    };
+    apply(vec![Change::Update {
+        key: key("77"),
+        set: vec![part(flag, Some(value))],
+    }])
+    .await
+    .unwrap();
+    if server.engine == Engine::MySql {
+        assert_eq!(server.found("flags", FilterOp::Equals, "9").await, 1);
+    }
+    apply(remove).await.unwrap();
 }
 
 async fn keeps_transactions(server: &Server) {

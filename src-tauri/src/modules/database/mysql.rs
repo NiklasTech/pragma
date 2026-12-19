@@ -15,7 +15,8 @@ use sqlx::{
 };
 
 use super::consoles::{changes_rows, reads_rows, Consoles, RunStatement};
-use super::filters::{conditions, order_by, Dialect};
+use super::edits::{self, Assignment, Change};
+use super::filters::{conditions, find, order_by, Dialect};
 use super::{
     message, reach, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, ServerSpec,
     StatementResult, Table, TableDetails, TableKind, Tls, CONNECT_TIMEOUT, IDLE_TIMEOUT, MAX_ROWS,
@@ -50,6 +51,8 @@ fn options(spec: &ServerSpec, password: Option<&str>) -> MySqlConnectOptions {
         .pipes_as_concat(false)
         .no_engine_substitution(false)
         .timezone(None)
+        // An edit that sets the value a row already has still counts as having found the row.
+        .found_rows(true)
         .ssl_mode(match spec.tls {
             Tls::Off => MySqlSslMode::Disabled,
             Tls::Prefer => MySqlSslMode::Preferred,
@@ -167,7 +170,7 @@ fn qualified(schema: &str, table: &str) -> String {
     format!("{}.{}", DIALECT.quote(schema), DIALECT.quote(table))
 }
 
-fn bind(values: Vec<String>) -> Result<MySqlArguments, String> {
+fn bind(values: Vec<Option<String>>) -> Result<MySqlArguments, String> {
     let mut arguments = MySqlArguments::default();
     for value in values {
         arguments.add(value).map_err(|error| error.to_string())?;
@@ -476,6 +479,59 @@ impl MySql {
             .await
             .map_err(message)?;
         Ok(u64::try_from(count).unwrap_or_default())
+    }
+
+    pub async fn preview(
+        &self,
+        schema: &str,
+        table: &str,
+        changes: &[Change],
+    ) -> Result<Vec<String>, String> {
+        let columns = self.columns(schema, table).await?;
+        edits::preview(DIALECT, &qualified(schema, table), &columns, changes)
+    }
+
+    pub async fn apply(&self, schema: &str, table: &str, changes: &[Change]) -> Result<(), String> {
+        let columns = self.columns(schema, table).await?;
+        let name = qualified(schema, table);
+        // Dropped without a commit, the transaction is rolled back.
+        let mut transaction = self.pool.begin().await.map_err(message)?;
+        for change in changes {
+            let edit = edits::statement(DIALECT, &name, &columns, change, false)?;
+            let done = sqlx::query_with(AssertSqlSafe(edit.sql), bind(edit.values)?)
+                .execute(&mut *transaction)
+                .await
+                .map_err(message)?;
+            edits::check_affected(change, done.rows_affected())?;
+        }
+        transaction.commit().await.map_err(message)
+    }
+
+    pub async fn value(
+        &self,
+        schema: &str,
+        table: &str,
+        key: &[Assignment],
+        column: &str,
+    ) -> Result<Option<String>, String> {
+        let columns = self.columns(schema, table).await?;
+        let column = find(&columns, column)?;
+        let mut values = Vec::new();
+        let condition = edits::key_condition(DIALECT, &columns, key, |value| {
+            values.push(value.clone());
+            DIALECT.placeholder(values.len())
+        })?;
+        let sql = format!(
+            "SELECT {} FROM {} WHERE {condition}",
+            DIALECT.as_text(&DIALECT.quote(&column.name)),
+            qualified(schema, table)
+        );
+        let row = sqlx::query_with(AssertSqlSafe(sql), bind(values)?)
+            .fetch_one(&self.pool)
+            .await
+            .map_err(message)?;
+        let bytes: Option<Vec<u8>> = row.try_get_unchecked(0).map_err(message)?;
+        Ok(bytes.map(|bytes| String::from_utf8_lossy(&bytes).into_owned()))
     }
 
     pub async fn run(

@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 
 import type {
+  Assignment,
+  Change,
   DatabaseConnection,
   DatabaseSchema,
   Filter,
@@ -34,6 +36,15 @@ export const databaseApi = {
     invoke<TablePage>("database_rows", { connectionId, schema, table, request }),
   count: (connectionId: string, schema: string, table: string, filters: Filter[]) =>
     invoke<number>("database_count", { connectionId, schema, table, filters }),
+  /** The statements `applyChanges` would run. */
+  previewChanges: (connectionId: string, schema: string, table: string, changes: Change[]) =>
+    invoke<string[]>("database_preview_changes", { connectionId, schema, table, changes }),
+  /** Saves all changes or none. */
+  applyChanges: (connectionId: string, schema: string, table: string, changes: Change[]) =>
+    invoke<void>("database_apply_changes", { connectionId, schema, table, changes }),
+  /** A text value in full, for cells that hold only its start. */
+  value: (connectionId: string, schema: string, table: string, key: Assignment[], column: string) =>
+    invoke<string | null>("database_value", { connectionId, schema, table, key, column }),
   run: (connectionId: string, consoleId: string, statements: string[], limit: number) =>
     invoke<StatementResult[]>("database_run", { connectionId, consoleId, statements, limit }),
   cancel: (connectionId: string, consoleId: string) =>

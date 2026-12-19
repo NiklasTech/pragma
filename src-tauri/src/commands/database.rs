@@ -1,6 +1,6 @@
 use crate::modules::database::{
-    self, ConnectionInfo, ConnectionSpec, Filter, Page, PageRequest, Schema, StatementResult,
-    TableDetails,
+    self, Assignment, Change, ConnectionInfo, ConnectionSpec, Filter, Page, PageRequest, Schema,
+    StatementResult, TableDetails,
 };
 
 #[tauri::command]
@@ -67,6 +67,37 @@ pub async fn database_count(
     filters: Vec<Filter>,
 ) -> Result<u64, String> {
     database::count(&connection_id, &schema, &table, &filters).await
+}
+
+#[tauri::command]
+pub async fn database_preview_changes(
+    connection_id: String,
+    schema: String,
+    table: String,
+    changes: Vec<Change>,
+) -> Result<Vec<String>, String> {
+    database::preview(&connection_id, &schema, &table, &changes).await
+}
+
+#[tauri::command]
+pub async fn database_apply_changes(
+    connection_id: String,
+    schema: String,
+    table: String,
+    changes: Vec<Change>,
+) -> Result<(), String> {
+    database::apply(&connection_id, &schema, &table, &changes).await
+}
+
+#[tauri::command]
+pub async fn database_value(
+    connection_id: String,
+    schema: String,
+    table: String,
+    key: Vec<Assignment>,
+    column: String,
+) -> Result<Option<String>, String> {
+    database::value(&connection_id, &schema, &table, &key, &column).await
 }
 
 #[tauri::command]

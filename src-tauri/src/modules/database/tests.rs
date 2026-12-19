@@ -273,3 +273,86 @@ fn finds_databases_in_a_project_but_not_in_dependencies() {
     assert_eq!(files.len(), 1);
     assert!(files[0].ends_with("app.db"));
 }
+
+fn part(column: &str, value: Option<&str>) -> Assignment {
+    Assignment {
+        column: column.into(),
+        value: value.map(str::to_string),
+    }
+}
+
+#[test]
+fn saves_edits_together_or_not_at_all() {
+    run(async {
+        let _folder = open("edits", false).await;
+        let key = || vec![part("id", Some("9007199254740993"))];
+        let changes = vec![
+            Change::Update {
+                key: key(),
+                set: vec![part("name", Some("O'Hara")), part("score", None)],
+            },
+            Change::Insert {
+                values: vec![part("name", Some("New")), part("score", Some("4.5"))],
+            },
+        ];
+        let shown = preview("edits", "main", "users", &changes).await.unwrap();
+        assert_eq!(
+            shown[0],
+            "UPDATE \"users\" SET \"name\" = 'O''Hara', \"score\" = NULL WHERE \"id\" = '9007199254740993';"
+        );
+        apply("edits", "main", "users", &changes).await.unwrap();
+        // The text arrives as a number, because the column is one.
+        let stored = super::run(
+            "edits",
+            "one",
+            &sql("SELECT typeof(score), note FROM users WHERE name = 'New'"),
+            1,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            stored[0].rows[0],
+            [Cell::Text("real".into()), Cell::Text("none".into())]
+        );
+
+        let broken = vec![
+            Change::Delete { key: key() },
+            Change::Insert {
+                values: vec![part("name", Some("New"))],
+            },
+        ];
+        let error = apply("edits", "main", "users", &broken).await.unwrap_err();
+        assert!(error.contains("UNIQUE"), "{error}");
+        assert_eq!(count("edits", "main", "users", &[]).await.unwrap(), 4);
+
+        let odd = vec![Change::Insert {
+            values: vec![part("a", Some("1")), part("b", Some("x"))],
+        }];
+        apply("edits", "main", "odd \"name", &odd).await.unwrap();
+        let half = vec![Change::Delete {
+            key: vec![part("b", Some("x"))],
+        }];
+        let error = apply("edits", "main", "odd \"name", &half)
+            .await
+            .unwrap_err();
+        assert!(error.contains("key column a"), "{error}");
+        disconnect("edits").await;
+    });
+}
+
+#[test]
+fn long_values_can_be_read_in_full() {
+    run(async {
+        let _folder = open("long", false).await;
+        let long = "x".repeat(100_000);
+        let set = vec![Change::Update {
+            key: vec![part("id", Some("1"))],
+            set: vec![part("note", Some(&long))],
+        }];
+        apply("long", "main", "users", &set).await.unwrap();
+        let key = [part("id", Some("1"))];
+        let full = value("long", "main", "users", &key, "note").await.unwrap();
+        assert_eq!(full.map(|text| text.len()), Some(100_000));
+        disconnect("long").await;
+    });
+}

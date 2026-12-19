@@ -106,6 +106,18 @@ export interface PageRequest {
   filters: Filter[];
 }
 
+/** A column with a value; null is NULL. */
+export interface Assignment {
+  column: string;
+  value: string | null;
+}
+
+/** One edit of a table, see `edits.rs`. */
+export type Change =
+  | { kind: "update"; key: Assignment[]; set: Assignment[] }
+  | { kind: "insert"; values: Assignment[] }
+  | { kind: "delete"; key: Assignment[] };
+
 export interface TablePage {
   columns: string[];
   rows: Cell[][];

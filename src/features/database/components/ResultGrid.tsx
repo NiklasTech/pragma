@@ -2,13 +2,19 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp, Key } from "@phosphor-icons/react";
 
-import { ActionContextMenu, type ActionMenuSpec } from "@/shared/components/ui/action-menu";
+import {
+  ActionContextMenu,
+  type ActionItem,
+  type ActionMenuSpec,
+} from "@/shared/components/ui/action-menu";
 import { Button } from "@/shared/components/ui/button";
 import { copyToClipboard } from "@/shared/lib/clipboard";
 import { cn } from "@/shared/lib/utils";
 
 import { cellLine, cellText, columnWidths, isPartial, rowObject } from "../cells";
 import type { Cell, SortBy } from "../types";
+import type { GridEditing, RowMark } from "../useTableEditing";
+import { CellEditor, type EditorExit } from "./CellEditor";
 
 const ROW_HEIGHT = 26;
 const HEADER_HEIGHT = 30;
@@ -40,6 +46,12 @@ interface ResultGridProps {
   /** Adds a filter for the value of a cell. */
   onFilter?: (column: string, cell: Cell, keep: boolean) => void;
   label: string;
+  /** Present when values can be changed. */
+  editing?: GridEditing;
+  /** How many rows at the top are new and have no number yet. */
+  newRows?: number;
+  /** Opens a value that does not fit into one line in the panel. */
+  onEditLong?: (position: CellPosition) => void;
   /** Names the part of the table shown; the grid scrolls to the top when it changes. */
   part?: string;
 }
@@ -51,6 +63,12 @@ const STEPS: Record<string, [row: number, column: number]> = {
   ArrowRight: [0, 1],
   PageUp: [-20, 0],
   PageDown: [20, 0],
+};
+
+const ROW_TONE: Record<NonNullable<RowMark>, string> = {
+  inserted: "bg-status-success/10",
+  deleted: "bg-status-error/10 text-fg-subtle",
+  changed: "",
 };
 
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value));
@@ -66,12 +84,24 @@ export function ResultGrid({
   onSort,
   onFilter,
   label,
+  editing,
+  newRows = 0,
+  onEditLong,
   part,
 }: ResultGridProps) {
+  const [typing, setTyping] = useState<(CellPosition & { text: string }) | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    setTyping(null);
   }, [part]);
+
+  // New rows are at the top, out of sight when the grid is scrolled.
+  const newRowsBefore = useRef(newRows);
+  useEffect(() => {
+    if (newRows > newRowsBefore.current && scrollRef.current) scrollRef.current.scrollTop = 0;
+    newRowsBefore.current = newRows;
+  }, [newRows]);
   const [widths, setWidths] = useState(() =>
     columnWidths(
       columns.map((column) => `${column.name} ${column.type ?? ""}`),
@@ -122,23 +152,87 @@ export function ResultGrid({
     handle.addEventListener("pointercancel", end);
   };
 
-  const handleKeyDown = (event: KeyboardEvent) => {
+  const startTyping = (position: CellPosition, text?: string) => {
+    if (!editing?.isEditable(position.row, position.column)) return;
+    const cell = rows[position.row]?.[position.column] ?? null;
+    if (text === undefined && (isPartial(cell) || /[\r\n]/.test(cellText(cell)))) {
+      onEditLong?.(position);
+      return;
+    }
+    setTyping({ ...position, text: text ?? cellText(cell) });
+  };
+
+  const move = (rowStep: number, columnStep: number) => {
     if (!selected) return;
+    const next = {
+      row: clamp(selected.row + rowStep, rows.length - 1),
+      column: clamp(selected.column + columnStep, columns.length - 1),
+    };
+    onSelect(next);
+    rowVirtualizer.scrollToIndex(next.row);
+    columnVirtualizer.scrollToIndex(next.column);
+  };
+
+  const finishTyping = (value: string, exit: EditorExit) => {
+    if (!typing) return;
+    const before = rows[typing.row]?.[typing.column] ?? null;
+    // Leaving a NULL without typing anything keeps it.
+    if (before !== null || value !== "") editing?.set(typing.row, typing.column, value);
+    setTyping(null);
+    if (exit === "stay") return;
+    scrollRef.current?.focus();
+    move(exit === "down" ? 1 : 0, exit === "right" ? 1 : 0);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (!selected || typing) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "c") {
       event.preventDefault();
       void copyToClipboard(cellText(rows[selected.row]?.[selected.column] ?? null));
       return;
     }
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
     const step = STEPS[event.key];
-    if (!step || event.metaKey || event.ctrlKey || event.altKey) return;
-    event.preventDefault();
-    const next = {
-      row: clamp(selected.row + step[0], rows.length - 1),
-      column: clamp(selected.column + step[1], columns.length - 1),
-    };
-    onSelect(next);
-    rowVirtualizer.scrollToIndex(next.row);
-    columnVirtualizer.scrollToIndex(next.column);
+    if (step) {
+      event.preventDefault();
+      move(step[0], step[1]);
+    } else if (event.key === "Enter" || event.key === "F2") {
+      event.preventDefault();
+      startTyping(selected);
+    } else if (event.key.length === 1) {
+      // Typing on a selected cell replaces its value.
+      event.preventDefault();
+      startTyping(selected, event.key);
+    }
+  };
+
+  const editItems = (position: CellPosition): ActionItem[] => {
+    if (!editing) return [];
+    const mark = editing.mark(position.row);
+    const canEdit = editing.isEditable(position.row, position.column);
+    return [
+      { key: "e", label: "edit value", disabled: !canEdit, onSelect: () => startTyping(position) },
+      {
+        key: "u",
+        label: "set to NULL",
+        disabled: !canEdit,
+        onSelect: () => editing.set(position.row, position.column, null),
+      },
+      { key: "d", label: "duplicate row", onSelect: () => editing.duplicate(position.row) },
+      ...(mark
+        ? [{ key: "z", label: "undo edits of row", onSelect: () => editing.undo(position.row) }]
+        : []),
+      ...(mark === null || mark === "changed"
+        ? [
+            {
+              key: "r",
+              label: "delete row",
+              danger: true,
+              onSelect: () => editing.remove(position.row),
+            },
+          ]
+        : []),
+    ];
   };
 
   const menu = (): ActionMenuSpec | null => {
@@ -187,6 +281,7 @@ export function ResultGrid({
               ]
             : [],
         },
+        { items: editItems(selected) },
       ],
     };
   };
@@ -263,6 +358,7 @@ export function ResultGrid({
           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
             const row = rows[virtualRow.index];
             const isSelectedRow = selected?.row === virtualRow.index;
+            const mark = editing?.mark(virtualRow.index) ?? null;
             return (
               <div
                 key={virtualRow.key}
@@ -276,33 +372,53 @@ export function ResultGrid({
                 className={cn(
                   "absolute top-0 left-0 border-b border-border-subtle/60",
                   isSelectedRow ? "bg-bg-active" : "hover:bg-bg-hover",
+                  mark && ROW_TONE[mark],
                 )}
               >
                 <div
                   style={{ width: NUMBER_WIDTH }}
                   className="sticky left-0 z-10 flex h-full items-center justify-end border-r border-border-subtle bg-bg-ground px-2 text-ui-2xs text-fg-subtle tabular-nums select-none"
                 >
-                  {firstRow + virtualRow.index}
+                  {virtualRow.index < newRows ? "new" : firstRow + virtualRow.index - newRows}
                 </div>
                 {visibleColumns.map((item) => {
                   const cell = row[item.index] ?? null;
                   const isSelected = isSelectedRow && selected.column === item.index;
-                  const select = () => onSelect({ row: virtualRow.index, column: item.index });
+                  const position = { row: virtualRow.index, column: item.index };
+                  const isChanged = editing?.isChanged(position.row, position.column) ?? false;
+                  const isTyping =
+                    typing?.row === position.row && typing.column === position.column;
                   return (
                     <div
                       key={item.key}
                       role="gridcell"
                       aria-selected={isSelected}
-                      onPointerDown={select}
+                      onPointerDown={() => onSelect(position)}
+                      onDoubleClick={() => startTyping(position)}
                       style={{ left: item.start, width: item.size }}
                       className={cn(
                         "absolute inset-y-0 flex items-center border-r border-border-subtle/60 px-2",
                         typeof cell === "number" && "justify-end tabular-nums",
+                        isChanged && mark === "changed" && "bg-status-warning/15",
+                        mark === "deleted" && "line-through",
                         isSelected && "ring-1 ring-primary ring-inset",
                       )}
                     >
+                      {isTyping && (
+                        <CellEditor
+                          label={columns[item.index].name}
+                          initial={typing.text}
+                          onCommit={finishTyping}
+                          onCancel={() => {
+                            setTyping(null);
+                            scrollRef.current?.focus();
+                          }}
+                        />
+                      )}
                       {cell === null ? (
-                        <span className="text-fg-subtle italic">NULL</span>
+                        <span className="text-fg-subtle italic">
+                          {mark === "inserted" && !isChanged ? "default" : "NULL"}
+                        </span>
                       ) : (
                         <span
                           className={cn(
