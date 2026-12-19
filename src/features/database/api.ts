@@ -6,6 +6,7 @@ import type {
   DatabaseConnection,
   DatabaseSchema,
   Filter,
+  FoundServer,
   PageRequest,
   StatementResult,
   TableDetails,
@@ -51,5 +52,9 @@ export const databaseApi = {
     invoke<void>("database_cancel", { connectionId, consoleId }),
   closeConsole: (connectionId: string, consoleId: string) =>
     invoke<void>("database_close_console", { connectionId, consoleId }),
+  findServers: (rootPath: string) => invoke<FoundServer[]>("database_find_servers", { rootPath }),
+  /** Takes the password of a found server into the keychain; it never reaches the window. */
+  adoptPassword: (connectionId: string, rootPath: string, foundId: string) =>
+    invoke<void>("database_adopt_password", { connectionId, rootPath, foundId }),
   findFiles: (rootPath: string) => invoke<string[]>("database_find_files", { rootPath }),
 };

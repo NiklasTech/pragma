@@ -1,6 +1,7 @@
 //! Database viewer: opens databases, describes them, and reads tables and queries in pages.
 
 mod consoles;
+mod discover;
 mod edits;
 mod filters;
 mod find;
@@ -23,6 +24,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::Connection as _;
 use tokio::sync::Mutex;
 
+pub use discover::{adopt_password, servers, FoundServer};
 pub use edits::{Assignment, Change};
 pub use find::sqlite_files;
 use mysql::MySql;
@@ -52,7 +54,7 @@ pub enum ConnectionSpec {
     MySql(ServerSpec),
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ServerSpec {
     pub host: String,
@@ -64,7 +66,7 @@ pub struct ServerSpec {
     pub read_only: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Tls {
     Off,

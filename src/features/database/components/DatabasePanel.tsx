@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { open as pickFile } from "@tauri-apps/plugin-dialog";
 import { ArrowClockwise, Database, Plus } from "@phosphor-icons/react";
+import { toast } from "sonner";
 
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { Button } from "@/shared/components/ui/button";
@@ -13,17 +14,19 @@ import {
 import { ICON_SIZE, IconButton } from "@/shared/components/ui/icon-button";
 import { Input } from "@/shared/components/ui/input";
 import { InputDialog } from "@/shared/components/ui/input-dialog";
+import { errorText } from "@/shared/lib/errorText";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 
 import { databaseApi } from "../api";
 import { useConnectionsStore } from "../connections";
-import { describeTarget } from "../engines";
 import { useLiveDatabases } from "../live";
 import { treeMenu, type Rename } from "../treeMenu";
 import { treeRows, type TreeRow } from "../treeRows";
+import { useFoundDatabases, type FoundDatabase } from "../useFoundDatabases";
 import { ConnectionDialog, newServer, type ConnectionDraft } from "./ConnectionDialog";
 import { DatabaseTree } from "./DatabaseTree";
+import { FoundDatabases } from "./FoundDatabases";
 
 /** The Databases view: the project's databases, and files in the project that could be opened. */
 export function DatabasePanel() {
@@ -34,7 +37,6 @@ export function DatabasePanel() {
   const activeTab = useEditorStore((s) => s.tabs.find((tab) => tab.id === s.activeTabId));
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const [search, setSearch] = useState("");
-  const [found, setFound] = useState<string[]>([]);
   const [rename, setRename] = useState<Rename | null>(null);
   const [draft, setDraft] = useState<ConnectionDraft | null>(null);
 
@@ -42,21 +44,7 @@ export function DatabasePanel() {
     () => all.filter((item) => item.rootPath === rootPath),
     [all, rootPath],
   );
-  const known = new Set(connections.map((item) => describeTarget(item.target)));
-  const suggestions = found.filter((path) => !known.has(path));
-
-  const look = useCallback(() => {
-    if (!rootPath) return;
-    databaseApi
-      .findFiles(rootPath)
-      .then(setFound)
-      .catch(() => setFound([]));
-  }, [rootPath]);
-
-  useEffect(() => {
-    setFound([]);
-    look();
-  }, [look]);
+  const { found, look } = useFoundDatabases(rootPath, connections);
 
   const setRowOpen = (key: string, isOpen: boolean) =>
     setOpen((current) => {
@@ -66,11 +54,28 @@ export function DatabasePanel() {
       return next;
     });
 
-  const add = (path: string) => {
+  const show = (connectionId: string) => {
+    setRowOpen(connectionId, true);
+    void useLiveDatabases.getState().open(connectionId);
+  };
+
+  const addFile = (path: string) => {
+    if (rootPath) show(useConnectionsStore.getState().addSqlite(rootPath, path).id);
+  };
+
+  const addFound = async (item: FoundDatabase) => {
     if (!rootPath) return;
-    const connection = useConnectionsStore.getState().addSqlite(rootPath, path);
-    setRowOpen(connection.id, true);
-    void useLiveDatabases.getState().open(connection.id);
+    if (item.kind === "file") return addFile(item.path);
+    const { id: foundId, name, engine, spec } = item.server;
+    const id = crypto.randomUUID();
+    try {
+      await databaseApi.adoptPassword(id, rootPath, foundId);
+    } catch (error) {
+      toast.error(errorText(error));
+      return;
+    }
+    useConnectionsStore.getState().save({ id, name, rootPath, target: { ...spec, engine } });
+    show(id);
   };
 
   const choose = async () => {
@@ -82,7 +87,7 @@ export function DatabasePanel() {
         { name: "All files", extensions: ["*"] },
       ],
     });
-    if (typeof path === "string") add(path);
+    if (typeof path === "string") addFile(path);
   };
 
   const toggle = (row: TreeRow) => {
@@ -165,7 +170,7 @@ export function DatabasePanel() {
       {connections.length > 0 ? (
         <DatabaseTree rows={rows} activeKey={activeKey} onToggle={toggle} menuFor={menuFor} />
       ) : (
-        suggestions.length === 0 && (
+        found.length === 0 && (
           <PanelEmptyState
             icon={Database}
             title="No databases yet"
@@ -184,23 +189,7 @@ export function DatabasePanel() {
           </PanelEmptyState>
         )
       )}
-      {suggestions.length > 0 && (
-        <div className="max-h-48 shrink-0 overflow-y-auto border-t border-border-subtle px-1.5 py-1.5">
-          <h3 className="px-1.5 pb-1 text-ui-2xs text-fg-subtle">Found in this project</h3>
-          {suggestions.map((path) => (
-            <Button
-              key={path}
-              variant="ghost"
-              title={path}
-              onClick={() => add(path)}
-              className="h-6.5 w-full justify-start gap-1.5 px-1.5 font-mono text-ui-xs font-normal"
-            >
-              <Plus size={12} className="shrink-0" />
-              <span className="truncate">{path.slice(rootPath.length + 1)}</span>
-            </Button>
-          ))}
-        </div>
-      )}
+      <FoundDatabases found={found} rootPath={rootPath} onAdd={(item) => void addFound(item)} />
       {draft && (
         <ConnectionDialog
           draft={draft}
