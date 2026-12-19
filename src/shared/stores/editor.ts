@@ -77,7 +77,19 @@ export interface HistoryTab {
 
 export const HISTORY_TAB_ID = "git-history";
 
-export type EditorTab = FileTab | DiffTab | ReferencesTab | PreviewTab | HistoryTab;
+/** A table, a query console or the overview of a database in the Databases view. */
+export interface DatabaseTab {
+  id: string;
+  kind: "database";
+  path: string;
+  name: string;
+  connectionId: string;
+  view: "overview" | "table" | "console";
+  /** The table's name or the console's id. */
+  target: string;
+}
+
+export type EditorTab = FileTab | DiffTab | ReferencesTab | PreviewTab | HistoryTab | DatabaseTab;
 
 export interface TabState {
   tabId: string;

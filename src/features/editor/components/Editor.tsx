@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { useAgentStore } from "@/features/agent/store";
@@ -10,6 +11,12 @@ import { FileEditor } from "./FileEditor";
 import { DiskChangeNotice } from "./DiskChangeNotice";
 import { FilePreviewView } from "../preview/FilePreviewView";
 import { GitHistoryView } from "@/features/gitHistory/GitHistoryView";
+
+const DatabaseTabView = lazy(() =>
+  import("@/features/database/components/DatabaseTabView").then((m) => ({
+    default: m.DatabaseTabView,
+  })),
+);
 
 interface EditorProps {
   panelId?: string;
@@ -81,6 +88,14 @@ export function Editor({ panelId }: EditorProps) {
 
   if (activeTab.kind === "history") {
     return <GitHistoryView />;
+  }
+
+  if (activeTab.kind === "database") {
+    return (
+      <Suspense fallback={null}>
+        <DatabaseTabView key={activeTab.id} tab={activeTab} />
+      </Suspense>
+    );
   }
 
   if (activeTab.kind === "preview") {

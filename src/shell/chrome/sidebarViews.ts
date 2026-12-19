@@ -2,6 +2,7 @@ import type { Icon } from "@phosphor-icons/react";
 import {
   Bug,
   Cube,
+  Database,
   Files,
   GitBranch,
   GitDiff,
@@ -27,6 +28,7 @@ export const primarySidebarViews: SidebarView[] = [
 
 export const secondarySidebarViews: SidebarView[] = [
   { id: "debug", label: "Debug", icon: Bug },
+  { id: "database", label: "Databases", icon: Database },
   { id: "docker", label: "Docker", icon: Cube },
   { id: "processes", label: "Processes", icon: Terminal },
   { id: "extensions", label: "Extensions", icon: PuzzlePiece },

@@ -1,0 +1,252 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ArrowClockwise,
+  CaretLeft,
+  CaretRight,
+  Funnel,
+  Sidebar,
+  Spinner,
+  Terminal,
+} from "@phosphor-icons/react";
+
+import { Button } from "@/shared/components/ui/button";
+import { IconButton } from "@/shared/components/ui/icon-button";
+import { SegmentedControl } from "@/shared/components/ui/segmented-control";
+import { errorText } from "@/shared/lib/errorText";
+
+import { databaseApi } from "../api";
+import { cellText } from "../cells";
+import { findTable, useLiveDatabases } from "../live";
+import { openNewConsole, openTable } from "../openDatabase";
+import { quoteName } from "../quoteName";
+import { activeFilters, nextSort, PAGE_SIZE, useTableView, useTableViews } from "../tableViews";
+import type { Cell, TableDetails, TablePage } from "../types";
+import { FilterBar } from "./FilterBar";
+import { GridWithValue } from "./GridWithValue";
+import { SqlText } from "./SqlText";
+import { StructureView } from "./StructureView";
+import { Notice } from "./Notice";
+
+interface Loaded {
+  page: TablePage;
+  offset: number;
+  /** Which rows these are; the same after a refresh. */
+  part: string;
+}
+
+/** A table: its rows in pages, its structure and the SQL that made it. */
+export function TableView({
+  tabId,
+  connectionId,
+  tableName,
+}: {
+  tabId: string;
+  connectionId: string;
+  tableName: string;
+}) {
+  const view = useTableView(tabId);
+  const change = useTableViews((s) => s.change);
+  const table = useLiveDatabases((s) => findTable(s.byId[connectionId], tableName));
+  const refreshSchemas = useLiveDatabases((s) => s.refresh);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
+  const [details, setDetails] = useState<TableDetails | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [showFilters, setShowFilters] = useState(view.filters.length > 0);
+  const [showValue, setShowValue] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  const { section, offset, sort, filters } = view;
+  const applied = useMemo(() => activeFilters(filters), [filters]);
+
+  useEffect(() => {
+    if (section !== "data") return;
+    let current = true;
+    setLoading(true);
+    databaseApi
+      .rows(connectionId, tableName, { offset, limit: PAGE_SIZE, sort, filters: applied })
+      .then((page) => {
+        if (!current) return;
+        setLoaded({ page, offset, part: JSON.stringify([offset, sort, applied]) });
+        setError(null);
+      })
+      .catch((reason: unknown) => current && setError(errorText(reason)))
+      .finally(() => current && setLoading(false));
+    return () => {
+      current = false;
+    };
+  }, [connectionId, tableName, section, offset, sort, applied, revision]);
+
+  // Counting reads the whole table, so it follows on its own and never holds the rows back.
+  useEffect(() => {
+    let current = true;
+    setTotal(null);
+    databaseApi
+      .count(connectionId, tableName, applied)
+      .then((count) => current && setTotal(count))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [connectionId, tableName, applied, revision]);
+
+  useEffect(() => {
+    let current = true;
+    databaseApi
+      .tableDetails(connectionId, tableName)
+      .then((found) => current && setDetails(found))
+      .catch((reason: unknown) => current && setError(errorText(reason)));
+    return () => {
+      current = false;
+    };
+  }, [connectionId, tableName, revision]);
+
+  const refresh = () => {
+    setRevision((value) => value + 1);
+    void refreshSchemas(connectionId);
+  };
+
+  const filterByCell = useCallback(
+    (column: string, cell: Cell, keep: boolean) => {
+      const op = cell === null ? (keep ? "isNull" : "isNotNull") : keep ? "equals" : "notEquals";
+      change(tabId, {
+        offset: 0,
+        filters: [...filters, { column, op, value: cellText(cell) }],
+      });
+      setShowFilters(true);
+    },
+    [change, tabId, filters],
+  );
+
+  const page = loaded?.page;
+  const names = table?.columns.map((column) => column.name) ?? page?.columns ?? [];
+  const first = loaded?.offset ?? 0;
+  const last = first + (page?.rows.length ?? 0);
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-bg-root">
+      <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border-subtle px-2">
+        <SegmentedControl
+          label="Table view"
+          value={section}
+          onValueChange={(next) => change(tabId, { section: next })}
+          options={[
+            { value: "data", label: "Data" },
+            { value: "structure", label: "Structure" },
+            { value: "ddl", label: "DDL" },
+          ]}
+        />
+        <span className="flex-1" />
+        {section === "data" && (
+          <>
+            <IconButton
+              icon={Funnel}
+              label={showFilters ? "Hide filters" : "Filter rows"}
+              weight={applied.length > 0 ? "fill" : "regular"}
+              aria-pressed={showFilters}
+              onClick={() => setShowFilters(!showFilters)}
+            />
+            <IconButton
+              icon={Sidebar}
+              label={showValue ? "Hide value panel" : "Show value panel"}
+              weight={showValue ? "fill" : "regular"}
+              aria-pressed={showValue}
+              className="-scale-x-100"
+              onClick={() => setShowValue(!showValue)}
+            />
+          </>
+        )}
+        <IconButton icon={ArrowClockwise} label="Refresh" onClick={refresh} />
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() =>
+            openNewConsole(connectionId, `SELECT *\nFROM ${quoteName(tableName)}\nLIMIT 100;\n`)
+          }
+        >
+          <Terminal size={13} />
+          Query
+        </Button>
+      </div>
+
+      {section === "data" && showFilters && (
+        <FilterBar
+          filters={filters}
+          columns={names}
+          onChange={(next) => change(tabId, { filters: next, offset: 0 })}
+        />
+      )}
+
+      {error && <Notice tone="error">{error}</Notice>}
+
+      <div className="min-h-0 flex-1">
+        {section === "data" && page && (
+          <GridWithValue
+            part={loaded.part}
+            label={`Rows of ${tableName}`}
+            columns={page.columns.map((name) => {
+              const column = table?.columns.find((item) => item.name === name);
+              return {
+                name,
+                type: column?.dataType,
+                primaryKey: column ? column.primaryKey !== null : false,
+              };
+            })}
+            rows={page.rows}
+            firstRow={loaded.offset + 1}
+            sort={sort}
+            onSort={(column) => change(tabId, { sort: nextSort(sort, column), offset: 0 })}
+            onFilter={filterByCell}
+            showValue={showValue}
+            onCloseValue={() => setShowValue(false)}
+          />
+        )}
+        {section === "structure" && table && details && (
+          <StructureView
+            table={table}
+            details={details}
+            onOpenTable={(target) => (
+              <Button
+                variant="link"
+                className="h-auto p-0 text-ui-xs"
+                onClick={() => openTable(connectionId, target)}
+              >
+                {target}
+              </Button>
+            )}
+          />
+        )}
+        {section === "ddl" && details && <SqlText sql={details.ddl} />}
+      </div>
+
+      {section === "data" && page && (
+        <div className="flex h-8 shrink-0 items-center gap-2 border-t border-border-subtle px-2 text-ui-xs text-fg-muted tabular-nums">
+          <span>
+            {page.rows.length === 0
+              ? "No rows"
+              : `${(first + 1).toLocaleString("en-US")} to ${last.toLocaleString("en-US")}`}
+            {total !== null && page.rows.length > 0 && ` of ${total.toLocaleString("en-US")}`}
+          </span>
+          <IconButton
+            icon={CaretLeft}
+            label="Previous page"
+            size="sm"
+            disabled={offset === 0}
+            onClick={() => change(tabId, { offset: Math.max(0, offset - PAGE_SIZE) })}
+          />
+          <IconButton
+            icon={CaretRight}
+            label="Next page"
+            size="sm"
+            disabled={!page.hasMore}
+            onClick={() => change(tabId, { offset: offset + PAGE_SIZE })}
+          />
+          <span className="flex-1" />
+          {loading && <Spinner size={12} className="animate-spin" />}
+          <span>{page.durationMs.toFixed(page.durationMs < 10 ? 1 : 0)} ms</span>
+        </div>
+      )}
+    </div>
+  );
+}

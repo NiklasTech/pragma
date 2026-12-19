@@ -65,11 +65,11 @@ Two tiers:
 
 ## IDE scope
 
-1.0 contains what is built today, made dependable. No new IDE area before 1.0, and every 1.0 area works on all three platforms.
+1.0 contains what is built today, made dependable. No new IDE area before 1.0 except the database viewer (decided on 2026-12-18, #1008), and every 1.0 area works on all three platforms.
 
-| In 1.0 at today's depth                                                                                                                                                                  | In 1.x                                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Editor with language servers, Git (changes, history, branches, PR), Processes, Debug (JS/TS, Python), Docker, preview (HTML, Markdown, browser pane), and the MCP tools for each of them | DB viewer, extensions and a gallery (#885; today's support is experimental), the Docker, Processes and Debug follow-ups #966 to #975 |
+| In 1.0 at today's depth                                                                                                                                                                                                         | In 1.x                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Editor with language servers, Git (changes, history, branches, PR), Processes, Debug (JS/TS, Python), Docker, databases (SQLite, PostgreSQL, MySQL), preview (HTML, Markdown, browser pane), and the MCP tools for each of them | Extensions and a gallery (#885; today's support is experimental), the Docker, Processes and Debug follow-ups #966 to #975 |
 
 ## Remote and phone
 
@@ -118,7 +118,7 @@ Each stage is one minor release. The order puts the safety net first, so everyth
 | **0.13 Stable formats**          | Schema versions and migrations for `.pragma/` files and storage, versioned MCP tools, the stability promise documented, a release check list for all three platforms with the performance budget.                                                                                                          |
 | **1.0**                          | Release candidates until the four criteria hold, fixes only.                                                                                                                                                                                                                                               |
 
-**After 1.0 (1.x):** `pragma-server` over SSH, the relay and the phone app, Copilot first-class, the IDE follow-ups, DB viewer, extensions and a gallery, best-of-N, runtime isolation per worktree.
+**After 1.0 (1.x):** `pragma-server` over SSH, the relay and the phone app, Copilot first-class, the IDE follow-ups, extensions and a gallery, best-of-N, runtime isolation per worktree.
 
 ## Still open
 

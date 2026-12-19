@@ -4,6 +4,7 @@ pub mod attention_badge;
 pub mod browser_pane;
 pub mod cli_sync;
 pub mod dap;
+pub mod database;
 #[cfg(debug_assertions)]
 pub mod dev_bridge;
 pub mod env_loader;
