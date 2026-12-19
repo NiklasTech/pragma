@@ -184,3 +184,13 @@ pub async fn database_import_csv(
 ) -> Result<usize, String> {
     database::import_csv(&connection_id, &schema, &table, import).await
 }
+
+/// One statement for an agent; the database refuses to change anything while it runs.
+#[tauri::command]
+pub async fn database_read(
+    connection_id: String,
+    sql: String,
+    limit: usize,
+) -> Result<StatementResult, String> {
+    database::read(&connection_id, &sql, limit).await
+}

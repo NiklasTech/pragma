@@ -21,6 +21,7 @@ import { commandTarget, matchCommands } from "./commandLineLogic";
 import { CommandList } from "./CommandList";
 import { deliverToSession } from "./delivery";
 import { pickQuestion } from "./question";
+import { QuestionCode } from "./QuestionCode";
 import { QuestionLine } from "./QuestionLine";
 
 const INPUT_SELECTOR = "[data-command-line-input]";
@@ -161,6 +162,7 @@ export function CommandLine() {
       <span aria-hidden="true" className="text-ui-sm font-semibold text-primary">
         {asking ? "?" : "›"}
       </span>
+      {asking && question && <QuestionCode question={question} />}
       {asking && question && space ? (
         <QuestionLine
           question={question}

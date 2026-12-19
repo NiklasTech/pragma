@@ -9,6 +9,7 @@ import { sessionCwd } from "../worktree/cwd";
 import { HIDDEN_TOOLS_REQUEST, hiddenTools } from "./availability";
 import { BROWSER_TOOLS } from "./browserTools";
 import { CODE_TOOLS } from "./codeTools";
+import { DATABASE_TOOLS } from "./databaseTools";
 import { DOCKER_TOOLS } from "./dockerTools";
 import { DEBUG_TOOLS } from "./debugTools";
 import { EDITOR_TOOLS } from "./editorTools";
@@ -31,6 +32,7 @@ export const PRAGMA_TOOLS: Record<string, PragmaToolHandler> = {
   ...BROWSER_TOOLS,
   ...WORKSPACE_TOOLS,
   ...PROCESS_TOOLS,
+  ...DATABASE_TOOLS,
   ...DOCKER_TOOLS,
   ...DEBUG_TOOLS,
 };

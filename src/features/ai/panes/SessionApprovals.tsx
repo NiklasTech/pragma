@@ -104,7 +104,17 @@ export function SessionApprovals({
             title={`${agentName} wants to ${label.toLowerCase()}`}
             request={detail ?? label}
             description={approval.description}
-            takesEnter={takesEnter && acp.length === 0 && index === 0}
+            // Enter would allow code before anyone has read it.
+            takesEnter={
+              takesEnter && acp.length === 0 && index === 0 && approval.code === undefined
+            }
+            details={
+              approval.code !== undefined ? (
+                <pre className="rounded-[5px] bg-bg-well p-2 font-mono text-ui-xs break-words whitespace-pre-wrap text-fg-default select-text">
+                  {approval.code}
+                </pre>
+              ) : undefined
+            }
             onDeny={() => resolveSpawnApproval(sessionId, approval.toolCallId, false)}
             onAllow={() => resolveSpawnApproval(sessionId, approval.toolCallId, true)}
           />

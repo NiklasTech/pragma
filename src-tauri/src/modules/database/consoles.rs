@@ -14,6 +14,9 @@ use super::{message, StatementResult};
 pub trait RunStatement {
     async fn run_statement(&mut self, sql: &str, sink: &mut dyn RowSink)
         -> Result<(), sqlx::Error>;
+
+    /// Has the server read the statement without running it, which refuses several at once.
+    async fn check_single(&mut self, sql: &str) -> Result<(), sqlx::Error>;
 }
 
 pub struct Console<C> {
@@ -94,6 +97,12 @@ impl<C: RunStatement> Consoles<C> {
             results.push(result);
         }
         Ok(results)
+    }
+
+    pub async fn check_single(&self, id: &str, sql: &str) -> Result<(), String> {
+        let console = self.get(id).await.ok_or("The console is closed.")?;
+        let mut connection = console.connection.lock().await;
+        connection.check_single(sql).await.map_err(message)
     }
 
     /// Runs one statement and hands all its rows to `sink`.
@@ -178,6 +187,66 @@ pub fn reads_rows(sql: &str) -> bool {
         first_word(sql).as_str(),
         "select" | "with" | "values" | "table" | "show"
     )
+}
+
+/// Whether an agent may run a statement without asking. The database itself refuses changes, as the
+/// statement runs read-only; this leaves out what is not covered by that, such as writing files.
+pub fn may_read(sql: &str) -> bool {
+    let reads = reads_rows(sql)
+        || matches!(
+            first_word(sql).as_str(),
+            "explain" | "describe" | "desc" | "pragma"
+        );
+    reads
+        && !sql
+            .split(|letter: char| !letter.is_ascii_alphanumeric())
+            .any(|word| {
+                word.eq_ignore_ascii_case("outfile") || word.eq_ignore_ascii_case("dumpfile")
+            })
+}
+
+/// Whether something follows the first statement. SQLite would run that too, and its quoting is
+/// simple enough to look for it here; servers are asked instead.
+pub fn has_second_statement(sql: &str) -> bool {
+    let bytes = sql.as_bytes();
+    let mut index = 0;
+    let mut ended = false;
+    while index < bytes.len() {
+        let rest = &sql[index..];
+        if rest.starts_with("--") {
+            index += rest.find('\n').unwrap_or(rest.len());
+            continue;
+        }
+        if rest.starts_with("/*") {
+            index += rest.find("*/").map_or(rest.len(), |end| end + 2);
+            continue;
+        }
+        let byte = bytes[index];
+        if byte == b';' {
+            ended = true;
+        } else if !byte.is_ascii_whitespace() {
+            if ended {
+                return true;
+            }
+            let close = match byte {
+                b'\'' | b'"' | b'`' => Some(byte),
+                b'[' => Some(b']'),
+                _ => None,
+            };
+            if let Some(close) = close {
+                // A doubled quote only ends one text and starts the next.
+                index += 1;
+                while index < bytes.len() && bytes[index] != close {
+                    index += 1;
+                }
+            }
+        }
+        index += 1;
+        while index < bytes.len() && !sql.is_char_boundary(index) {
+            index += 1;
+        }
+    }
+    false
 }
 
 /// Whether a statement can run a second time without changing anything. `WITH` can hold a change, so

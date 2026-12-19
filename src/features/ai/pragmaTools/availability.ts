@@ -4,6 +4,7 @@ import { isLspSupported } from "@/shared/lib/lsp-servers";
 import type { RuntimeInfo } from "@/shared/stores/docker";
 
 import { CODE_TOOLS } from "./codeTools";
+import { agentDatabases, DATABASE_TOOLS } from "./databaseTools";
 import { DOCKER_TOOLS } from "./dockerTools";
 import type { PragmaToolContext } from "./types";
 
@@ -50,5 +51,6 @@ export async function hiddenTools(_args: unknown, context: PragmaToolContext): P
   return JSON.stringify([
     ...(lsp ? [] : Object.keys(CODE_TOOLS)),
     ...(docker ? [] : Object.keys(DOCKER_TOOLS)),
+    ...(agentDatabases(context.rootPath).length > 0 ? [] : Object.keys(DATABASE_TOOLS)),
   ]);
 }

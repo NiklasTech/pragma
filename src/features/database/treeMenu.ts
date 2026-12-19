@@ -78,6 +78,14 @@ function connectionMenu(
             },
           },
           {
+            key: "a",
+            label: connection.hiddenFromAgents ? "let agents read it" : "hide from agents",
+            onSelect: () =>
+              useConnectionsStore
+                .getState()
+                .update(id, { hiddenFromAgents: !connection.hiddenFromAgents }),
+          },
+          {
             key: "n",
             label: "rename",
             onSelect: () =>

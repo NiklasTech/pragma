@@ -106,6 +106,7 @@ permissions = [
   "allow-database-find-servers",
   "allow-database-import-csv",
   "allow-database-preview-changes",
+  "allow-database-read",
   "allow-database-rows",
   "allow-database-run",
   "allow-database-schemas",
