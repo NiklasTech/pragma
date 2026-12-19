@@ -58,6 +58,15 @@ impl Cell {
         }
     }
 
+    /// Binary data whose first bytes are already written as hex.
+    pub fn blob_from_hex(hex: &str, size: usize) -> Self {
+        Self::Partial {
+            kind: PartialKind::Blob,
+            preview: hex.chars().take(BLOB_PREVIEW_BYTES * 2).collect(),
+            size,
+        }
+    }
+
     pub fn blob(value: &[u8]) -> Self {
         Self::Partial {
             kind: PartialKind::Blob,

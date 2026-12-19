@@ -12,9 +12,10 @@ import { menuShortcut } from "@/shared/components/ui/action-menu";
 import { databaseApi } from "../api";
 import { useConnectionsStore } from "../connections";
 import { useConsoleRun, useConsoleRuns } from "../consoleRuns";
+import { ENGINES } from "../engines";
 import { useLiveDatabases } from "../live";
 import { splitStatements, statementAt } from "../statements";
-import type { DatabaseSchema } from "../types";
+import type { DatabaseConnection, DatabaseSchema } from "../types";
 import { ConsoleResults } from "./ConsoleResults";
 import { HistoryPopover } from "./HistoryPopover";
 import { SqlEditor, type SqlEditorHandle } from "./SqlEditor";
@@ -23,12 +24,14 @@ const NO_SCHEMAS: DatabaseSchema[] = [];
 
 /** A place to write and run SQL against one database. */
 export function ConsoleView({
-  connectionId,
+  connection,
   consoleId,
 }: {
-  connectionId: string;
+  connection: DatabaseConnection;
   consoleId: string;
 }) {
+  const connectionId = connection.id;
+  const { engine } = connection.target;
   const handleRef = useRef<SqlEditorHandle | null>(null);
   const initialSql = useConnectionsStore(
     (s) => s.consoles.find((item) => item.id === consoleId)?.sql ?? "",
@@ -44,23 +47,23 @@ export function ConsoleView({
     if (!editor) return [];
     const { from, to } = editor.selection();
     const text = editor.text();
-    if (from !== to) return splitStatements(text.slice(from, to)).map((item) => item.text);
-    const statement = statementAt(splitStatements(text), from);
+    if (from !== to) return splitStatements(text.slice(from, to), engine).map((item) => item.text);
+    const statement = statementAt(splitStatements(text, engine), from);
     return statement ? [statement.text] : [];
-  }, []);
+  }, [engine]);
 
   const runChosen = () => void start(connectionId, consoleId, chosen());
   const runAll = () =>
     void start(
       connectionId,
       consoleId,
-      splitStatements(handleRef.current?.text() ?? "").map((item) => item.text),
+      splitStatements(handleRef.current?.text() ?? "", engine).map((item) => item.text),
     );
   const explain = () =>
     void start(
       connectionId,
       consoleId,
-      chosen().map((statement) => `EXPLAIN QUERY PLAN ${statement}`),
+      chosen().map((statement) => `${ENGINES[engine].explain} ${statement}`),
     );
 
   return (
@@ -114,6 +117,7 @@ export function ConsoleView({
         <ResizablePanel defaultSize="45%" minSize="15%">
           <SqlEditor
             initialSql={initialSql}
+            target={connection.target}
             schemas={schemas}
             onChange={(sql) => updateConsole(consoleId, { sql })}
             onRun={runChosen}

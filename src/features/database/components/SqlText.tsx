@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Copy } from "@phosphor-icons/react";
-import { sql, SQLite } from "@codemirror/lang-sql";
+import { sql, type SQLDialect } from "@codemirror/lang-sql";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 
@@ -14,7 +14,7 @@ import {
 import { useSettingsStore } from "@/shared/stores/settings";
 
 /** SQL to read and copy. */
-export function SqlText({ sql: text }: { sql: string }) {
+export function SqlText({ sql: text, dialect }: { sql: string; dialect: SQLDialect }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const fontSize = useSettingsStore((s) => s.editor.fontSize);
   const fontFamily = useSettingsStore((s) => s.editor.fontFamily);
@@ -28,7 +28,7 @@ export function SqlText({ sql: text }: { sql: string }) {
         extensions: [
           EditorState.readOnly.of(true),
           EditorView.lineWrapping,
-          sql({ dialect: SQLite }),
+          sql({ dialect }),
           pragmaDarkTheme,
           editorBaseTheme,
           createEditorFontStyleExtension(fontSize, fontFamily),
@@ -36,7 +36,7 @@ export function SqlText({ sql: text }: { sql: string }) {
       }),
     });
     return () => view.destroy();
-  }, [text, fontSize, fontFamily]);
+  }, [text, dialect, fontSize, fontFamily]);
 
   return (
     <div className="relative h-full min-h-0">

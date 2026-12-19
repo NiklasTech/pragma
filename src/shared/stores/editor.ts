@@ -87,6 +87,8 @@ export interface DatabaseTab {
   view: "overview" | "table" | "console";
   /** The table's name or the console's id. */
   target: string;
+  /** The schema of a table; "main" when missing. */
+  schema?: string;
 }
 
 export type EditorTab = FileTab | DiffTab | ReferencesTab | PreviewTab | HistoryTab | DatabaseTab;

@@ -56,10 +56,17 @@ export function DatabaseTabView({ tab }: { tab: DatabaseTab }) {
     );
   }
   if (tab.view === "console") {
-    return <ConsoleView connectionId={connection.id} consoleId={tab.target} />;
+    return <ConsoleView connection={connection} consoleId={tab.target} />;
   }
   if (tab.view === "table") {
-    return <TableView tabId={tab.id} connectionId={connection.id} tableName={tab.target} />;
+    return (
+      <TableView
+        tabId={tab.id}
+        connection={connection}
+        schema={tab.schema ?? "main"}
+        tableName={tab.target}
+      />
+    );
   }
   return <OverviewView connection={connection} database={database} />;
 }

@@ -1,3 +1,5 @@
+import type { DatabaseEngine } from "./types";
+
 export interface SqlStatement {
   text: string;
   from: number;
@@ -8,9 +10,13 @@ const WORD = /[A-Za-z_]/;
 const WORD_REST = /[A-Za-z0-9_$]/;
 
 /** The position after the quoted text that starts at `start`; a doubled quote stays inside. */
-function afterQuote(sql: string, start: number, close: string): number {
+function afterQuote(sql: string, start: number, close: string, backslash: boolean): number {
   let index = start + 1;
   while (index < sql.length) {
+    if (backslash && sql[index] === "\\") {
+      index += 2;
+      continue;
+    }
     if (sql[index] === close) {
       if (sql[index + 1] !== close) return index + 1;
       index += 1;
@@ -21,8 +27,8 @@ function afterQuote(sql: string, start: number, close: string): number {
 }
 
 /** The position after a comment that starts at `start`, or null when there is none. */
-function afterComment(sql: string, start: number): number | null {
-  if (sql.startsWith("--", start)) {
+function afterComment(sql: string, start: number, engine: DatabaseEngine): number | null {
+  if (sql.startsWith("--", start) || (engine === "mysql" && sql[start] === "#")) {
     const end = sql.indexOf("\n", start);
     return end === -1 ? sql.length : end + 1;
   }
@@ -33,11 +39,23 @@ function afterComment(sql: string, start: number): number | null {
   return null;
 }
 
+/** The position after `$$ ... $$` or `$tag$ ... $tag$`, or null when none starts here. */
+function afterDollarQuote(sql: string, start: number): number | null {
+  const tag = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(start, start + 70))?.[0];
+  if (!tag) return null;
+  const end = sql.indexOf(tag, start + tag.length);
+  return end === -1 ? sql.length : end + tag.length;
+}
+
+/** What can hold statements of its own between BEGIN and END. */
+const WITH_BODY = ["trigger", "procedure", "function", "event"];
+
 /**
- * Splits SQL at its semicolons, but not inside text, comments and trigger bodies. Comments before a
- * statement are left out of it, and a part with only comments is no statement.
+ * Splits SQL at its semicolons, but not inside text, comments and the bodies of triggers and
+ * procedures. Comments before a statement are left out of it, and a part with only comments is no
+ * statement.
  */
-export function splitStatements(sql: string): SqlStatement[] {
+export function splitStatements(sql: string, engine: DatabaseEngine): SqlStatement[] {
   const statements: SqlStatement[] = [];
   let from = -1;
   let end = 0;
@@ -54,7 +72,7 @@ export function splitStatements(sql: string): SqlStatement[] {
   let index = 0;
   while (index < sql.length) {
     const char = sql[index];
-    const comment = afterComment(sql, index);
+    const comment = afterComment(sql, index, engine);
     if (comment !== null) {
       index = comment;
       continue;
@@ -69,19 +87,35 @@ export function splitStatements(sql: string): SqlStatement[] {
       continue;
     }
     if (from === -1) from = index;
-    if (char === "'" || char === '"' || char === "`") {
-      index = afterQuote(sql, index, char);
-    } else if (char === "[") {
-      index = afterQuote(sql, index, "]");
+    const dollar = engine === "postgres" && char === "$" ? afterDollarQuote(sql, index) : null;
+    if (dollar !== null) {
+      index = dollar;
+    } else if (char === "'" || char === '"' || char === "`") {
+      // PostgreSQL has backslashes only in E'...'.
+      const escapes =
+        engine === "mysql"
+          ? char !== "`"
+          : engine === "postgres" &&
+            char === "'" &&
+            /(?:^|[^A-Za-z0-9_$])e$/i.test(sql.slice(Math.max(0, index - 2), index));
+      index = afterQuote(sql, index, char, escapes);
+    } else if (char === "[" && engine === "sqlite") {
+      index = afterQuote(sql, index, "]", false);
     } else if (WORD.test(char)) {
       const start = index;
       while (index < sql.length && WORD_REST.test(sql[index])) index += 1;
       const word = sql.slice(start, index).toLowerCase();
-      if (words.length < 4) words.push(word);
-      // Only a trigger body holds statements of its own: BEGIN ... END, with CASE ... END inside.
-      if (words[0] === "create" && words.includes("trigger")) {
-        if (word === "begin" || (word === "case" && depth > 0)) depth += 1;
-        else if (word === "end" && depth > 0) depth -= 1;
+      if (words.length < 10) words.push(word);
+      if (words[0] === "create" && words.some((item) => WITH_BODY.includes(item))) {
+        if (word === "begin" || (word === "case" && depth > 0)) {
+          depth += 1;
+        } else if (word === "end" && depth > 0) {
+          // END IF and END LOOP close what was not counted.
+          if (!/^\s+(if|loop|while|repeat)\b/i.test(sql.slice(index, index + 20))) depth -= 1;
+          // END CASE must not open another one.
+          const closing = /^\s+case\b/i.exec(sql.slice(index, index + 20));
+          if (closing) index += closing[0].length;
+        }
       }
     } else {
       index += 1;

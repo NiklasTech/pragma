@@ -34,6 +34,8 @@ interface ConnectionsState {
 interface ConnectionsActions {
   /** Adds a SQLite file to a project, or returns the connection it already has. */
   addSqlite: (rootPath: string, path: string) => DatabaseConnection;
+  /** Adds a connection, or replaces the one with the same id. */
+  save: (connection: DatabaseConnection) => void;
   update: (id: string, change: Partial<Pick<DatabaseConnection, "name" | "target">>) => void;
   remove: (id: string) => void;
   addConsole: (connectionId: string, sql?: string) => SqlConsole;
@@ -64,7 +66,10 @@ export const useConnectionsStore = create<ConnectionsState & ConnectionsActions>
 
       addSqlite: (rootPath, path) => {
         const existing = get().connections.find(
-          (item) => item.rootPath === rootPath && item.target.path === path,
+          (item) =>
+            item.rootPath === rootPath &&
+            item.target.engine === "sqlite" &&
+            item.target.path === path,
         );
         if (existing) return existing;
         const connection: DatabaseConnection = {
@@ -76,6 +81,13 @@ export const useConnectionsStore = create<ConnectionsState & ConnectionsActions>
         set((state) => ({ connections: [...state.connections, connection] }));
         return connection;
       },
+
+      save: (connection) =>
+        set((state) => ({
+          connections: state.connections.some((item) => item.id === connection.id)
+            ? state.connections.map((item) => (item.id === connection.id ? connection : item))
+            : [...state.connections, connection],
+        })),
 
       update: (id, change) =>
         set((state) => ({

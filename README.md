@@ -186,7 +186,7 @@ Every project is a space with its own tabs, layouts and agent worktrees. The ove
 <details>
 <summary><strong>More</strong></summary>
 
-- Database viewer for SQLite: tables with paging, sort and filters, structure and DDL, and SQL consoles with completion, history and cancel.
+- Database viewer for SQLite, PostgreSQL, MySQL and MariaDB: tables with paging, sort and filters, structure and DDL, and SQL consoles with completion, history and cancel.
 - Docker and Podman container overview with start, stop, logs, exec and Compose actions.
 - Extensions with a workspace, file and editor API.
 - Built-in themes plus importable custom themes.

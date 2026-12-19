@@ -37,11 +37,13 @@ const ROW = "border-b border-border-subtle/60 align-top [&>td]:py-1.5 [&>td]:pr-
 export function StructureView({
   table,
   details,
+  schema,
   onOpenTable,
 }: {
   table: DatabaseTable;
   details: TableDetails;
-  onOpenTable: (table: string) => ReactNode;
+  schema: string;
+  onOpenTable: (schema: string, table: string) => ReactNode;
 }) {
   return (
     <div className="h-full overflow-auto p-4 select-text">
@@ -74,10 +76,13 @@ export function StructureView({
       {details.foreignKeys.length > 0 && (
         <Section title="Foreign keys" heads={["Columns", "Points to", "On update", "On delete"]}>
           {details.foreignKeys.map((key) => (
-            <tr key={`${key.columns.join()}:${key.targetTable}`} className={ROW}>
+            <tr
+              key={`${key.columns.join()}:${key.targetSchema}.${key.targetTable}`}
+              className={ROW}
+            >
               <td>{key.columns.join(", ")}</td>
               <td>
-                {onOpenTable(key.targetTable)}
+                {onOpenTable(key.targetSchema || schema, key.targetTable)}
                 {key.targetColumns.length > 0 && ` (${key.targetColumns.join(", ")})`}
               </td>
               <td className="text-fg-muted lowercase">{key.onUpdate}</td>

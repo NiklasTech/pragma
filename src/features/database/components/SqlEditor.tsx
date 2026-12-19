@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { sql, SQLite } from "@codemirror/lang-sql";
+import { sql, type SQLNamespace } from "@codemirror/lang-sql";
 import { Compartment, EditorState, Prec, type Extension } from "@codemirror/state";
 import { drawSelection, EditorView, keymap, lineNumbers } from "@codemirror/view";
 
@@ -13,15 +13,24 @@ import {
 } from "@/shared/lib/theme/editor-theme";
 import { useSettingsStore } from "@/shared/stores/settings";
 
-import type { DatabaseSchema } from "../types";
+import { defaultSchema, ENGINES } from "../engines";
+import type { DatabaseSchema, DatabaseTarget } from "../types";
 
-function language(schemas: DatabaseSchema[]): Extension {
-  const tables = Object.fromEntries(
-    schemas.flatMap((schema) =>
-      schema.tables.map((table) => [table.name, table.columns.map((column) => column.name)]),
-    ),
+function language(target: DatabaseTarget, schemas: DatabaseSchema[]): Extension {
+  const namespace: SQLNamespace = Object.fromEntries(
+    schemas.map((schema) => [
+      schema.name,
+      Object.fromEntries(
+        schema.tables.map((table) => [table.name, table.columns.map((column) => column.name)]),
+      ),
+    ]),
   );
-  return sql({ dialect: SQLite, schema: tables, upperCaseKeywords: true });
+  return sql({
+    dialect: ENGINES[target.engine].dialect,
+    schema: namespace,
+    defaultSchema: defaultSchema(target) ?? undefined,
+    upperCaseKeywords: true,
+  });
 }
 
 export interface SqlEditorHandle {
@@ -33,6 +42,7 @@ export interface SqlEditorHandle {
 
 interface SqlEditorProps {
   initialSql: string;
+  target: DatabaseTarget;
   schemas: DatabaseSchema[];
   onChange: (sql: string) => void;
   onRun: () => void;
@@ -43,6 +53,7 @@ interface SqlEditorProps {
 /** The SQL editor of a console: highlighting, completion of tables and columns, run shortcuts. */
 export function SqlEditor({
   initialSql,
+  target,
   schemas,
   onChange,
   onRun,
@@ -128,8 +139,10 @@ export function SqlEditor({
   }, []);
 
   useEffect(() => {
-    viewRef.current?.dispatch({ effects: languageRef.current.reconfigure(language(schemas)) });
-  }, [schemas]);
+    viewRef.current?.dispatch({
+      effects: languageRef.current.reconfigure(language(target, schemas)),
+    });
+  }, [target, schemas]);
 
   useEffect(() => {
     viewRef.current?.dispatch({

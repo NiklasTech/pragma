@@ -451,6 +451,8 @@ pub fn run() {
             commands::image_files::read_image_file,
             commands::database::database_connect,
             commands::database::database_disconnect,
+            commands::database::database_set_password,
+            commands::database::database_test,
             commands::database::database_schemas,
             commands::database::database_table_details,
             commands::database::database_rows,

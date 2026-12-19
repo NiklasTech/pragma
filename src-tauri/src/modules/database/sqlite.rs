@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::io::Read;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -14,39 +13,27 @@ use sqlx::{
     AssertSqlSafe, Column as _, ConnectOptions, Connection, Either, Executor, Row, SqlSafeStr,
     Statement, TypeInfo, ValueRef,
 };
-use tokio::sync::Mutex;
 
+use super::consoles::{changes_rows, Console, Consoles, RunStatement};
+use super::filters::{conditions, order_by, Dialect};
 use super::{
-    Cell, Column, Filter, FilterOp, ForeignKey, Index, Page, PageRequest, Schema, StatementResult,
-    Table, TableDetails, TableKind, MAX_ROWS,
+    message, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, StatementResult,
+    Table, TableDetails, TableKind, IDLE_TIMEOUT, MAX_ROWS,
 };
 use crate::modules::fs::validate_path;
 
+const DIALECT: Dialect = Dialect::Sqlite;
 const HEADER: &[u8; 16] = b"SQLite format 3\0";
+/// The database file itself; attached ones exist only in the console that attached them.
+const SCHEMA: &str = "main";
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 /// How many steps of SQLite's machine pass between two looks at the cancel flag.
 const STEPS_PER_CANCEL_CHECK: i32 = 10_000;
 
-struct Console {
-    connection: Mutex<SqliteConnection>,
-    canceled: Arc<AtomicBool>,
-}
-
 pub struct Sqlite {
     options: SqliteConnectOptions,
     pool: SqlitePool,
-    consoles: Mutex<HashMap<String, Arc<Console>>>,
-}
-
-fn message(error: sqlx::Error) -> String {
-    match error {
-        sqlx::Error::Database(error) => error.message().to_string(),
-        error => error.to_string(),
-    }
-}
-
-fn quote(name: &str) -> String {
-    format!("\"{}\"", name.replace('"', "\"\""))
+    consoles: Consoles<SqliteConnection>,
 }
 
 pub(super) fn check_file(path: &Path) -> Result<(), String> {
@@ -86,68 +73,6 @@ fn cells(row: &SqliteRow) -> Result<Vec<Cell>, sqlx::Error> {
     (0..row.len()).map(|index| cell(row, index)).collect()
 }
 
-/// SQLite reports the count of the last change for every statement, so only changes show it.
-fn changes_rows(sql: &str) -> bool {
-    let word: String = sql
-        .trim_start()
-        .chars()
-        .take_while(char::is_ascii_alphabetic)
-        .collect();
-    ["insert", "update", "delete", "replace", "with"]
-        .iter()
-        .any(|keyword| word.eq_ignore_ascii_case(keyword))
-}
-
-/// Builds the WHERE part; values are returned for binding, never written into the SQL.
-fn conditions(columns: &[Column], filters: &[Filter]) -> Result<(String, Vec<String>), String> {
-    let mut parts = Vec::new();
-    let mut values = Vec::new();
-    for filter in filters {
-        known(columns, &filter.column)?;
-        let column = quote(&filter.column);
-        let compare = |operator: &str| format!("{column} {operator} ?");
-        let escaped = || {
-            filter
-                .value
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_")
-        };
-        let (part, value) = match filter.op {
-            FilterOp::Equals => (compare("="), Some(filter.value.clone())),
-            FilterOp::NotEquals => (compare("IS NOT"), Some(filter.value.clone())),
-            FilterOp::Greater => (compare(">"), Some(filter.value.clone())),
-            FilterOp::GreaterOrEqual => (compare(">="), Some(filter.value.clone())),
-            FilterOp::Less => (compare("<"), Some(filter.value.clone())),
-            FilterOp::LessOrEqual => (compare("<="), Some(filter.value.clone())),
-            FilterOp::Contains => (
-                format!("{column} LIKE ? ESCAPE '\\'"),
-                Some(format!("%{}%", escaped())),
-            ),
-            FilterOp::StartsWith => (
-                format!("{column} LIKE ? ESCAPE '\\'"),
-                Some(format!("{}%", escaped())),
-            ),
-            FilterOp::IsNull => (format!("{column} IS NULL"), None),
-            FilterOp::IsNotNull => (format!("{column} IS NOT NULL"), None),
-        };
-        parts.push(part);
-        values.extend(value);
-    }
-    if parts.is_empty() {
-        return Ok((String::new(), values));
-    }
-    Ok((format!(" WHERE {}", parts.join(" AND ")), values))
-}
-
-fn known(columns: &[Column], name: &str) -> Result<(), String> {
-    if columns.iter().any(|column| column.name == name) {
-        Ok(())
-    } else {
-        Err(format!("There is no column named {name}"))
-    }
-}
-
 fn bind(values: Vec<String>) -> Result<SqliteArguments, String> {
     use sqlx::Arguments;
     let mut arguments = SqliteArguments::default();
@@ -169,21 +94,19 @@ impl Sqlite {
             .disable_statement_logging();
         let pool = SqlitePoolOptions::new()
             .max_connections(4)
-            .idle_timeout(Duration::from_secs(60))
+            .idle_timeout(IDLE_TIMEOUT)
             .connect_with(options.clone())
             .await
             .map_err(message)?;
         Ok(Self {
             options,
             pool,
-            consoles: Mutex::default(),
+            consoles: Consoles::default(),
         })
     }
 
     pub async fn close(&self) {
-        for console in self.consoles.lock().await.drain() {
-            console.1.canceled.store(true, Ordering::Relaxed);
-        }
+        self.consoles.remove_all().await;
         self.pool.close().await;
     }
 
@@ -219,7 +142,7 @@ impl Sqlite {
             });
         }
         Ok(vec![Schema {
-            name: "main".into(),
+            name: SCHEMA.into(),
             tables,
         }])
     }
@@ -239,6 +162,8 @@ impl Sqlite {
                 Ok(Column {
                     name: row.try_get("name")?,
                     data_type: row.try_get("type")?,
+                    base_type: String::new(),
+                    type_name: String::new(),
                     nullable: row.try_get::<i64, _>("notnull")? == 0 && primary_key == 0,
                     primary_key: u32::try_from(primary_key).ok().filter(|key| *key > 0),
                     default_value: row.try_get("dflt_value")?,
@@ -258,7 +183,7 @@ impl Sqlite {
         Ok(columns)
     }
 
-    pub async fn table_details(&self, table: &str) -> Result<TableDetails, String> {
+    pub async fn table_details(&self, _schema: &str, table: &str) -> Result<TableDetails, String> {
         self.existing(table).await?;
         let mut indexes = Vec::new();
         let found: Vec<(String, i64)> =
@@ -300,6 +225,7 @@ impl Sqlite {
                     id,
                     ForeignKey {
                         columns: Vec::new(),
+                        target_schema: SCHEMA.into(),
                         target_table,
                         target_columns: Vec::new(),
                         on_update,
@@ -333,28 +259,23 @@ impl Sqlite {
         })
     }
 
-    pub async fn rows(&self, table: &str, request: PageRequest) -> Result<Page, String> {
+    pub async fn rows(
+        &self,
+        _schema: &str,
+        table: &str,
+        request: PageRequest,
+    ) -> Result<Page, String> {
         let columns = self.existing(table).await?;
         let limit = request.limit.clamp(1, MAX_ROWS);
-        let (filter, values) = conditions(&columns, &request.filters)?;
-        let mut order = Vec::new();
-        for sort in &request.sort {
-            known(&columns, &sort.column)?;
-            let direction = if sort.descending { "DESC" } else { "ASC" };
-            order.push(format!("{} {direction}", quote(&sort.column)));
-        }
-        let order = if order.is_empty() {
-            String::new()
-        } else {
-            format!(" ORDER BY {}", order.join(", "))
-        };
+        let (filter, values) = conditions(DIALECT, &columns, &request.filters)?;
+        let order = order_by(DIALECT, &columns, &request.sort)?;
         let names: Vec<String> = columns.into_iter().map(|column| column.name).collect();
-        let selected: Vec<String> = names.iter().map(|name| quote(name)).collect();
+        let selected: Vec<String> = names.iter().map(|name| DIALECT.quote(name)).collect();
         // One row more than asked for tells whether there is another page.
         let sql = format!(
             "SELECT {} FROM {}{filter}{order} LIMIT {} OFFSET {}",
             selected.join(", "),
-            quote(table),
+            DIALECT.quote(table),
             limit + 1,
             request.offset
         );
@@ -377,10 +298,15 @@ impl Sqlite {
         })
     }
 
-    pub async fn count(&self, table: &str, filters: &[Filter]) -> Result<u64, String> {
+    pub async fn count(
+        &self,
+        _schema: &str,
+        table: &str,
+        filters: &[Filter],
+    ) -> Result<u64, String> {
         let columns = self.existing(table).await?;
-        let (filter, values) = conditions(&columns, filters)?;
-        let sql = format!("SELECT count(*) FROM {}{filter}", quote(table));
+        let (filter, values) = conditions(DIALECT, &columns, filters)?;
+        let sql = format!("SELECT count(*) FROM {}{filter}", DIALECT.quote(table));
         let count: i64 = sqlx::query_scalar_with(AssertSqlSafe(sql), bind(values)?)
             .fetch_one(&self.pool)
             .await
@@ -388,11 +314,7 @@ impl Sqlite {
         Ok(u64::try_from(count).unwrap_or_default())
     }
 
-    async fn console(&self, id: &str) -> Result<Arc<Console>, String> {
-        let mut consoles = self.consoles.lock().await;
-        if let Some(console) = consoles.get(id) {
-            return Ok(console.clone());
-        }
+    async fn open_console(&self, id: &str) -> Result<Arc<Console<SqliteConnection>>, String> {
         let mut connection = self.options.connect().await.map_err(message)?;
         let canceled = Arc::new(AtomicBool::new(false));
         let flag = canceled.clone();
@@ -403,93 +325,65 @@ impl Sqlite {
             .set_progress_handler(STEPS_PER_CANCEL_CHECK, move || {
                 !flag.load(Ordering::Relaxed)
             });
-        let console = Arc::new(Console {
-            connection: Mutex::new(connection),
-            canceled,
-        });
-        consoles.insert(id.to_string(), console.clone());
-        Ok(console)
+        Ok(self.consoles.add(id, connection, canceled, 0).await)
     }
 
     pub async fn run(
         &self,
-        console: &str,
+        id: &str,
         statements: &[String],
         limit: usize,
     ) -> Result<Vec<StatementResult>, String> {
-        let console = self.console(console).await?;
-        let mut connection = console
-            .connection
-            .try_lock()
-            .map_err(|_| "A query is still running here.".to_string())?;
-        console.canceled.store(false, Ordering::Relaxed);
-        let mut results = Vec::new();
-        for sql in statements {
-            let started = Instant::now();
-            let mut result = StatementResult::default();
-            let outcome = run_statement(&mut connection, sql, limit, &mut result).await;
-            result.duration_ms = started.elapsed().as_secs_f64() * 1000.0;
-            result.error = outcome.err().map(|error| {
-                if console.canceled.load(Ordering::Relaxed) {
-                    "Canceled".to_string()
-                } else {
-                    message(error)
-                }
-            });
-            let failed = result.error.is_some();
-            results.push(result);
-            if failed {
-                break;
-            }
-        }
-        Ok(results)
+        let console = match self.consoles.get(id).await {
+            Some(console) => console,
+            None => self.open_console(id).await?,
+        };
+        self.consoles.run(id, console, statements, limit).await
     }
 
-    pub async fn cancel(&self, console: &str) {
-        if let Some(console) = self.consoles.lock().await.get(console) {
-            console.canceled.store(true, Ordering::Relaxed);
-        }
+    pub async fn cancel(&self, id: &str) {
+        self.consoles.cancel(id).await;
     }
 
     pub async fn close_console(&self, id: &str) {
-        let removed = self.consoles.lock().await.remove(id);
-        let Some(console) = removed else { return };
-        console.canceled.store(true, Ordering::Relaxed);
-        if let Some(console) = Arc::into_inner(console) {
-            let _ = console.connection.into_inner().close().await;
+        let removed = self.consoles.remove(id).await;
+        if let Some(console) = removed.and_then(Arc::into_inner) {
+            let _ = console.into_connection().close().await;
         }
     }
 }
 
-async fn run_statement(
-    connection: &mut SqliteConnection,
-    sql: &str,
-    limit: usize,
-    result: &mut StatementResult,
-) -> Result<(), sqlx::Error> {
-    // The columns come from the statement itself, so an empty result still shows its header.
-    let prepared = (&mut *connection)
-        .prepare(AssertSqlSafe(sql.to_string()).into_sql_str())
-        .await?;
-    result.columns = prepared
-        .columns()
-        .iter()
-        .map(|column| column.name().to_string())
-        .collect();
-    let mut stream = sqlx::raw_sql(AssertSqlSafe(sql.to_string())).fetch_many(&mut *connection);
-    while let Some(step) = stream.try_next().await? {
-        match step {
-            Either::Left(done) => {
-                if changes_rows(sql) && result.columns.is_empty() {
-                    result.affected = Some(done.rows_affected());
+impl RunStatement for SqliteConnection {
+    async fn run_statement(
+        &mut self,
+        sql: &str,
+        limit: usize,
+        result: &mut StatementResult,
+    ) -> Result<(), sqlx::Error> {
+        // The columns come from the statement itself, so an empty result still shows its header.
+        let prepared = (&mut *self)
+            .prepare(AssertSqlSafe(sql.to_string()).into_sql_str())
+            .await?;
+        result.columns = prepared
+            .columns()
+            .iter()
+            .map(|column| column.name().to_string())
+            .collect();
+        let mut stream = sqlx::raw_sql(AssertSqlSafe(sql.to_string())).fetch_many(&mut *self);
+        while let Some(step) = stream.try_next().await? {
+            match step {
+                Either::Left(done) => {
+                    if changes_rows(sql) && result.columns.is_empty() {
+                        result.affected = Some(done.rows_affected());
+                    }
                 }
+                Either::Right(_) if result.rows.len() == limit => {
+                    result.truncated = true;
+                    break;
+                }
+                Either::Right(row) => result.rows.push(cells(&row)?),
             }
-            Either::Right(_) if result.rows.len() == limit => {
-                result.truncated = true;
-                break;
-            }
-            Either::Right(row) => result.rows.push(cells(&row)?),
         }
+        Ok(())
     }
-    Ok(())
 }

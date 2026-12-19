@@ -306,7 +306,7 @@ export function ResultGrid({
                       ) : (
                         <span
                           className={cn(
-                            "truncate",
+                            "truncate whitespace-pre",
                             isPartial(cell) && cell.kind === "blob" && "text-fg-subtle",
                           )}
                         >

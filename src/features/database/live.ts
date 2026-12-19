@@ -80,7 +80,10 @@ export const useLiveDatabases = create<LiveState>((set, get) => {
 
 export function findTable(
   database: LiveDatabase | undefined,
+  schema: string,
   table: string,
 ): DatabaseTable | undefined {
-  return database?.schemas.flatMap((schema) => schema.tables).find((item) => item.name === table);
+  return database?.schemas
+    .find((item) => item.name === schema)
+    ?.tables.find((item) => item.name === table);
 }
