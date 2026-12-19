@@ -4,6 +4,7 @@ import {
   CaretLeft,
   CaretRight,
   Funnel,
+  Plus,
   Sidebar,
   Spinner,
   Terminal,
@@ -21,8 +22,12 @@ import { findTable, useLiveDatabases } from "../live";
 import { openNewConsole, openTable } from "../openDatabase";
 import { activeFilters, nextSort, PAGE_SIZE, useTableView, useTableViews } from "../tableViews";
 import type { Cell, DatabaseConnection, TableDetails, TablePage } from "../types";
+import { useTableEdits } from "../edits";
+import { lockedReason, useTableEditing } from "../useTableEditing";
 import { FilterBar } from "./FilterBar";
 import { GridWithValue } from "./GridWithValue";
+import type { CellPosition } from "./ResultGrid";
+import { PendingBar } from "./PendingBar";
 import { SqlText } from "./SqlText";
 import { StructureView } from "./StructureView";
 import { Notice } from "./Notice";
@@ -123,12 +128,46 @@ export function TableView({
   );
 
   const page = loaded?.page;
+  const locked = lockedReason(connection, table);
+  const edited = useTableEditing(tabId, table, page, locked !== null);
+  const clearEdits = useTableEdits((s) => s.clear);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    if (saving || edited.changes.length === 0) return;
+    setSaving(true);
+    try {
+      await databaseApi.applyChanges(connectionId, schema, tableName, edited.changes);
+      clearEdits(tabId);
+      setError(null);
+      setRevision((value) => value + 1);
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const loadValue = async ({ row, column }: CellPosition) => {
+    const key = edited.keyAt(row);
+    if (!key || !page) return null;
+    return databaseApi.value(connectionId, schema, tableName, key, page.columns[column]);
+  };
+
   const names = table?.columns.map((column) => column.name) ?? page?.columns ?? [];
   const first = loaded?.offset ?? 0;
   const last = first + (page?.rows.length ?? 0);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-bg-root">
+    <div
+      className="flex h-full min-h-0 flex-col bg-bg-root"
+      onKeyDown={(event) => {
+        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "s") return;
+        event.preventDefault();
+        event.stopPropagation();
+        void save();
+      }}
+    >
       <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border-subtle px-2">
         <SegmentedControl
           label="Table view"
@@ -143,6 +182,13 @@ export function TableView({
         <span className="flex-1" />
         {section === "data" && (
           <>
+            <IconButton
+              icon={Plus}
+              label={locked ?? "Add row"}
+              aria-disabled={locked !== null}
+              className="aria-disabled:opacity-40"
+              onClick={() => locked === null && edited.addRow()}
+            />
             <IconButton
               icon={Funnel}
               label={showFilters ? "Hide filters" : "Filter rows"}
@@ -199,13 +245,16 @@ export function TableView({
                 primaryKey: column ? column.primaryKey !== null : false,
               };
             })}
-            rows={page.rows}
+            rows={edited.rows}
+            newRows={edited.newRows}
+            editing={edited.editing}
+            onLoadValue={loadValue}
             firstRow={loaded.offset + 1}
             sort={sort}
             onSort={(column) => change(tabId, { sort: nextSort(sort, column), offset: 0 })}
             onFilter={filterByCell}
             showValue={showValue}
-            onCloseValue={() => setShowValue(false)}
+            onShowValue={setShowValue}
           />
         )}
         {section === "structure" && table && details && (
@@ -228,6 +277,22 @@ export function TableView({
           <SqlText sql={details.ddl} dialect={ENGINES[connection.target.engine].dialect} />
         )}
       </div>
+
+      {edited.changes.length > 0 && (
+        <PendingBar
+          count={edited.changes.length}
+          saving={saving}
+          dialect={ENGINES[connection.target.engine].dialect}
+          preview={() =>
+            databaseApi.previewChanges(connectionId, schema, tableName, edited.changes)
+          }
+          onApply={() => void save()}
+          onDiscard={() => {
+            clearEdits(tabId);
+            setError(null);
+          }}
+        />
+      )}
 
       {section === "data" && page && (
         <div className="flex h-8 shrink-0 items-center gap-2 border-t border-border-subtle px-2 text-ui-xs text-fg-muted tabular-nums">

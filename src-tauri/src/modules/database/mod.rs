@@ -1,6 +1,7 @@
 //! Database viewer: opens databases, describes them, and reads tables and queries in pages.
 
 mod consoles;
+mod edits;
 mod filters;
 mod find;
 mod mysql;
@@ -22,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::Connection as _;
 use tokio::sync::Mutex;
 
+pub use edits::{Assignment, Change};
 pub use find::sqlite_files;
 use mysql::MySql;
 use postgres::Postgres;
@@ -410,6 +412,32 @@ pub async fn rows(
 
 pub async fn count(id: &str, schema: &str, table: &str, filters: &[Filter]) -> Result<u64, String> {
     ask!(&*connection(id).await?, open => open.count(schema, table, filters).await)
+}
+
+/// The statements that `apply` would run, with their values written out.
+pub async fn preview(
+    id: &str,
+    schema: &str,
+    table: &str,
+    changes: &[Change],
+) -> Result<Vec<String>, String> {
+    ask!(&*connection(id).await?, open => open.preview(schema, table, changes).await)
+}
+
+/// Saves edits of a table, all of them or none.
+pub async fn apply(id: &str, schema: &str, table: &str, changes: &[Change]) -> Result<(), String> {
+    ask!(&*connection(id).await?, open => open.apply(schema, table, changes).await)
+}
+
+/// One text value in full, for values the grid got only the start of.
+pub async fn value(
+    id: &str,
+    schema: &str,
+    table: &str,
+    key: &[Assignment],
+    column: &str,
+) -> Result<Option<String>, String> {
+    ask!(&*connection(id).await?, open => open.value(schema, table, key, column).await)
 }
 
 /// Runs statements one after another in a console and stops at the first error. A console keeps

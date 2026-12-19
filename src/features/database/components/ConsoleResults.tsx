@@ -100,7 +100,7 @@ export function ConsoleResults({ consoleId, run }: { consoleId: string; run: Con
               columns={result.columns.map((name) => ({ name }))}
               rows={result.rows}
               showValue={showValue}
-              onCloseValue={() => setShowValue(false)}
+              onShowValue={setShowValue}
             />
           ) : (
             <div className="flex h-full items-center justify-center text-ui-sm text-fg-muted">
