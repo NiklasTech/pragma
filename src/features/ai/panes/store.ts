@@ -6,6 +6,7 @@ import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { activeTabIdFor, firstTabId } from "@/shared/stores/spaces/model";
 
 import { useBrowserHistoryStore } from "../browser/history";
+import { useSavedPagesStore } from "../browser/savedPages";
 import {
   assignLeafSession,
   countLeaves,
@@ -265,6 +266,7 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
 
       closeLeaf: (rootPath, leafId) => {
         useBrowserHistoryStore.getState().drop(leafId);
+        useSavedPagesStore.getState().forget(leafId);
         return new Promise<void>((resolve) =>
           animatePaneExit(leafId, () => {
             set((state) => {
