@@ -261,6 +261,47 @@ fn a_live_server_keeps_its_port_and_follows_its_settings() {
     });
 }
 
+/// A process that is being forked holds every open port until it runs its program, also one that
+/// was just closed here.
+#[cfg(unix)]
+#[test]
+fn a_live_server_keeps_its_port_while_processes_start() {
+    use std::os::unix::process::CommandExt;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    run(async {
+        let _turn = PORTS.lock().await;
+        let (_dir, root) = site();
+        let name = root.to_string_lossy().to_string();
+        let done = std::sync::Arc::new(AtomicBool::new(false));
+        let starters: Vec<_> = (0..4)
+            .map(|_| {
+                let done = done.clone();
+                std::thread::spawn(move || {
+                    while !done.load(Ordering::Relaxed) {
+                        let mut command = std::process::Command::new("/usr/bin/true");
+                        // With a hook the process is forked, as terminals are.
+                        unsafe { command.pre_exec(|| Ok(())) };
+                        let _ = command.output();
+                    }
+                })
+            })
+            .collect();
+        let port = live::start(&name, None, false, false).await.unwrap().port;
+        let mut ports = Vec::new();
+        for _ in 0..60 {
+            live::stop(&name).await;
+            let again = live::start(&name, Some(port), false, false).await;
+            ports.push(again.unwrap().port);
+        }
+        live::stop(&name).await;
+        done.store(true, Ordering::Relaxed);
+        for starter in starters {
+            starter.join().unwrap();
+        }
+        assert!(ports.iter().all(|item| *item == port), "{ports:?}");
+    });
+}
+
 #[test]
 fn open_pages_hear_of_changes() {
     run(async {
