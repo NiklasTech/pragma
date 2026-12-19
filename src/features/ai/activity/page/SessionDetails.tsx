@@ -83,7 +83,7 @@ export function SessionDetails({ item, now }: { item: DashboardItem; now: number
           <Button
             variant="secondary"
             size="xs"
-            onClick={() => goToSession(session.id, session.rootPath)}
+            onClick={() => goToSession(session.id)}
             className="font-mono font-normal"
           >
             go to pane

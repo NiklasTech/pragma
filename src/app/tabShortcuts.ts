@@ -1,4 +1,5 @@
-import { TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
+import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
+import { REPOSITORY_SELECT_SHORTCUTS, TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
 import type { ShortcutActions } from "@/shared/hooks/useGlobalShortcuts";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 
@@ -15,5 +16,20 @@ export function selectTabAt(index: number): boolean {
 export function tabSelectActions(): ShortcutActions {
   return Object.fromEntries(
     TAB_SELECT_SHORTCUTS.map((id, index) => [id, () => selectTabAt(index)]),
+  ) as ShortcutActions;
+}
+
+/// Switches to the repository at this position in the bar; false when there is none.
+export function selectRepositoryAt(index: number): boolean {
+  const { paths, activePath } = useOpenRepositoriesStore.getState();
+  const path = paths[index];
+  if (!path) return false;
+  if (path !== activePath) void selectRootFolder(path);
+  return true;
+}
+
+export function repositorySelectActions(): ShortcutActions {
+  return Object.fromEntries(
+    REPOSITORY_SELECT_SHORTCUTS.map((id, index) => [id, () => selectRepositoryAt(index)]),
   ) as ShortcutActions;
 }

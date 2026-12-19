@@ -22,15 +22,17 @@ import { useNewSessionActions } from "../threads/useNewSessionActions";
 
 interface CliQuickStartProps {
   rootPath: string;
+  /** The repository whose tab holds the target pane, when it is another. */
+  tabRoot?: string;
   targetLeafId?: string;
 }
 
 /// One-click entry into a shell and the coding CLIs installed on this machine.
-export function CliQuickStart({ rootPath, targetLeafId }: CliQuickStartProps) {
+export function CliQuickStart({ rootPath, tabRoot, targetLeafId }: CliQuickStartProps) {
   const manifests = useAIStore((state) => state.cliManifests);
   const statuses = useAIStore((state) => state.cliStatuses);
   const loadCLIManifests = useAIStore((state) => state.loadCLIManifests);
-  const actions = useNewSessionActions(rootPath, targetLeafId);
+  const actions = useNewSessionActions(rootPath, targetLeafId, tabRoot ?? rootPath);
   const accounts = useCliAccountsStore((state) => state.accounts);
   const accountNames = useSettingsStore((state) => state.ai.cliAccounts.names);
   const preferredView = useSettingsStore((state) => state.agent.view);

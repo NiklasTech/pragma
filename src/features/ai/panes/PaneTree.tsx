@@ -21,6 +21,7 @@ import {
 } from "@/shared/components/ui/resizable";
 import type { GroupImperativeHandle } from "react-resizable-panels";
 import { cn } from "@/shared/lib/utils";
+import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useAIStore } from "@/shared/stores/ai";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useAgentStore, type AgentStatus } from "@/features/agent/store";
@@ -82,6 +83,13 @@ function LeafContent({ leaf, focused }: { leaf: Leaf; focused: boolean }) {
   if (leaf.browser) return <BrowserPane leafId={leaf.id} />;
   if (leaf.preview) return <FilePreviewPane path={leaf.preview} rootPath={rootPath} />;
   if (leaf.sessionId === null) return <EmptyLeafView leafId={leaf.id} />;
+  if (!session && leaf.rootPath) {
+    return (
+      <p role="status" className="m-auto p-6 text-center text-ui-sm text-fg-muted">
+        Loading from {getWorkspaceName(leaf.rootPath)}…
+      </p>
+    );
+  }
   if (session?.kind === "terminal") {
     return <TerminalPane session={session} />;
   }
@@ -113,6 +121,14 @@ function PaneView({ node, totalLeaves }: { node: TabsNode; totalLeaves: number }
   );
   const waiting = useAgentStatesStore(selectAgentState(leaf?.sessionId ?? null)) === "needs-you";
   const cardRef = useRef<HTMLDivElement>(null);
+  // Closed panes may belong to other repositories, so each one shown here is cleaned up.
+  const purgeTerminals = useCallback(async () => {
+    const roots = new Set([
+      rootPath,
+      ...collectLeaves(root).map((item) => item.rootPath ?? rootPath),
+    ]);
+    for (const path of roots) await purgeStaleTerminals(path);
+  }, [root, rootPath]);
   const [pendingClose, setPendingClose] = useState<{
     leafIds: string[];
     confirm: CloseConfirm;
@@ -141,22 +157,22 @@ function PaneView({ node, totalLeaves }: { node: TabsNode; totalLeaves: number }
       if (!confirm) {
         // The panes leave after their exit animation; only then are their ended terminals unused.
         void Promise.all(leafIds.map((leafId) => closeLeaf(rootPath, leafId)))
-          .then(() => purgeStaleTerminals(rootPath))
+          .then(() => purgeTerminals())
           .catch(() => {});
         return;
       }
       setPendingClose({ leafIds, confirm });
     },
-    [agentStatus, chatSessions, closeLeaf, root, rootPath, runSessionId],
+    [agentStatus, chatSessions, closeLeaf, purgeTerminals, root, rootPath, runSessionId],
   );
 
   const handleConfirmClose = useCallback(() => {
     if (!pendingClose) return;
     void Promise.all(pendingClose.leafIds.map((leafId) => closeLeaf(rootPath, leafId)))
-      .then(() => purgeStaleTerminals(rootPath))
+      .then(() => purgeTerminals())
       .catch(() => {});
     setPendingClose(null);
-  }, [closeLeaf, pendingClose, rootPath]);
+  }, [closeLeaf, pendingClose, purgeTerminals, rootPath]);
 
   if (!leaf) return null;
 
@@ -202,7 +218,7 @@ function PaneView({ node, totalLeaves }: { node: TabsNode; totalLeaves: number }
         onCloseTerminal={(stop) => {
           if (stop && leaf.sessionId) cancelTerminal(leaf.sessionId);
           void closeLeaf(rootPath, leaf.id)
-            .then(() => purgeStaleTerminals(rootPath))
+            .then(() => purgeTerminals())
             .catch(() => {});
         }}
         onCloseOthers={() => requestClose(otherLeafIds)}

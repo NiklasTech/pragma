@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 
 import { useRepositoryWorkspaceSettings } from "@/shared/stores/workspaceSettings/repositories";
+import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useAgentStore } from "@/features/agent/store";
 import { MAX_PANES, MAX_PANES_TITLE } from "../panes/operations";
 import { selectLeafCount, useAgentsPanesStore, usePaneTreeKey } from "../panes/store";
@@ -22,6 +23,8 @@ interface RepoCheckResult {
 
 interface NewSessionButtonProps {
   targetLeafId?: string;
+  /** The repository picked for the target pane; without one the menu offers the choice. */
+  rootPath?: string;
   className?: string;
   variant?: "default" | "outline" | "secondary";
   size?: "default" | "sm";
@@ -29,17 +32,23 @@ interface NewSessionButtonProps {
 
 export function NewSessionButton({
   targetLeafId,
+  rootPath: givenRoot,
   className,
   variant,
   size,
 }: NewSessionButtonProps) {
   const repository = useRepositoryChoice();
-  const rootPath = repository.rootPath;
+  const activeRoot = useFileExplorerStore((state) => state.rootPath);
+  const rootPath = givenRoot ?? repository.rootPath;
   const pickable = targetLeafId === undefined && rootPath !== null && repository.paths.length > 1;
   const agentModeActive = useAgentStore((state) => state.modeActive);
   const chatSessions = useRepositorySessions(rootPath ?? undefined);
   const setting = useRepositoryWorkspaceSettings(rootPath)?.agent?.writingSessions;
-  const actions = useNewSessionActions(rootPath, targetLeafId);
+  const actions = useNewSessionActions(
+    rootPath,
+    targetLeafId,
+    targetLeafId ? activeRoot : rootPath,
+  );
   const treeKey = usePaneTreeKey(rootPath ?? "default");
   const atCap = useAgentsPanesStore((state) => selectLeafCount(state, treeKey) >= MAX_PANES);
   const [repoCheck, setRepoCheck] = useState<RepoCheckResult | null>(null);

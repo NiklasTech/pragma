@@ -13,12 +13,12 @@ import { GoToButton } from "./GoToButton";
 import { NewTaskButton } from "./NewTaskButton";
 import { SpaceTabs } from "./SpaceTabs";
 import { StatusPill } from "./StatusPill";
-import { SpaceButton } from "./SpaceButton";
+import { RepositoryBar } from "./RepositoryBar";
 import { AppMenu } from "./windowChrome/AppMenu";
 import { useButtonLayout } from "./windowChrome/useButtonLayout";
 import { WindowControls } from "./windowChrome/WindowControls";
 
-/// The only permanent chrome: the space, its tabs, the agent status and Go to. macOS keeps the other
+/// The only permanent chrome: the repositories, the tabs of the active one, the agent status and Go to. macOS keeps the other
 /// controls in the native menu bar; Windows and Linux reach them through the menu button and draw
 /// their own window buttons, on the side the Linux desktop puts them.
 export function Strip() {
@@ -48,7 +48,7 @@ export function Strip() {
         {isMac && <div data-tauri-drag-region className="w-[68px] shrink-0 self-stretch" />}
         {!isMac && <WindowControls buttons={buttons.left} look={look} className="mr-2" />}
         {!isMac && <AppMenu />}
-        <SpaceButton />
+        <RepositoryBar />
         <span aria-hidden="true" className="mr-3 ml-1 h-4 w-px shrink-0 bg-fg-default/15" />
         <SpaceTabs />
       </div>

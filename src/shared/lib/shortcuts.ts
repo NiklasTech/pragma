@@ -312,6 +312,78 @@ export const SHORTCUT_ACTIONS = [
       isMac ? { meta: true, code: "KeyK" } : { ctrl: true, alt: true, code: "KeyK" },
   },
   {
+    id: "repository.select1" as const,
+    label: "Go to Repository 1",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit1" } : { alt: true, code: "Digit1" },
+  },
+  {
+    id: "repository.select2" as const,
+    label: "Go to Repository 2",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit2" } : { alt: true, code: "Digit2" },
+  },
+  {
+    id: "repository.select3" as const,
+    label: "Go to Repository 3",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit3" } : { alt: true, code: "Digit3" },
+  },
+  {
+    id: "repository.select4" as const,
+    label: "Go to Repository 4",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit4" } : { alt: true, code: "Digit4" },
+  },
+  {
+    id: "repository.select5" as const,
+    label: "Go to Repository 5",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit5" } : { alt: true, code: "Digit5" },
+  },
+  {
+    id: "repository.select6" as const,
+    label: "Go to Repository 6",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit6" } : { alt: true, code: "Digit6" },
+  },
+  {
+    id: "repository.select7" as const,
+    label: "Go to Repository 7",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit7" } : { alt: true, code: "Digit7" },
+  },
+  {
+    id: "repository.select8" as const,
+    label: "Go to Repository 8",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit8" } : { alt: true, code: "Digit8" },
+  },
+  {
+    id: "repository.select9" as const,
+    label: "Go to Repository 9",
+    category: "view" as const,
+    // Ctrl+Alt types characters on many keyboards, so other systems use Alt alone.
+    default: (isMac: boolean): ShortcutBinding =>
+      isMac ? { meta: true, alt: true, code: "Digit9" } : { alt: true, code: "Digit9" },
+  },
+  {
     id: "tab.select1" as const,
     label: "Go to Tab 1",
     category: "view" as const,
@@ -515,6 +587,25 @@ export const TAB_SELECT_SHORTCUTS = [
   "tab.select8",
   "tab.select9",
 ] as const satisfies readonly ShortcutActionId[];
+
+/** The open repositories in the order of the bar. */
+export const REPOSITORY_SELECT_SHORTCUTS = [
+  "repository.select1",
+  "repository.select2",
+  "repository.select3",
+  "repository.select4",
+  "repository.select5",
+  "repository.select6",
+  "repository.select7",
+  "repository.select8",
+  "repository.select9",
+] as const satisfies readonly ShortcutActionId[];
+
+/** Keys that switch tabs and repositories, which terminals let through to the app. */
+export const PLACE_SHORTCUTS: readonly ShortcutActionId[] = [
+  ...TAB_SELECT_SHORTCUTS,
+  ...REPOSITORY_SELECT_SHORTCUTS,
+];
 
 export type ShortcutMap = Record<ShortcutActionId, ShortcutBinding | null>;
 
