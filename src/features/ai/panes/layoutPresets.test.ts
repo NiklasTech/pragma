@@ -42,7 +42,7 @@ describe("layout presets", () => {
           direction: "vertical",
           sizes: [60, 40],
           children: [
-            { type: "pane", start: "shell" },
+            { type: "pane", start: "shell", name: "shell" },
             { type: "pane", start: "empty" },
           ],
         },
@@ -74,7 +74,7 @@ describe("layout presets", () => {
         view: "chat",
       },
       { type: "pane", start: "cli", cliProviderId: "xai-grok", view: "chat" },
-      { type: "pane", start: "shell" },
+      { type: "pane", start: "shell", name: "shell" },
     ]);
   });
 

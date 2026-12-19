@@ -1,16 +1,28 @@
 import { toast } from "sonner";
 
+import { isHtmlPath } from "@/features/live-server/pageUrl";
+import { servePage } from "@/features/live-server/openLive";
+import { errorText } from "@/shared/lib/errorText";
+import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useAIStore } from "@/shared/stores/ai";
-import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
+import { findRepository, useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { findSpaceByFolder } from "@/shared/stores/spaces/model";
 
+import { useBrowserHistoryStore } from "../browser/history";
 import { deliverTerminalPrompt } from "../children/terminalPrompt";
 import type { StartSessionRequest } from "../sessions/start";
 import { createShellSession } from "../terminal/shell";
 import { resolveAgentView } from "./agentView";
 import { sendChatTasks, type ChatTask } from "./chatTasks";
 import { createAgentSession } from "./launch";
-import { buildLayout, type LayoutPreset } from "./layoutPresets";
+import {
+  buildLayout,
+  type CliPane,
+  type LayoutPreset,
+  type PresetPane,
+  type ShellPane,
+} from "./layoutPresets";
+import { replaceLeaf, createPreviewLeaf } from "./operations";
 import { useAgentsPanesStore } from "./store";
 
 export interface OpenLayoutOptions {
@@ -22,51 +34,105 @@ export interface OpenLayoutOptions {
   task?: string;
 }
 
-/** Opens a layout as a new agents tab, starts its shells and CLIs and focuses the first CLI. */
+function fileIn(rootPath: string, path: string): string {
+  return path ? `${rootPath.replace(/[\\/]+$/, "")}/${path}` : rootPath;
+}
+
+/** Opens the other repositories a layout uses and stays in the current one. */
+function openRepositoriesOf(panes: readonly PresetPane[], rootPath: string): void {
+  const repositories = useOpenRepositoriesStore.getState();
+  const missing = new Set(
+    panes.flatMap((pane) =>
+      "rootPath" in pane && pane.rootPath && !findRepository(repositories.paths, pane.rootPath)
+        ? [pane.rootPath]
+        : [],
+    ),
+  );
+  for (const path of missing) repositories.add(path);
+  if (missing.size > 0) repositories.activate(rootPath);
+}
+
+/** Opens a layout as a new agents tab, starts what its panes run and focuses the first CLI. */
 export async function openLayoutPreset(
   rootPath: string,
   preset: LayoutPreset,
   options: OpenLayoutOptions = {},
 ): Promise<void> {
+  const { root, starts } = buildLayout(preset.layout);
+  openRepositoriesOf(
+    starts.map((start) => start.pane),
+    rootPath,
+  );
   const repositories = useOpenRepositoriesStore.getState();
   const space = findSpaceByFolder(repositories.spaces, rootPath);
   if (!space) return;
   const tabId = repositories.addTab(space.id, options.tabName ?? preset.name, "agents");
   if (!tabId) return;
 
-  const { root, starts } = buildLayout(preset.layout);
+  // Previews need no start, so they stand in the layout from the beginning.
+  const withPreviews = starts.reduce(
+    (tree, { leafId, pane }) =>
+      pane.start === "preview" && pane.path
+        ? replaceLeaf(
+            tree,
+            leafId,
+            createPreviewLeaf(fileIn(pane.rootPath ?? rootPath, pane.path), leafId),
+          )
+        : tree,
+    root as Parameters<typeof replaceLeaf>[0],
+  );
   const panes = useAgentsPanesStore.getState();
-  panes.placeLayout(tabId, root);
+  panes.placeLayout(tabId, withPreviews);
 
-  const manifests = useAIStore.getState().cliManifests;
   const task = options.task?.trim();
   const chatTasks: ChatTask[] = [];
+
+  const startShell = async (leafId: string, pane: ShellPane) => {
+    const home = pane.rootPath ?? rootPath;
+    const session = await createShellSession(home, {
+      activate: false,
+      environment: home === rootPath ? options.environment : undefined,
+      title: pane.name,
+    });
+    panes.assignSession(rootPath, leafId, session.id, home);
+    if (pane.command) deliverTerminalPrompt(session.id, pane.command);
+  };
+
+  const startCli = async (leafId: string, pane: CliPane) => {
+    const manifest = useAIStore
+      .getState()
+      .cliManifests.find((item) => item.id === pane.cliProviderId);
+    if (!manifest) throw new Error(`Pragma does not know the CLI "${pane.cliProviderId}"`);
+    const home = pane.rootPath ?? rootPath;
+    const view = resolveAgentView(manifest, pane.view ?? "terminal");
+    const session = await createAgentSession(home, manifest, view, {
+      activate: false,
+      environment: home === rootPath ? options.environment : undefined,
+      accountDir: pane.cliAccountDir,
+      // A CLI started for a task is named after it, as its tab is.
+      title: pane.name ?? (task ? options.tabName : undefined),
+    });
+    panes.assignSession(rootPath, leafId, session.id, home);
+    if (!task) return;
+    if (view === "chat") chatTasks.push({ sessionId: session.id, prompt: task });
+    else deliverTerminalPrompt(session.id, task);
+  };
+
   for (const { leafId, pane } of starts) {
     try {
-      if (pane.start === "shell") {
-        const session = await createShellSession(rootPath, {
-          activate: false,
-          environment: options.environment,
-        });
-        panes.assignSession(rootPath, leafId, session.id);
-      } else if (pane.start === "cli") {
-        const manifest = manifests.find((item) => item.id === pane.cliProviderId);
-        if (!manifest) continue;
-        const view = resolveAgentView(manifest, pane.view ?? "terminal");
-        const session = await createAgentSession(rootPath, manifest, view, {
-          activate: false,
-          environment: options.environment,
-          accountDir: pane.cliAccountDir,
-          // A CLI started for a task is named after it, as its tab is.
-          title: task ? options.tabName : undefined,
-        });
-        panes.assignSession(rootPath, leafId, session.id);
-        if (!task) continue;
-        if (view === "chat") chatTasks.push({ sessionId: session.id, prompt: task });
-        else deliverTerminalPrompt(session.id, task);
+      if (pane.start === "shell") await startShell(leafId, pane);
+      else if (pane.start === "cli") await startCli(leafId, pane);
+      else if (pane.start === "browser") {
+        useBrowserHistoryStore.getState().navigate(leafId, pane.url);
+      } else if (pane.start === "live") {
+        const home = pane.rootPath ?? rootPath;
+        const url = await servePage(fileIn(home, pane.path), !isHtmlPath(pane.path), home);
+        useBrowserHistoryStore.getState().navigate(leafId, url);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not start a pane of the layout");
+      const where =
+        "rootPath" in pane && pane.rootPath ? ` in ${getWorkspaceName(pane.rootPath)}` : "";
+      toast.error(`Could not start a pane of the layout${where}: ${errorText(err)}`);
     }
   }
   // Each started pane took the focus; it belongs to the agent, whose chat sends the task.

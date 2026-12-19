@@ -16,12 +16,18 @@ export function createShellSession(
   rootPath: string,
   options?: {
     activate?: boolean;
+    /** The pane's name; without one it is named after the program in it. */
+    title?: string;
     /** Defaults to the checkout; pass a worktree to open the shell there. */
     environment?: Pick<StartSessionRequest, "environment" | "sameEnvironmentAs">;
   },
 ): Promise<ChatSession> {
   return startSession(rootPath, {
-    init: { kind: "terminal", cliProviderId: SHELL_PROVIDER_ID, title: SHELL_TITLE },
+    init: {
+      kind: "terminal",
+      cliProviderId: SHELL_PROVIDER_ID,
+      title: options?.title ?? SHELL_TITLE,
+    },
     environment: "checkout",
     ...options?.environment,
     activate: options?.activate,

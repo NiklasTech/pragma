@@ -18,7 +18,9 @@ function Node({ node, grow }: { node: PresetNode; grow: number }) {
         ? AGENT_FILL[agentIdentity(node.cliProviderId, node.cliProviderId).color]
         : node.start === "shell"
           ? "bg-control-hover"
-          : "bg-control";
+          : node.start === "empty"
+            ? "bg-control"
+            : "bg-status-info/45";
     return (
       <span
         className={cn("flex min-h-0 min-w-0 flex-col justify-end rounded-[3px] p-1", fill)}
@@ -42,7 +44,7 @@ function Node({ node, grow }: { node: PresetNode; grow: number }) {
   );
 }
 
-/// A small picture of a layout: agent panes in the agent's color, a chat with its message field, shells and empty panes in grey.
+/// A small picture of a layout: agent panes in the agent's color, a chat with its message field, pages and previews in blue, shells and empty panes in grey.
 export function LayoutDiagram({ layout }: { layout: PresetNode }) {
   return (
     <span aria-hidden="true" className="flex h-15.5 rounded-[6px] bg-bg-well p-1 [&>*]:flex-1">

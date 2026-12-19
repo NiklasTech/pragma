@@ -334,9 +334,8 @@ export function AgentsHome() {
             />
             <ActionCard
               icon={<Stack size={15} aria-hidden="true" />}
-              shortcut={shortcut("session.quickStart")}
-              label="Start from a layout"
-              onClick={() => openOverlay("quickStart")}
+              label="Build a layout"
+              onClick={() => openOverlay("layouts")}
             />
           </div>
         )}
