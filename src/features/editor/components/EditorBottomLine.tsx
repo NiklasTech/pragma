@@ -4,6 +4,7 @@ import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useLastCommandStore } from "@/features/terminal/shellIntegration/lastCommand";
+import { LiveServerChips } from "@/features/live-server/LiveServerChips";
 import { useLayoutStore } from "@/shell/layout/store";
 
 import { EditorStatusChip } from "./EditorStatusChip";
@@ -55,6 +56,7 @@ export function EditorBottomLine() {
           <CaretUp size={11} className="text-fg-subtle" aria-hidden="true" />
         )}
       </Button>
+      <LiveServerChips />
       {panelId && <EditorStatusChip panelId={panelId} />}
     </div>
   );

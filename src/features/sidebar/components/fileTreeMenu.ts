@@ -1,4 +1,5 @@
 import type { ActionMenuSpec } from "@/shared/components/ui/action-menu";
+import { isHtmlPath } from "@/features/live-server/pageUrl";
 import { getIsMac } from "@/shared/lib/shortcuts";
 import type { FileSystemNode } from "@/shared/stores/fileExplorer";
 
@@ -14,6 +15,7 @@ export interface FileTreeMenuActions {
   reveal: (path: string) => void;
   openInTerminal: (path: string, isDirectory: boolean) => void;
   duplicate: (path: string) => void;
+  openLive: (path: string, isDirectory: boolean) => void;
 }
 
 function revealLabel(): string {
@@ -120,6 +122,15 @@ export function fileTreeMenu(
             label: "open in terminal",
             onSelect: () => actions.openInTerminal(node.path, node.isDirectory),
           },
+          ...(node.isDirectory || isHtmlPath(node.path)
+            ? [
+                {
+                  key: "w",
+                  label: "open with live server",
+                  onSelect: () => actions.openLive(node.path, node.isDirectory),
+                },
+              ]
+            : []),
         ],
       },
       {

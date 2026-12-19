@@ -15,6 +15,7 @@ function actions() {
     reveal: vi.fn(),
     openInTerminal: vi.fn(),
     duplicate: vi.fn(),
+    openLive: vi.fn(),
   };
 }
 
@@ -25,6 +26,20 @@ describe("fileTreeMenu", () => {
     const menu = fileTreeMenu(file, [file.path], "/repo", actions());
     expect(menu.head).toBe("src/main.ts");
     expect(menu.groups[0].items[0].label).toBe("open");
+  });
+
+  it("offers the live server for pages and folders only", () => {
+    const labels = (node: typeof file) =>
+      fileTreeMenu(node, [node.path], "/repo", actions()).groups.flatMap((group) =>
+        group.items.map((item) => item.label),
+      );
+    expect(labels({ ...file, path: "/repo/index.html", name: "index.html" })).toContain(
+      "open with live server",
+    );
+    expect(labels({ ...file, isDirectory: true, isFile: false })).toContain(
+      "open with live server",
+    );
+    expect(labels(file)).not.toContain("open with live server");
   });
 
   it("acts on every selected item at once", () => {

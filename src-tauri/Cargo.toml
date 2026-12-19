@@ -49,6 +49,8 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 tokio = { version = "1.52.3", features = ["process", "rt-multi-thread", "macros", "net"] }
 zip = { version = "9.2", default-features = false, features = ["deflate"] }
 tokio-util = "0.7"
+# Draws the live server's network address as a QR code.
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 shellwords = "1.1.0"
 sysinfo = "0.40"
 bollard = "0.22"

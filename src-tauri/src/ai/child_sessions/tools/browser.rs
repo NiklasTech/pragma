@@ -35,6 +35,16 @@ pub fn definitions() -> Vec<Value> {
             }
         }),
         json!({
+            "name": "live_server_open",
+            "description": "Serve an HTML file or a folder of the project on Pragma's live server and open it in the browser pane. The page follows every change to its files. Returns the URL and the errors the page reported while loading.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "path": { "type": "string", "description": "HTML file or folder; the project folder when left out." }
+                }
+            }
+        }),
+        json!({
             "name": "browser_read",
             "description": "Read the page in Pragma's browser pane as text: title, URL, the visible text and the links, buttons and fields it shows.",
             "inputSchema": { "type": "object", "properties": {} }

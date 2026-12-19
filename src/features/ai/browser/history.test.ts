@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { currentUrl, pushUrl, stepHistory, type BrowserHistory } from "./history";
-
-const EMPTY: BrowserHistory = { entries: [], index: -1, reloadToken: 0 };
+import { currentUrl, EMPTY_HISTORY as EMPTY, pushUrl, stepHistory, visitUrl } from "./history";
 
 describe("browser history", () => {
   it("walks back and forward within its own entries", () => {
@@ -23,6 +21,27 @@ describe("browser history", () => {
     const visited = pushUrl(EMPTY, "http://localhost/a");
     const again = pushUrl(visited, "http://localhost/a");
     expect(again.entries).toHaveLength(1);
-    expect(again.reloadToken).toBe(1);
+    expect(again.frame.token).toBe(visited.frame.token + 1);
+  });
+
+  it("follows the page's own links without loading the frame again", () => {
+    const start = pushUrl(EMPTY, "http://localhost/");
+    const followed = visitUrl(start, "http://localhost/a", false);
+    expect(currentUrl(followed)).toBe("http://localhost/a");
+    expect(followed.frame).toEqual(start.frame);
+    expect(visitUrl(followed, "http://localhost/a", false)).toBe(followed);
+    const back = stepHistory(followed, -1);
+    expect(back.frame.url).toBe("http://localhost/");
+    expect(currentUrl(visitUrl(followed, "http://localhost/", false))).toBe("http://localhost/");
+  });
+
+  it("replaces the entry for a redirect", () => {
+    const redirected = visitUrl(
+      pushUrl(EMPTY, "http://localhost/"),
+      "http://localhost/login",
+      true,
+    );
+    expect(redirected.entries).toEqual(["http://localhost/login"]);
+    expect(redirected.frame.url).toBe("http://localhost/");
   });
 });

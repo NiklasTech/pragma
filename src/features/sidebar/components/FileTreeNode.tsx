@@ -31,6 +31,7 @@ import {
   revealInFileManager,
 } from "@/features/sidebar/lib/fileTreeActions";
 import { useFileHistoryDialog } from "@/features/sidebar/lib/gitDialogs";
+import { openWithLiveServer } from "@/features/live-server/openLive";
 import { fileTreeMenu } from "./fileTreeMenu";
 import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
 import { splitExtension } from "@/features/sidebar/lib/extensionTint";
@@ -322,6 +323,7 @@ export function FileTreeNode({
             reveal: (path) => void revealInFileManager(path),
             openInTerminal,
             duplicate: (path) => void duplicatePath(path),
+            openLive: (path, isDirectory) => void openWithLiveServer(path, isDirectory),
           })
         }
       >

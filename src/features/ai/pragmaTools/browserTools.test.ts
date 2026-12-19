@@ -6,7 +6,10 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(),
   back: vi.fn(),
   reload: vi.fn(),
+  serve: vi.fn(),
 }));
+
+vi.mock("@/features/live-server/openLive", () => ({ servePage: mocks.serve }));
 
 vi.mock("../browser/agentTool", () => ({
   currentBrowserPage: () => ({ leafId: "leaf-1", url: "http://localhost:5173/" }),
@@ -73,5 +76,33 @@ describe("BROWSER_TOOLS", () => {
     await expect(BROWSER_TOOLS.browser_network({}, context)).resolves.toBe(
       "Failed requests of http://localhost:5173/:\n404 GET /api/todos",
     );
+  });
+
+  it("serves a page of the project and reports what went wrong while loading", async () => {
+    mocks.serve.mockResolvedValue("http://localhost:5500/site/index.html");
+    mocks.open.mockReturnValue("Opened.");
+    mocks.console.mockResolvedValue({
+      url: "http://localhost:5500/site/index.html",
+      entries: [
+        { level: "log", text: "hi", time: 1 },
+        { level: "network", text: "Failed to load img logo.png", time: 2 },
+      ],
+    });
+    await expect(
+      BROWSER_TOOLS.live_server_open({ path: "site/index.html" }, context),
+    ).resolves.toBe("Opened. Errors while loading:\nFailed to load img logo.png");
+    expect(mocks.serve).toHaveBeenCalledWith("/p/site/index.html", false, "/p");
+    await BROWSER_TOOLS.live_server_open({}, context);
+    expect(mocks.serve).toHaveBeenLastCalledWith("/p", true, "/p");
+  });
+
+  it("does not serve folders outside the project", async () => {
+    await expect(BROWSER_TOOLS.live_server_open({ path: "/etc" }, context)).rejects.toThrow(
+      "inside the project",
+    );
+    await expect(BROWSER_TOOLS.live_server_open({ path: "../x" }, context)).rejects.toThrow(
+      "inside the project",
+    );
+    expect(mocks.serve).not.toHaveBeenCalled();
   });
 });
