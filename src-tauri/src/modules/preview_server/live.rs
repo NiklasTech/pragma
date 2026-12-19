@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, TcpStream as StdTcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use tauri::{async_runtime::JoinHandle, AppHandle, Emitter};
@@ -20,6 +20,8 @@ const CHANGED_EVENT: &str = "live-servers-changed";
 const FIRST_PORT: u16 = 5500;
 const PORTS_TO_TRY: u16 = 100;
 const PROBE_TIMEOUT: Duration = Duration::from_millis(100);
+/// How long a server waits for the port it had before it takes another.
+const WAIT_FOR_PORT: Duration = Duration::from_millis(500);
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,21 +79,35 @@ fn port_answers(port: u16) -> bool {
     .any(|ip| StdTcpStream::connect_timeout(&(ip, port).into(), PROBE_TIMEOUT).is_ok())
 }
 
+async fn listen(address: Ipv4Addr, port: u16) -> Option<TcpListener> {
+    if port_answers(port) {
+        return None;
+    }
+    TcpListener::bind((address, port)).await.ok()
+}
+
 async fn bind(preferred: Option<u16>, network: bool) -> Result<(TcpListener, u16), String> {
     let address = if network {
         Ipv4Addr::UNSPECIFIED
     } else {
         Ipv4Addr::LOCALHOST
     };
-    let ports = preferred
-        .filter(|port| *port >= 1024)
-        .into_iter()
-        .chain(FIRST_PORT..FIRST_PORT + PORTS_TO_TRY);
-    for port in ports {
-        if port_answers(port) {
-            continue;
+    if let Some(port) = preferred.filter(|port| *port >= 1024) {
+        // A process that is being forked, such as a terminal, holds every port of Pragma until its
+        // program runs, also one closed just now. So a busy port can be free a moment later.
+        let deadline = Instant::now() + WAIT_FOR_PORT;
+        loop {
+            if let Some(listener) = listen(address, port).await {
+                return Ok((listener, port));
+            }
+            if Instant::now() >= deadline {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
         }
-        if let Ok(listener) = TcpListener::bind((address, port)).await {
+    }
+    for port in FIRST_PORT..FIRST_PORT + PORTS_TO_TRY {
+        if let Some(listener) = listen(address, port).await {
             return Ok((listener, port));
         }
     }
