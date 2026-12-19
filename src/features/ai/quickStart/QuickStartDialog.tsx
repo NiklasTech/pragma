@@ -32,7 +32,7 @@ import { useSettingsStore, type AgentView } from "@/shared/stores/settings";
 import { findSpaceByFolder } from "@/shared/stores/spaces/model";
 
 import { resolveAgentView, supportsAgentView } from "../panes/agentView";
-import { useLayoutPresetsStore } from "../panes/layoutPresets";
+import { useLayoutTemplates } from "../panes/projectTemplates";
 import { AgentViewChoice } from "./AgentViewChoice";
 import { LayoutDiagram } from "./LayoutDiagram";
 import { quickChoices, sameAgent } from "./quickChoices";
@@ -68,7 +68,8 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
   const loadCLIManifests = useAIStore((state) => state.loadCLIManifests);
   const accounts = useCliAccountsStore((state) => state.accounts);
   const accountNames = useSettingsStore((state) => state.ai.cliAccounts.names);
-  const presets = useLayoutPresetsStore((state) => state.presets);
+  const templates = useLayoutTemplates(rootPath);
+  const presets = [...templates.own, ...templates.project];
   const spaceName = useOpenRepositoriesStore(
     (state) => findSpaceByFolder(state.spaces, rootPath)?.name ?? folderName(rootPath),
   );

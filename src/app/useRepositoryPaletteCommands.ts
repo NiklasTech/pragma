@@ -3,6 +3,7 @@ import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
 import { useCloseRepository } from "@/shared/hooks/useOpenRepositories";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores/commandPalette";
+import { useOverlayStore } from "@/shared/stores/overlays";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { openAllRunning } from "@/shell/chrome/openAllRunning";
 import { useRegisterPaletteCommands } from "./useRegisterPaletteCommands";
@@ -46,6 +47,13 @@ export function useRepositoryPaletteCommands(): void {
         category: "view",
         keywords: ["agents", "terminals", "repositories", "overview", "running"],
         action: openAllRunning,
+      },
+      {
+        id: "view.layouts",
+        label: "View: Build or Edit Layouts",
+        category: "view",
+        keywords: ["layout", "template", "panes", "terminals", "agents", "arrange"],
+        action: () => useOverlayStore.getState().open("layouts"),
       },
       {
         id: "file.closeRepository",

@@ -176,7 +176,7 @@ export function SpaceDetails({ space, active, onOpen, onDone }: SpaceDetailsProp
         {presets.length === 0 && (
           <span className="flex items-center gap-2 text-ui-xs text-fg-subtle">
             <FloppyDisk size={13} />
-            Save a tab from the pane layout menu to reuse it here.
+            Build a layout from the new tab menu to open it here.
           </span>
         )}
       </div>

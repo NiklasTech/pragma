@@ -22,6 +22,11 @@ const AgentPeek = lazy(() =>
 const ReviewOverlay = lazy(() =>
   import("@/features/ai/review/ReviewOverlay").then((m) => ({ default: m.ReviewOverlay })),
 );
+const LayoutsDialog = lazy(() =>
+  import("@/features/ai/panes/templates/LayoutsDialog").then((m) => ({
+    default: m.LayoutsDialog,
+  })),
+);
 const SettingsOverlay = lazy(() =>
   import("@/features/settings/components/SettingsOverlay").then((m) => ({
     default: m.SettingsOverlay,
@@ -37,6 +42,7 @@ export const HOSTED_OVERLAYS: ReadonlyArray<readonly [OverlayId, ComponentType]>
   ["overview", AgentsOverview],
   ["peek", AgentPeek],
   ["review", ReviewOverlay],
+  ["layouts", LayoutsDialog],
   ["settings", SettingsOverlay],
 ];
 

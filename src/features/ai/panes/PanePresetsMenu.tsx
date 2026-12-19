@@ -17,10 +17,11 @@ import {
 import { InputDialog } from "@/shared/components/ui/input-dialog";
 import { useRepositorySessions } from "@/features/ai/sessions/repositorySessions";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
+import { saveTabAsLayout } from "@/shell/chrome/saveTabAsLayout";
 
 import { openBrowserPane } from "../browser/open";
 import { LaunchCliDialog } from "./LaunchCliDialog";
-import { captureLayout, useLayoutPresetsStore } from "./layoutPresets";
+import { useLayoutPresetsStore } from "./layoutPresets";
 import { SavedLayoutsItems } from "./SavedLayoutsItems";
 import { MAX_PANES, MAX_PANES_TITLE } from "./operations";
 import { selectLeafCount, selectRoot, useAgentsPanesStore, usePaneTreeKey } from "./store";
@@ -37,13 +38,8 @@ export function PanePresetsMenu() {
   const [launchOpen, setLaunchOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const presetCount = useLayoutPresetsStore((state) => state.presets.length);
-  const savePreset = useLayoutPresetsStore((state) => state.save);
 
-  const saveLayout = (name: string) => {
-    const root = selectRoot(useAgentsPanesStore.getState(), treeKey);
-    const layout = captureLayout(root, chatSessions);
-    if (layout && name.trim()) savePreset(name, layout);
-  };
+  const saveLayout = (name: string) => saveTabAsLayout(treeKey, name);
 
   return (
     <>
@@ -90,11 +86,7 @@ export function PanePresetsMenu() {
               </DropdownMenuItem>
             </>
           )}
-          <SavedLayoutsItems
-            rootPath={rootPath}
-            canSave={hasPanes}
-            onSave={() => setSaving(true)}
-          />
+          <SavedLayoutsItems canSave={hasPanes} onSave={() => setSaving(true)} />
         </DropdownMenuContent>
       </DropdownMenu>
 

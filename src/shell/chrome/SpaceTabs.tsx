@@ -4,6 +4,7 @@ import { Code, Plus, Pulse, Robot, X } from "@phosphor-icons/react";
 import { nextAgentsTabName } from "@/features/ai/panes/foreignPanes";
 import { collectLeaves } from "@/features/ai/panes/layout";
 import { useAgentsPanesStore } from "@/features/ai/panes/store";
+import { LayoutMenuItems } from "@/features/ai/panes/templates/LayoutMenuItems";
 import { useSessionActivity } from "@/features/ai/notifications/useSessionActivity";
 import { useActivityStore } from "@/features/ai/activity/store";
 import { useAgentStatesStore } from "@/features/ai/state/agentStates";
@@ -224,6 +225,7 @@ export function SpaceTabs() {
             <Pulse size={ICON_SIZE.sm} />
             <span>{hasActivityTab ? "Show activity tab" : "Activity tab"}</span>
           </DropdownMenuItem>
+          <LayoutMenuItems />
         </DropdownMenuContent>
       </DropdownMenu>
     </nav>

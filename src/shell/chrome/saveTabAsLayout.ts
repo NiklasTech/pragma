@@ -1,10 +1,8 @@
-import { captureLayout, useLayoutPresetsStore } from "@/features/ai/panes/layoutPresets";
-import { useAgentsPanesStore } from "@/features/ai/panes/store";
-import { useAIStore } from "@/shared/stores/ai";
+import { captureTab } from "@/features/ai/panes/captureTab";
+import { useLayoutPresetsStore } from "@/features/ai/panes/layoutPresets";
 
-/// Keeps a tab's panes and what runs in them as a layout for New Task and the pane layout menu.
+/// Keeps a tab's panes and what runs in them as a layout for New Task and the layout menus.
 export function saveTabAsLayout(tabId: string, name: string): void {
-  const root = useAgentsPanesStore.getState().trees[tabId]?.root ?? null;
-  const layout = captureLayout(root, useAIStore.getState().chatSessions);
+  const layout = captureTab(tabId);
   if (layout && name.trim()) useLayoutPresetsStore.getState().save(name, layout);
 }

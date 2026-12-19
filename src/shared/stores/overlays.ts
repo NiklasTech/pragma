@@ -9,6 +9,7 @@ export const OVERLAY_IDS = [
   "goTo",
   "review",
   "spaces",
+  "layouts",
   "settings",
 ] as const;
 
