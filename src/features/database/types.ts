@@ -29,6 +29,8 @@ export interface DatabaseConnection {
   /** The project it belongs to. */
   rootPath: string;
   target: DatabaseTarget;
+  /** Agents can neither see nor use it. */
+  hiddenFromAgents?: boolean;
 }
 
 /** A server found in the project's `.env` files or in a running container, without its password. */

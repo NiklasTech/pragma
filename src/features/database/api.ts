@@ -51,6 +51,9 @@ export const databaseApi = {
     invoke<string | null>("database_value", { connectionId, schema, table, key, column }),
   run: (connectionId: string, consoleId: string, statements: string[], limit: number) =>
     invoke<StatementResult[]>("database_run", { connectionId, consoleId, statements, limit }),
+  /** One statement for an agent; the database refuses to change anything while it runs. */
+  read: (connectionId: string, sql: string, limit: number) =>
+    invoke<StatementResult>("database_read", { connectionId, sql, limit }),
   /** Writes all rows of a table to a file, as filtered and sorted; resolves to their number. */
   exportTable: (
     connectionId: string,

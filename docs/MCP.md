@@ -16,6 +16,7 @@ Tools that only read need no approval. Tools that change files follow the agent 
 Before an agent lists the tools, Pragma checks its working folder and leaves out the groups it cannot use there:
 
 - the code intelligence tools when no language of the folder has an installed language server
+- the database tools when the user has not connected a database for the project
 - the Docker tools when there is no Docker at all: no runtime that answers, no `docker` or `podman` CLI and no compose file. A stopped runtime keeps them, so an agent can still say what is wrong.
 
 When Pragma does not answer within 5 seconds, every tool is listed. Agents read the list when they start, so a language server installed later shows its tools in the next session. A tool that was left out still answers when an agent calls it by name.
@@ -106,6 +107,17 @@ The project's processes from the Processes view: saved run configurations and th
 | `process_output`   | `name`, `lines?`, `contains?`         | The end of the output as plain text (100 lines by default, up to 500), optionally only lines containing a text |
 | `process_run_task` | `name`, `timeout_seconds?`            | Runs a task and waits for it (600 s by default, up to 840 s); returns the exit code and the last 60 lines      |
 | `process_add`      | `name`, `command`, `folder?`, `kind?` | Saves a new process in `.pragma/run.json`; the folder must be inside the project                               |
+
+### Databases
+
+The databases the user connected in the Databases view for the project. Agents never see passwords, and a database can be hidden from them in its menu ("hide from agents"). `database_query` needs no approval because the database itself refuses changes: SQLite opens the file read-only, PostgreSQL, MySQL and MariaDB run the statement in a read-only transaction that is rolled back. `database_execute` always asks, also when agent actions are approved automatically, and shows the whole SQL above the command line or in the chat; places without room for it, such as the overview, do not offer to allow it.
+
+| Tool               | Arguments                    | What it does                                                                                       |
+| ------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| `database_list`    |                              | The connected databases, and those found in `.env` files and Docker that are not connected yet     |
+| `database_schema`  | `database?`, `table?`        | Every table with its columns; for one table also indexes, foreign keys and the SQL that creates it |
+| `database_query`   | `sql`, `database?`, `limit?` | One statement that reads, as text (50 rows by default, up to 500, 30 seconds)                      |
+| `database_execute` | `sql`, `database?`           | Statements that change data or tables; always asks                                                 |
 
 ### Docker
 

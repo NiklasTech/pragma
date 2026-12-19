@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   languages: [] as { language: string; percentage: number }[] | Error,
   installed: {} as Record<string, boolean>,
   docker: {} as Record<string, unknown> | Error,
+  databases: [] as string[],
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({
@@ -21,6 +22,10 @@ vi.mock("@tauri-apps/api/core", () => ({
   }),
 }));
 vi.mock("./codeTools", () => ({ CODE_TOOLS: { lsp_hover: vi.fn(), lsp_rename: vi.fn() } }));
+vi.mock("./databaseTools", () => ({
+  agentDatabases: () => mocks.databases,
+  DATABASE_TOOLS: { database_query: vi.fn() },
+}));
 vi.mock("./dockerTools", () => ({ DOCKER_TOOLS: { docker_list: vi.fn() } }));
 
 import { hiddenTools } from "./availability";
@@ -37,6 +42,7 @@ describe("hiddenTools", () => {
     mocks.languages = [{ language: "typescript", percentage: 80 }];
     mocks.installed = { typescript: true };
     mocks.docker = { available: true, version: "29.4.0", compose_file: null };
+    mocks.databases = ["shop"];
   });
 
   it("hides nothing when a language server and Docker are there", async () => {
@@ -57,6 +63,11 @@ describe("hiddenTools", () => {
     expect(await hidden()).toEqual([]);
     mocks.docker = { ...noDocker, compose_file: "/repo/compose.yaml" };
     expect(await hidden()).toEqual([]);
+  });
+
+  it("hides the database tools until a database is connected", async () => {
+    mocks.databases = [];
+    expect(await hidden()).toEqual(["database_query"]);
   });
 
   it("keeps the tools when it cannot tell", async () => {

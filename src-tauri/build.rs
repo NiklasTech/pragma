@@ -104,6 +104,7 @@ const COMMANDS: &[&str] = &[
     "database_find_servers",
     "database_import_csv",
     "database_preview_changes",
+    "database_read",
     "database_rows",
     "database_run",
     "database_schemas",

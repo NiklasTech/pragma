@@ -20,6 +20,7 @@ mod server_tests;
 mod tests;
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
@@ -44,6 +45,8 @@ pub use value::Cell;
 pub const MAX_ROWS: usize = 10_000;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(60);
+/// How long a query of an agent may take.
+const AGENT_TIME: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(
@@ -457,6 +460,25 @@ impl Database {
             Self::MySql(_) => Dialect::MySql,
         }
     }
+}
+
+/// Runs one statement for an agent. The database refuses to change anything while it runs.
+pub async fn read(id: &str, sql: &str, limit: usize) -> Result<StatementResult, String> {
+    if !consoles::may_read(sql) {
+        return Err("Only a statement that reads data can run here, such as SELECT.".into());
+    }
+    let limit = limit.clamp(1, MAX_ROWS);
+    ask!(&*connection(id).await?, open => open.read(sql, limit).await)
+}
+
+/// A console name no other query has.
+fn agent_console() -> String {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    format!("agent-{}", NEXT.fetch_add(1, Ordering::Relaxed))
+}
+
+fn too_slow() -> String {
+    format!("Stopped after {} seconds.", AGENT_TIME.as_secs())
 }
 
 /// Writes the rows of a table to a file, as they are filtered and sorted; returns their number.

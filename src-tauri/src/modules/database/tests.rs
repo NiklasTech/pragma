@@ -435,3 +435,65 @@ fn exports_whole_values_and_imports_them_again() {
         disconnect("files").await;
     });
 }
+
+#[test]
+fn agents_can_read_but_not_change() {
+    run(async {
+        let folder = open("agent", false).await;
+        let copy = folder.path().join("copy.db");
+        let found = read("agent", "SELECT name FROM users ORDER BY id; -- done", 2)
+            .await
+            .unwrap();
+        assert!(found.truncated && found.rows.len() == 2);
+        assert!(
+            read("agent", "PRAGMA table_info(users)", 9)
+                .await
+                .unwrap()
+                .rows
+                .len()
+                > 3
+        );
+        let write_copy = format!("SELECT 1; VACUUM INTO '{}'", copy.display());
+        for sql in [
+            "DELETE FROM users",
+            "SELECT 1; DELETE FROM users",
+            "SELECT ';' ; DELETE FROM users",
+            "WITH x AS (SELECT 1) DELETE FROM users",
+            "PRAGMA user_version = 7",
+            "ATTACH 'other.db' AS other",
+            &write_copy,
+        ] {
+            let refused = match read("agent", sql, 5).await {
+                Err(_) => true,
+                Ok(result) => result.error.is_some(),
+            };
+            assert!(refused, "{sql}");
+        }
+        assert!(!copy.exists());
+        assert_eq!(count("agent", "main", "users", &[]).await.unwrap(), 3);
+        disconnect("agent").await;
+    });
+}
+
+#[test]
+fn finds_a_second_statement_behind_text_and_comments() {
+    use super::consoles::has_second_statement;
+    for single in [
+        "SELECT 1",
+        "SELECT 1; ",
+        "SELECT ';a' -- ; b",
+        "SELECT 1; /* x; */ -- y",
+        "SELECT 'it''s; ü' ;",
+        "SELECT [a;b]",
+    ] {
+        assert!(!has_second_statement(single), "{single}");
+    }
+    for double in [
+        "SELECT 1; SELECT 2",
+        "SELECT 'a'';' ; x",
+        "SELECT 1;;ü",
+        "SELECT 1; /* */ DROP TABLE a",
+    ] {
+        assert!(has_second_statement(double), "{double}");
+    }
+}

@@ -30,14 +30,15 @@ export function useFirstRequest(sessionId: string): FirstRequest | null {
       allow: () => void resolveAcpApproval(sessionId, acp.toolCallId, "allow"),
     };
   }
-  // A question is answered with one of its options, not allowed.
-  if (spawn && !spawn.options) {
+  // A question is answered with one of its options, and code is allowed only where it is shown.
+  if (spawn && !spawn.options && spawn.code === undefined) {
     const { label, detail } = stepLabel(spawn.toolName, spawn.args);
     return {
       request: detail ?? label,
       allow: () => resolveSpawnApproval(sessionId, spawn.toolCallId, true),
     };
   }
+  if (spawn) return null;
   if (agent) {
     const { label, detail } = stepLabel(agent.toolName, agent.args);
     return { request: detail ?? label, allow: () => resolveAgent(agent.toolCallId, true) };

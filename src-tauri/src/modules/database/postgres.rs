@@ -18,8 +18,9 @@ use super::edits::{self, Assignment, Change};
 use super::filters::{conditions, find, order_by, Dialect};
 use super::rows::{RowSink, Value};
 use super::{
-    message, reach, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, ServerSpec,
-    StatementResult, Table, TableDetails, TableKind, Tls, CONNECT_TIMEOUT, IDLE_TIMEOUT, MAX_ROWS,
+    agent_console, message, reach, too_slow, Cell, Column, Filter, ForeignKey, Index, Page,
+    PageRequest, Schema, ServerSpec, StatementResult, Table, TableDetails, TableKind, Tls,
+    AGENT_TIME, CONNECT_TIMEOUT, IDLE_TIMEOUT, MAX_ROWS,
 };
 
 const DIALECT: Dialect = Dialect::Postgres;
@@ -552,6 +553,33 @@ impl Postgres {
         Ok(())
     }
 
+    /// Runs one statement that cannot change anything, for an agent that did not ask. It gets a
+    /// connection of its own, and what it did is rolled back when that closes.
+    pub async fn read(&self, sql: &str, limit: usize) -> Result<StatementResult, String> {
+        let id = agent_console();
+        let outcome = self.read_in(&id, sql, limit).await;
+        self.close_console(&id).await;
+        outcome
+    }
+
+    async fn read_in(&self, id: &str, sql: &str, limit: usize) -> Result<StatementResult, String> {
+        self.console(id).await?;
+        self.consoles.check_single(id, sql).await?;
+        let statements = ["BEGIN READ ONLY".to_string(), sql.to_string()];
+        let mut run = std::pin::pin!(self.run(id, &statements, limit));
+        let mut results = tokio::select! {
+            results = &mut run => results?,
+            () = tokio::time::sleep(AGENT_TIME) => {
+                self.cancel(id).await;
+                let _ = run.await;
+                return Err(too_slow());
+            }
+        };
+        results
+            .pop()
+            .ok_or_else(|| "The statement did not run.".into())
+    }
+
     /// Runs a statement in a console and hands all its rows to `sink`, in full.
     pub async fn read_query(
         &self,
@@ -687,6 +715,12 @@ impl RunStatement for Session {
             sink.affected(count);
         }
         Ok(())
+    }
+    async fn check_single(&mut self, sql: &str) -> Result<(), sqlx::Error> {
+        (&mut self.connection)
+            .prepare(AssertSqlSafe(sql.to_string()).into_sql_str())
+            .await
+            .map(|_| ())
     }
 }
 

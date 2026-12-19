@@ -137,6 +137,7 @@ fn check(variable: &str, engine: Engine) {
         runs(&server).await;
         edits(&server).await;
         files(&server).await;
+        agents_only_read(&server).await;
         keeps_transactions(&server).await;
         cuts_and_cancels(&server).await;
         refuses(&server).await;
@@ -494,6 +495,51 @@ async fn files(server: &Server) {
     server
         .run("files", &["DELETE FROM users", &inserts], 1)
         .await;
+}
+
+async fn agents_only_read(server: &Server) {
+    let read = |sql: &'static str| async move { super::read(&server.id, sql, 2).await };
+    let found = read("SELECT id, name FROM users ORDER BY id")
+        .await
+        .unwrap();
+    assert!(found.truncated && found.rows.len() == 2 && found.error.is_none());
+    let explained = read("EXPLAIN SELECT * FROM users").await.unwrap();
+    assert!(explained.error.is_none() && !explained.rows.is_empty());
+
+    let mut attacks = vec![
+        "DELETE FROM users",
+        "SELECT 1; DELETE FROM users",
+        "SELECT 1; COMMIT; DELETE FROM users",
+        "/* SELECT */ DROP TABLE users",
+        "SELECT * FROM users INTO OUTFILE '/tmp/x'",
+    ];
+    attacks.extend(match server.engine {
+        Engine::Postgres => vec![
+            "WITH gone AS (DELETE FROM users RETURNING *) SELECT * FROM gone",
+            "SELECT * INTO copied FROM users",
+            "EXPLAIN ANALYZE DELETE FROM users",
+            "SELECT setval(pg_get_serial_sequence('users', 'id'), 1)",
+        ],
+        Engine::MySql => vec![
+            "EXPLAIN ANALYZE DELETE FROM users",
+            "SELECT 1 -- ;\n; DELETE FROM users",
+        ],
+    });
+    for sql in attacks {
+        let refused = match read(sql).await {
+            Err(_) => true,
+            Ok(result) => result.error.is_some(),
+        };
+        // Some versions explain a change without running it.
+        assert!(refused || sql.starts_with("EXPLAIN"), "{sql}");
+        assert_eq!(
+            count(&server.id, &server.schema, "users", &[])
+                .await
+                .unwrap(),
+            3,
+            "{sql}"
+        );
+    }
 }
 
 fn preview_header(path: &str) -> Vec<String> {

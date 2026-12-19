@@ -461,6 +461,7 @@ pub fn run() {
             commands::database::database_apply_changes,
             commands::database::database_value,
             commands::database::database_run,
+            commands::database::database_read,
             commands::database::database_export_table,
             commands::database::database_export_query,
             commands::database::database_csv_preview,

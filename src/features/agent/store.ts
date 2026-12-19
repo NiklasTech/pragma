@@ -27,6 +27,8 @@ export interface AgentApproval {
   toolName: string;
   args?: unknown;
   description?: string;
+  /** What would run. A place that cannot show all of it must not offer to allow it. */
+  code?: string;
   resolve: (approved: boolean) => void;
   /** Answers to pick from instead of allow and deny, e.g. for a coding CLI's question. */
   options?: string[];

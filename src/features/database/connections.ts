@@ -36,7 +36,10 @@ interface ConnectionsActions {
   addSqlite: (rootPath: string, path: string) => DatabaseConnection;
   /** Adds a connection, or replaces the one with the same id. */
   save: (connection: DatabaseConnection) => void;
-  update: (id: string, change: Partial<Pick<DatabaseConnection, "name" | "target">>) => void;
+  update: (
+    id: string,
+    change: Partial<Pick<DatabaseConnection, "name" | "target" | "hiddenFromAgents">>,
+  ) => void;
   remove: (id: string) => void;
   addConsole: (connectionId: string, sql?: string) => SqlConsole;
   updateConsole: (id: string, change: Partial<Pick<SqlConsole, "name" | "sql">>) => void;

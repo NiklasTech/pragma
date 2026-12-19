@@ -14,13 +14,13 @@ use sqlx::{
     Statement, TypeInfo, ValueRef,
 };
 
-use super::consoles::{changes_rows, Console, Consoles, RunStatement};
+use super::consoles::{changes_rows, has_second_statement, Console, Consoles, RunStatement};
 use super::edits::{self, Assignment, Change};
 use super::filters::{conditions, find, order_by, Dialect};
-use super::rows::{RowSink, Value};
+use super::rows::{Grid, RowSink, Value};
 use super::{
-    message, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema, StatementResult,
-    Table, TableDetails, TableKind, IDLE_TIMEOUT, MAX_ROWS,
+    message, too_slow, Cell, Column, Filter, ForeignKey, Index, Page, PageRequest, Schema,
+    StatementResult, Table, TableDetails, TableKind, AGENT_TIME, IDLE_TIMEOUT, MAX_ROWS,
 };
 use crate::modules::fs::validate_path;
 
@@ -374,15 +374,7 @@ impl Sqlite {
 
     async fn open_console(&self, id: &str) -> Result<Arc<Console<SqliteConnection>>, String> {
         let mut connection = self.options.connect().await.map_err(message)?;
-        let canceled = Arc::new(AtomicBool::new(false));
-        let flag = canceled.clone();
-        connection
-            .lock_handle()
-            .await
-            .map_err(message)?
-            .set_progress_handler(STEPS_PER_CANCEL_CHECK, move || {
-                !flag.load(Ordering::Relaxed)
-            });
+        let canceled = interruptible(&mut connection).await?;
         Ok(self.consoles.add(id, connection, canceled, 0).await)
     }
 
@@ -437,6 +429,35 @@ impl Sqlite {
         Ok(())
     }
 
+    /// Runs one statement that cannot change anything, for an agent that did not ask: on a connection
+    /// of its own that SQLite opens read-only.
+    pub async fn read(&self, sql: &str, limit: usize) -> Result<StatementResult, String> {
+        if has_second_statement(sql) {
+            return Err("Only one statement can run at a time.".into());
+        }
+        let options = self.options.clone().read_only(true);
+        let mut connection = options.connect().await.map_err(message)?;
+        let expired = interruptible(&mut connection).await?;
+        let mut grid = Grid::new(limit);
+        let started = Instant::now();
+        let outcome = {
+            let mut run = std::pin::pin!(connection.run_statement(sql, &mut grid));
+            tokio::select! {
+                outcome = &mut run => outcome,
+                () = tokio::time::sleep(AGENT_TIME) => {
+                    expired.store(true, Ordering::Relaxed);
+                    let _ = run.await;
+                    return Err(too_slow());
+                }
+            }
+        };
+        let mut result = grid.result;
+        result.duration_ms = started.elapsed().as_secs_f64() * 1000.0;
+        result.error = outcome.err().map(message);
+        let _ = connection.close().await;
+        Ok(result)
+    }
+
     /// Runs a statement in a console and hands all its rows to `sink`, in full.
     pub async fn read_query(
         &self,
@@ -486,6 +507,20 @@ impl Sqlite {
     }
 }
 
+/// Lets a flag stop what the connection is doing.
+async fn interruptible(connection: &mut SqliteConnection) -> Result<Arc<AtomicBool>, String> {
+    let canceled = Arc::new(AtomicBool::new(false));
+    let flag = canceled.clone();
+    connection
+        .lock_handle()
+        .await
+        .map_err(message)?
+        .set_progress_handler(STEPS_PER_CANCEL_CHECK, move || {
+            !flag.load(Ordering::Relaxed)
+        });
+    Ok(canceled)
+}
+
 impl RunStatement for SqliteConnection {
     async fn run_statement(
         &mut self,
@@ -518,5 +553,10 @@ impl RunStatement for SqliteConnection {
             }
         }
         Ok(())
+    }
+    async fn check_single(&mut self, sql: &str) -> Result<(), sqlx::Error> {
+        self.prepare(AssertSqlSafe(sql.to_string()).into_sql_str())
+            .await
+            .map(|_| ())
     }
 }
