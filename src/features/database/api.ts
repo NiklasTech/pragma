@@ -3,8 +3,11 @@ import { invoke } from "@tauri-apps/api/core";
 import type {
   Assignment,
   Change,
+  CsvImport,
+  CsvPreview,
   DatabaseConnection,
   DatabaseSchema,
+  ExportFormat,
   Filter,
   FoundServer,
   PageRequest,
@@ -48,6 +51,40 @@ export const databaseApi = {
     invoke<string | null>("database_value", { connectionId, schema, table, key, column }),
   run: (connectionId: string, consoleId: string, statements: string[], limit: number) =>
     invoke<StatementResult[]>("database_run", { connectionId, consoleId, statements, limit }),
+  /** Writes all rows of a table to a file, as filtered and sorted; resolves to their number. */
+  exportTable: (
+    connectionId: string,
+    schema: string,
+    table: string,
+    request: PageRequest,
+    format: ExportFormat,
+    path: string,
+  ) =>
+    invoke<number>("database_export_table", {
+      connectionId,
+      schema,
+      table,
+      request,
+      format,
+      path,
+    }),
+  /** Runs a query again and writes all its rows to a file. */
+  exportQuery: (
+    connectionId: string,
+    consoleId: string,
+    sql: string,
+    format: ExportFormat,
+    path: string,
+  ) => invoke<number>("database_export_query", { connectionId, consoleId, sql, format, path }),
+  csvPreview: (path: string, delimiter: string | null) =>
+    invoke<CsvPreview>("database_csv_preview", { path, delimiter }),
+  importCsv: (connectionId: string, schema: string, table: string, csvImport: CsvImport) =>
+    invoke<number>("database_import_csv", {
+      connectionId,
+      schema,
+      table,
+      import: csvImport,
+    }),
   cancel: (connectionId: string, consoleId: string) =>
     invoke<void>("database_cancel", { connectionId, consoleId }),
   closeConsole: (connectionId: string, consoleId: string) =>

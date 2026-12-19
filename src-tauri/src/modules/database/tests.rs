@@ -341,6 +341,18 @@ fn saves_edits_together_or_not_at_all() {
 }
 
 #[test]
+fn only_plain_queries_run_again_for_an_export() {
+    use super::consoles::only_reads;
+    assert!(only_reads("SELECT updated_at FROM a"));
+    assert!(only_reads(" with x as (select 1) select * from x"));
+    assert!(!only_reads(
+        "WITH x AS (DELETE FROM a RETURNING *) SELECT * FROM x"
+    ));
+    assert!(!only_reads("SELECT * INTO b FROM a"));
+    assert!(!only_reads("UPDATE a SET b = 1 RETURNING *"));
+}
+
+#[test]
 fn long_values_can_be_read_in_full() {
     run(async {
         let _folder = open("long", false).await;
@@ -354,5 +366,72 @@ fn long_values_can_be_read_in_full() {
         let full = value("long", "main", "users", &key, "note").await.unwrap();
         assert_eq!(full.map(|text| text.len()), Some(100_000));
         disconnect("long").await;
+    });
+}
+
+#[test]
+fn exports_whole_values_and_imports_them_again() {
+    run(async {
+        let folder = open("files", false).await;
+        let path = |name: &str| folder.path().join(name).to_string_lossy().into_owned();
+        let long = "y".repeat(100_000);
+        let change = vec![Change::Update {
+            key: vec![part("id", Some("1"))],
+            set: vec![part("note", Some(&long))],
+        }];
+        apply("files", "main", "users", &change).await.unwrap();
+        let count = export_table(
+            "files",
+            "main",
+            "users",
+            PageRequest {
+                filters: vec![filter("id", FilterOp::Less, "3")],
+                ..PageRequest::default()
+            },
+            ExportFormat::Sql,
+            &path("out.sql"),
+        )
+        .await;
+        assert_eq!(count.unwrap(), 2);
+        let inserts = std::fs::read_to_string(path("out.sql")).unwrap();
+        assert!(inserts.contains(&long) && inserts.contains("x'00ff'"));
+        let statements = ["DELETE FROM users WHERE id < 3".to_string(), inserts];
+        let results = super::run("files", "one", &statements, 1).await.unwrap();
+        assert_eq!(results[1].affected, Some(2), "{:?}", results[1].error);
+
+        // Many rows, so they go in several statements; the last one is wrong.
+        let mut rows = String::from("a;b\n");
+        for number in 0..1_200 {
+            rows.push_str(&format!("{number};row {number}\n"));
+        }
+        std::fs::write(path("good.csv"), &rows).unwrap();
+        std::fs::write(path("bad.csv"), rows + "5;row 5\n").unwrap();
+        let import = |name: &str| CsvImport {
+            path: path(name),
+            delimiter: ';',
+            has_header: true,
+            empty_as_null: false,
+            fields: ["a", "b"]
+                .iter()
+                .enumerate()
+                .map(|(field, column)| super::import::FieldMapping {
+                    column: column.to_string(),
+                    field,
+                })
+                .collect(),
+        };
+        let error = import_csv("files", "main", "odd \"name", import("bad.csv"))
+            .await
+            .unwrap_err();
+        assert!(error.starts_with("Rows 1001 to 1201:"), "{error}");
+        assert_eq!(
+            super::count("files", "main", "odd \"name", &[])
+                .await
+                .unwrap(),
+            0
+        );
+        let count = import_csv("files", "main", "odd \"name", import("good.csv")).await;
+        assert_eq!(count.unwrap(), 1_200);
+        disconnect("files").await;
     });
 }

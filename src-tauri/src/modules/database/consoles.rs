@@ -7,16 +7,13 @@ use std::time::Instant;
 
 use tokio::sync::Mutex;
 
+use super::rows::{Grid, RowSink};
 use super::{message, StatementResult};
 
-/// A connection that runs single statements and fills in what they return.
+/// A connection that runs single statements and hands on what they return.
 pub trait RunStatement {
-    async fn run_statement(
-        &mut self,
-        sql: &str,
-        limit: usize,
-        result: &mut StatementResult,
-    ) -> Result<(), sqlx::Error>;
+    async fn run_statement(&mut self, sql: &str, sink: &mut dyn RowSink)
+        -> Result<(), sqlx::Error>;
 }
 
 pub struct Console<C> {
@@ -78,8 +75,9 @@ impl<C: RunStatement> Consoles<C> {
         let mut results = Vec::new();
         for sql in statements {
             let started = Instant::now();
-            let mut result = StatementResult::default();
-            let outcome = connection.run_statement(sql, limit, &mut result).await;
+            let mut grid = Grid::new(limit);
+            let outcome = connection.run_statement(sql, &mut grid).await;
+            let mut result = grid.result;
             result.duration_ms = started.elapsed().as_secs_f64() * 1000.0;
             if let Err(error) = outcome {
                 if is_broken(&error) {
@@ -96,6 +94,33 @@ impl<C: RunStatement> Consoles<C> {
             results.push(result);
         }
         Ok(results)
+    }
+
+    /// Runs one statement and hands all its rows to `sink`.
+    pub async fn read(
+        &self,
+        id: &str,
+        console: Arc<Console<C>>,
+        sql: &str,
+        sink: &mut dyn RowSink,
+    ) -> Result<(), String> {
+        let mut connection = console
+            .connection
+            .try_lock()
+            .map_err(|_| "A query is still running here.".to_string())?;
+        console.canceled.store(false, Ordering::Relaxed);
+        let outcome = connection.run_statement(sql, sink).await;
+        if let Err(error) = outcome {
+            if is_broken(&error) {
+                self.0.lock().await.remove(id);
+            }
+            return Err(if console.canceled.load(Ordering::Relaxed) {
+                "Canceled".to_string()
+            } else {
+                message(error)
+            });
+        }
+        Ok(())
     }
 
     /// Marks the console as canceled and returns it, so the server can be told as well.
@@ -153,6 +178,19 @@ pub fn reads_rows(sql: &str) -> bool {
         first_word(sql).as_str(),
         "select" | "with" | "values" | "table" | "show"
     )
+}
+
+/// Whether a statement can run a second time without changing anything. `WITH` can hold a change, so
+/// any such word rules it out, even where it is only a name.
+pub fn only_reads(sql: &str) -> bool {
+    reads_rows(sql)
+        && !sql
+            .split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
+            .any(|word| {
+                ["insert", "update", "delete", "merge", "replace", "into"]
+                    .iter()
+                    .any(|change| word.eq_ignore_ascii_case(change))
+            })
 }
 
 /// Whether a transaction is open after this statement, as far as the statement says so.

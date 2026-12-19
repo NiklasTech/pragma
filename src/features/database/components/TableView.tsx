@@ -9,6 +9,8 @@ import {
   Spinner,
   Terminal,
 } from "@phosphor-icons/react";
+import { open as pickFile } from "@tauri-apps/plugin-dialog";
+import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
@@ -21,13 +23,23 @@ import { ENGINES, tableInSql } from "../engines";
 import { findTable, useLiveDatabases } from "../live";
 import { openNewConsole, openTable } from "../openDatabase";
 import { activeFilters, nextSort, PAGE_SIZE, useTableView, useTableViews } from "../tableViews";
-import type { Cell, DatabaseConnection, TableDetails, TablePage } from "../types";
+import { exportRows } from "../exportRows";
+import type {
+  Cell,
+  CsvPreview,
+  DatabaseConnection,
+  ExportFormat,
+  TableDetails,
+  TablePage,
+} from "../types";
 import { useTableEdits } from "../edits";
 import { lockedReason, useTableEditing } from "../useTableEditing";
 import { FilterBar } from "./FilterBar";
 import { GridWithValue } from "./GridWithValue";
 import type { CellPosition } from "./ResultGrid";
+import { ImportDialog } from "./ImportDialog";
 import { PendingBar } from "./PendingBar";
+import { RowsMenu } from "./RowsMenu";
 import { SqlText } from "./SqlText";
 import { StructureView } from "./StructureView";
 import { Notice } from "./Notice";
@@ -148,6 +160,37 @@ export function TableView({
     }
   };
 
+  const [importing, setImporting] = useState<{ path: string; first: CsvPreview } | null>(null);
+
+  const exportTable = (format: ExportFormat) =>
+    void exportRows(tableName, format, (path) =>
+      databaseApi.exportTable(
+        connectionId,
+        schema,
+        tableName,
+        { offset: 0, limit: PAGE_SIZE, sort, filters: applied },
+        format,
+        path,
+      ),
+    );
+
+  const chooseImport = async () => {
+    try {
+      const path = await pickFile({
+        title: "Import CSV",
+        defaultPath: connection.rootPath,
+        filters: [
+          { name: "CSV", extensions: ["csv", "tsv", "txt"] },
+          { name: "All files", extensions: ["*"] },
+        ],
+      });
+      if (typeof path !== "string") return;
+      setImporting({ path, first: await databaseApi.csvPreview(path, null) });
+    } catch (reason) {
+      toast.error(errorText(reason));
+    }
+  };
+
   const loadValue = async ({ row, column }: CellPosition) => {
     const key = edited.keyAt(row);
     if (!key || !page) return null;
@@ -168,8 +211,9 @@ export function TableView({
         void save();
       }}
     >
-      <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-border-subtle px-2">
+      <div className="@container flex h-9 shrink-0 items-center gap-1.5 border-b border-border-subtle px-2">
         <SegmentedControl
+          className="shrink-0"
           label="Table view"
           value={section}
           onValueChange={(next) => change(tabId, { section: next })}
@@ -210,6 +254,7 @@ export function TableView({
         <Button
           variant="ghost"
           size="sm"
+          title="Query this table in a console"
           onClick={() =>
             openNewConsole(
               connectionId,
@@ -218,8 +263,30 @@ export function TableView({
           }
         >
           <Terminal size={13} />
-          Query
+          <span className="@max-[470px]:sr-only">Query</span>
         </Button>
+        <RowsMenu
+          onExport={exportTable}
+          onImport={
+            table?.kind === "table" && !connection.target.readOnly
+              ? () => void chooseImport()
+              : undefined
+          }
+        />
+        {importing && table && (
+          <ImportDialog
+            path={importing.path}
+            first={importing.first}
+            connectionId={connectionId}
+            schema={schema}
+            table={table}
+            onClose={() => setImporting(null)}
+            onImported={() => {
+              setImporting(null);
+              setRevision((value) => value + 1);
+            }}
+          />
+        )}
       </div>
 
       {section === "data" && showFilters && (

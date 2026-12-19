@@ -5,9 +5,14 @@ import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
 import { cn } from "@/shared/lib/utils";
 
+import { databaseApi } from "../api";
+import { exportRows } from "../exportRows";
 import { ROW_LIMIT, useConsoleRuns, type ConsoleRun, type RunResult } from "../consoleRuns";
 import { GridWithValue } from "./GridWithValue";
 import { Notice } from "./Notice";
+import { RowsMenu } from "./RowsMenu";
+
+const READS = /^\s*(select|with|values|table|show)\b/i;
 
 /** How a statement went, in a few words. */
 export function outcome(result: RunResult): string {
@@ -24,7 +29,15 @@ export function outcome(result: RunResult): string {
 }
 
 /** The results of a console's last run, one tab per statement. */
-export function ConsoleResults({ consoleId, run }: { consoleId: string; run: ConsoleRun }) {
+export function ConsoleResults({
+  connectionId,
+  consoleId,
+  run,
+}: {
+  connectionId: string;
+  consoleId: string;
+  run: ConsoleRun;
+}) {
   const [showValue, setShowValue] = useState(false);
   const select = useConsoleRuns((s) => s.select);
   const result = run.results[run.selected];
@@ -86,6 +99,15 @@ export function ConsoleResults({ consoleId, run }: { consoleId: string; run: Con
           className="-scale-x-100"
           disabled={result.columns.length === 0}
           onClick={() => setShowValue(!showValue)}
+        />
+        <RowsMenu
+          // An export runs the query once more, to get all its rows.
+          disabled={run.running || result.error !== null || !READS.test(result.sql)}
+          onExport={(format) =>
+            void exportRows("result", format, (path) =>
+              databaseApi.exportQuery(connectionId, consoleId, result.sql, format, path),
+            )
+          }
         />
       </div>
       {result.error ? (

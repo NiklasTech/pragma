@@ -3,10 +3,13 @@
 mod consoles;
 mod discover;
 mod edits;
+mod export;
 mod filters;
 mod find;
+mod import;
 mod mysql;
 mod postgres;
+mod rows;
 mod secret;
 mod sqlite;
 mod value;
@@ -26,7 +29,11 @@ use tokio::sync::Mutex;
 
 pub use discover::{adopt_password, servers, FoundServer};
 pub use edits::{Assignment, Change};
+pub use export::ExportFormat;
+use export::FileSink;
+use filters::Dialect;
 pub use find::sqlite_files;
+pub use import::{preview as csv_preview, CsvImport, CsvPreview};
 use mysql::MySql;
 use postgres::Postgres;
 pub use secret::set_password;
@@ -440,6 +447,77 @@ pub async fn value(
     column: &str,
 ) -> Result<Option<String>, String> {
     ask!(&*connection(id).await?, open => open.value(schema, table, key, column).await)
+}
+
+impl Database {
+    fn dialect(&self) -> Dialect {
+        match self {
+            Self::Sqlite(_) => Dialect::Sqlite,
+            Self::Postgres(_) => Dialect::Postgres,
+            Self::MySql(_) => Dialect::MySql,
+        }
+    }
+}
+
+/// Writes the rows of a table to a file, as they are filtered and sorted; returns their number.
+pub async fn export_table(
+    id: &str,
+    schema: &str,
+    table: &str,
+    request: PageRequest,
+    format: ExportFormat,
+    path: &str,
+) -> Result<u64, String> {
+    let database = connection(id).await?;
+    let dialect = database.dialect();
+    let mut sink = FileSink::create(path, format, dialect, dialect.quote(table))?;
+    // A computed column cannot be inserted again.
+    let with_generated = format != ExportFormat::Sql;
+    ask!(&*database, open => {
+        open.read_table(schema, table, &request, with_generated, &mut sink).await
+    })?;
+    sink.finish()
+}
+
+/// Runs a query in a console and writes all its rows to a file; returns their number.
+pub async fn export_query(
+    id: &str,
+    console: &str,
+    sql: &str,
+    format: ExportFormat,
+    path: &str,
+) -> Result<u64, String> {
+    check_id(console)?;
+    if !consoles::only_reads(sql) {
+        // Exporting runs the statement again, which must not change the data a second time.
+        return Err("Only statements that read data can be exported.".into());
+    }
+    let database = connection(id).await?;
+    let dialect = database.dialect();
+    let mut sink = FileSink::create(path, format, dialect, dialect.quote("result"))?;
+    ask!(&*database, open => open.read_query(console, sql, &mut sink).await)?;
+    sink.finish()
+}
+
+/// Inserts the rows of a CSV file into a table, all of them or none; returns their number.
+pub async fn import_csv(
+    id: &str,
+    schema: &str,
+    table: &str,
+    import: CsvImport,
+) -> Result<usize, String> {
+    let database = connection(id).await?;
+    let names: Vec<String> = import
+        .fields
+        .iter()
+        .map(|item| item.column.clone())
+        .collect();
+    let rows = tauri::async_runtime::spawn_blocking(move || import::rows(&import))
+        .await
+        .map_err(|error| error.to_string())??;
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    ask!(&*database, open => open.insert_rows(schema, table, &names, &rows).await)?;
+    Ok(rows.len())
 }
 
 /// Runs statements one after another in a console and stops at the first error. A console keeps

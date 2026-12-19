@@ -1,6 +1,6 @@
 use crate::modules::database::{
-    self, Assignment, Change, ConnectionInfo, ConnectionSpec, Filter, FoundServer, Page,
-    PageRequest, Schema, StatementResult, TableDetails,
+    self, Assignment, Change, ConnectionInfo, ConnectionSpec, CsvImport, CsvPreview, ExportFormat,
+    Filter, FoundServer, Page, PageRequest, Schema, StatementResult, TableDetails,
 };
 
 #[tauri::command]
@@ -145,4 +145,42 @@ pub async fn database_find_files(root_path: String) -> Result<Vec<String>, Strin
     tauri::async_runtime::spawn_blocking(move || database::sqlite_files(&root_path))
         .await
         .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn database_export_table(
+    connection_id: String,
+    schema: String,
+    table: String,
+    request: PageRequest,
+    format: ExportFormat,
+    path: String,
+) -> Result<u64, String> {
+    database::export_table(&connection_id, &schema, &table, request, format, &path).await
+}
+
+#[tauri::command]
+pub async fn database_export_query(
+    connection_id: String,
+    console_id: String,
+    sql: String,
+    format: ExportFormat,
+    path: String,
+) -> Result<u64, String> {
+    database::export_query(&connection_id, &console_id, &sql, format, &path).await
+}
+
+#[tauri::command(async)]
+pub fn database_csv_preview(path: String, delimiter: Option<char>) -> Result<CsvPreview, String> {
+    database::csv_preview(&path, delimiter)
+}
+
+#[tauri::command]
+pub async fn database_import_csv(
+    connection_id: String,
+    schema: String,
+    table: String,
+    import: CsvImport,
+) -> Result<usize, String> {
+    database::import_csv(&connection_id, &schema, &table, import).await
 }
