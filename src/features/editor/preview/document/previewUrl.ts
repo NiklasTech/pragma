@@ -32,3 +32,36 @@ export function resolvePreviewUrl(url: string, documentUrl: string | null): stri
     return url;
   }
 }
+
+/**
+ * The file behind an address of the preview server, or null for any other address. The served
+ * folder is what remains of the document's own path without the part its address names.
+ */
+export function previewUrlToPath(
+  url: string,
+  documentUrl: string | null,
+  documentPath: string,
+): string | null {
+  if (!documentUrl) return null;
+  try {
+    const target = new URL(url, documentUrl);
+    const own = new URL(documentUrl);
+    const [, token, ...ownParts] = own.pathname.split("/");
+    const [, targetToken, ...parts] = target.pathname.split("/");
+    if (target.origin !== own.origin || token !== targetToken) return null;
+    const windows = documentPath.includes("\\");
+    const folder = documentPath.split(/[\\/]/).slice(0, -ownParts.length);
+    return [...folder, ...parts.map(decodeURIComponent)].join(windows ? "\\" : "/");
+  } catch {
+    return null;
+  }
+}
+
+/** The link from one file to another, with forward slashes as on the web. */
+export function relativePath(fromFile: string, toFile: string): string {
+  const from = fromFile.split(/[\\/]/).slice(0, -1);
+  const to = toFile.split(/[\\/]/);
+  let shared = 0;
+  while (shared < from.length && shared < to.length - 1 && from[shared] === to[shared]) shared += 1;
+  return [...from.slice(shared).map(() => ".."), ...to.slice(shared)].join("/");
+}

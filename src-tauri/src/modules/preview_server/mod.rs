@@ -4,15 +4,26 @@
 
 mod http;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use tokio::sync::OnceCell;
 
+const MAX_DOCUMENTS: usize = 8;
+const MAX_DOCUMENT_BYTES: usize = 64 * 1024 * 1024;
+
+/// What the server answers with: folders, and single pages Pragma made itself, by token.
+#[derive(Default)]
+struct Content {
+    roots: HashMap<String, PathBuf>,
+    /// The newest pages; older ones are dropped.
+    documents: VecDeque<(String, String)>,
+}
+
 struct PreviewServer {
     port: u16,
-    roots: Arc<Mutex<HashMap<String, PathBuf>>>,
+    content: Arc<Mutex<Content>>,
 }
 
 static SERVER: OnceCell<PreviewServer> = OnceCell::const_new();
@@ -27,9 +38,9 @@ async fn server() -> Result<&'static PreviewServer, String> {
                 .local_addr()
                 .map_err(|e| format!("Cannot start the preview server: {e}"))?
                 .port();
-            let roots = Arc::new(Mutex::new(HashMap::new()));
-            tauri::async_runtime::spawn(http::serve(listener, Arc::clone(&roots)));
-            Ok(PreviewServer { port, roots })
+            let content = Arc::new(Mutex::new(Content::default()));
+            tauri::async_runtime::spawn(http::serve(listener, Arc::clone(&content)));
+            Ok(PreviewServer { port, content })
         })
         .await
 }
@@ -56,7 +67,7 @@ pub async fn preview_url(path: String, root: Option<String>) -> Result<String, S
 
     let server = server().await?;
     let token = {
-        let mut roots = server.roots.lock().map_err(|e| e.to_string())?;
+        let roots = &mut server.content.lock().map_err(|e| e.to_string())?.roots;
         match roots.iter().find(|(_, dir)| **dir == base) {
             Some((token, _)) => token.clone(),
             None => {
@@ -72,6 +83,22 @@ pub async fn preview_url(path: String, root: Option<String>) -> Result<String, S
         .collect::<Vec<_>>()
         .join("/");
     Ok(format!("http://127.0.0.1:{}/{token}/{path}", server.port))
+}
+
+/// Serves a page made by Pragma, such as a Markdown file to print, and returns its address.
+#[tauri::command]
+pub async fn preview_document(html: String) -> Result<String, String> {
+    if html.len() > MAX_DOCUMENT_BYTES {
+        return Err("The document is too large to open in the browser".to_string());
+    }
+    let server = server().await?;
+    let token = uuid::Uuid::new_v4().simple().to_string();
+    let documents = &mut server.content.lock().map_err(|e| e.to_string())?.documents;
+    documents.push_back((token.clone(), html));
+    while documents.len() > MAX_DOCUMENTS {
+        documents.pop_front();
+    }
+    Ok(format!("http://127.0.0.1:{}/{token}", server.port))
 }
 
 #[cfg(test)]

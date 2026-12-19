@@ -8,25 +8,24 @@ use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
+use super::Content;
+
 const MAX_HEAD_BYTES: usize = 16 * 1024;
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 
-pub(super) async fn serve(listener: TcpListener, roots: Arc<Mutex<HashMap<String, PathBuf>>>) {
+pub(super) async fn serve(listener: TcpListener, content: Arc<Mutex<Content>>) {
     loop {
         let Ok((stream, _)) = listener.accept().await else {
             continue;
         };
-        let roots = Arc::clone(&roots);
+        let content = Arc::clone(&content);
         tauri::async_runtime::spawn(async move {
-            let _ = handle(stream, roots).await;
+            let _ = handle(stream, content).await;
         });
     }
 }
 
-async fn handle(
-    mut stream: TcpStream,
-    roots: Arc<Mutex<HashMap<String, PathBuf>>>,
-) -> std::io::Result<()> {
+async fn handle(mut stream: TcpStream, content: Arc<Mutex<Content>>) -> std::io::Result<()> {
     let mut head = Vec::new();
     let mut buf = [0u8; 4096];
     while !head.windows(4).any(|w| w == b"\r\n\r\n") {
@@ -48,16 +47,17 @@ async fn handle(
             b"Method not allowed".to_vec(),
         )
     } else {
-        let resolved = {
-            let roots = roots.lock().map_err(|_| std::io::Error::other("lock"))?;
-            resolve(&roots, target)
+        let (document, resolved) = {
+            let content = content.lock().map_err(|_| std::io::Error::other("lock"))?;
+            (document(&content, target), resolve(&content.roots, target))
         };
-        match resolved {
-            Some(file) => match read_file(&file).await {
+        match (document, resolved) {
+            (Some(html), _) => respond(200, "text/html; charset=utf-8", html.into_bytes()),
+            (None, Some(file)) => match read_file(&file).await {
                 Some(body) => respond(200, content_type(&file), body),
                 None => respond(404, "text/plain; charset=utf-8", b"Not found".to_vec()),
             },
-            None => respond(404, "text/plain; charset=utf-8", b"Not found".to_vec()),
+            (None, None) => respond(404, "text/plain; charset=utf-8", b"Not found".to_vec()),
         }
     };
     let (header, body) = response;
@@ -89,6 +89,16 @@ async fn read_file(path: &Path) -> Option<Vec<u8>> {
         return None;
     }
     tokio::fs::read(path).await.ok()
+}
+
+/// The page Pragma made under this token, if there is one.
+fn document(content: &Content, target: &str) -> Option<String> {
+    let token = target.split(['?', '#']).next()?.strip_prefix('/')?;
+    content
+        .documents
+        .iter()
+        .find(|(id, _)| id == token)
+        .map(|(_, html)| html.clone())
 }
 
 /// The file a request asks for: `/<token>/<path>` inside the token's folder, a folder's

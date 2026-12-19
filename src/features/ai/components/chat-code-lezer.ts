@@ -1,6 +1,6 @@
 import type { Language, StreamParser } from "@codemirror/language";
 import { StringStream } from "@codemirror/language";
-import { classHighlighter, highlightCode } from "@lezer/highlight";
+import { classHighlighter, highlightCode, type Highlighter } from "@lezer/highlight";
 import { legacyModeLoaders } from "@/shared/lib/editor/legacyModes";
 
 export type HighlightedNode = { kind: "text"; value: string; cls: string } | { kind: "break" };
@@ -209,7 +209,12 @@ function mapStreamTag(raw: string): string {
     .join(" ");
 }
 
-export async function highlight(code: string, rawLang: string): Promise<HighlightedNode[] | null> {
+/** `highlighter` names the classes for Lezer languages; legacy modes always give `tok-*`. */
+export async function highlight(
+  code: string,
+  rawLang: string,
+  highlighter: Highlighter = classHighlighter,
+): Promise<HighlightedNode[] | null> {
   const r = resolve(rawLang);
   if (!r) return null;
 
@@ -220,7 +225,7 @@ export async function highlight(code: string, rawLang: string): Promise<Highligh
     highlightCode(
       code,
       tree,
-      classHighlighter,
+      highlighter,
       (text: string, cls: string) => {
         out.push({ kind: "text", value: text, cls });
       },

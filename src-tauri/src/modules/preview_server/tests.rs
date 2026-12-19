@@ -74,27 +74,47 @@ async fn get(url: &str) -> String {
     response
 }
 
-#[tokio::test]
-async fn a_page_loads_its_stylesheet_over_http() {
-    let (_dir, root) = site();
-    let page = preview_url(
-        root.join("index.html").to_string_lossy().to_string(),
-        Some(root.to_string_lossy().to_string()),
-    )
-    .await
-    .unwrap();
-    assert!(page.starts_with("http://127.0.0.1:"));
-    assert!(page.ends_with("/index.html"));
-
-    let html = get(&page).await;
-    assert!(html.starts_with("HTTP/1.1 200 OK"));
-    assert!(html.contains("Content-Type: text/html; charset=utf-8"));
-
-    let css = get(&page.replace("index.html", "css/app.css")).await;
-    assert!(css.contains("Content-Type: text/css; charset=utf-8"));
-    assert!(css.ends_with("body { color: red }"));
-
-    assert!(get(&page.replace("index.html", "../secret.txt"))
+#[test]
+fn a_page_loads_its_stylesheet_over_http() {
+    // The server outlives a test, so it needs the app's runtime instead of one per test.
+    tauri::async_runtime::block_on(async {
+        let (_dir, root) = site();
+        let page = preview_url(
+            root.join("index.html").to_string_lossy().to_string(),
+            Some(root.to_string_lossy().to_string()),
+        )
         .await
-        .starts_with("HTTP/1.1 404"));
+        .unwrap();
+        assert!(page.starts_with("http://127.0.0.1:"));
+        assert!(page.ends_with("/index.html"));
+
+        let html = get(&page).await;
+        assert!(html.starts_with("HTTP/1.1 200 OK"));
+        assert!(html.contains("Content-Type: text/html; charset=utf-8"));
+
+        let css = get(&page.replace("index.html", "css/app.css")).await;
+        assert!(css.contains("Content-Type: text/css; charset=utf-8"));
+        assert!(css.ends_with("body { color: red }"));
+
+        assert!(get(&page.replace("index.html", "../secret.txt"))
+            .await
+            .starts_with("HTTP/1.1 404"));
+    });
+}
+
+#[test]
+fn a_made_page_is_served_and_old_ones_are_dropped() {
+    // The server outlives a test, so it needs the app's runtime instead of one per test.
+    tauri::async_runtime::block_on(async {
+        let first = preview_document("<p>first</p>".to_string()).await.unwrap();
+        let response = get(&first).await;
+        assert!(response.starts_with("HTTP/1.1 200 OK"));
+        assert!(response.contains("Content-Type: text/html; charset=utf-8"));
+        assert!(response.ends_with("<p>first</p>"));
+
+        for _ in 0..MAX_DOCUMENTS {
+            preview_document("next".to_string()).await.unwrap();
+        }
+        assert!(get(&first).await.starts_with("HTTP/1.1 404"));
+    });
 }

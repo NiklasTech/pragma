@@ -452,6 +452,15 @@
   ::selection {
     background-color: var(--editor-selection);
   }
+
+  ::highlight(markdown-find) {
+    background-color: color-mix(in srgb, var(--color-status-warning) 35%, transparent);
+  }
+
+  ::highlight(markdown-find-current) {
+    background-color: var(--color-status-warning);
+    color: var(--color-bg-root);
+  }
 }
 
 /* ============================================================================
