@@ -117,7 +117,7 @@ export function RunningRow({ item, now, expanded, onToggle }: ExpandableProps) {
           <Button
             variant="ghost"
             size="xs"
-            onClick={() => goToSession(session.id, session.rootPath)}
+            onClick={() => goToSession(session.id)}
             className="justify-self-end font-mono font-normal text-fg-muted"
           >
             go to
@@ -151,9 +151,7 @@ export function EarlierRow({ item, now, expanded, onToggle }: ExpandableProps) {
         : EARLIER_MARKS.idle;
   const reviewable = session.environmentId !== undefined && item.state !== "failed";
   const open = () =>
-    reviewable
-      ? useOverlayStore.getState().open("review", session.id)
-      : goToSession(session.id, session.rootPath);
+    reviewable ? useOverlayStore.getState().open("review", session.id) : goToSession(session.id);
 
   return (
     <ActionContextMenu menu={menu}>

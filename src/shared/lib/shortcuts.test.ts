@@ -165,7 +165,7 @@ describe("getDefaultShortcuts", () => {
 
   it("contains all registered actions", () => {
     const defaults = getDefaultShortcuts(false);
-    expect(Object.keys(defaults)).toHaveLength(58);
+    expect(Object.keys(defaults)).toHaveLength(67);
     expect(defaults["view.showActivity"]).toEqual({ ctrl: true, alt: true, code: "Digit0" });
     expect(defaults["chat.send"]).toEqual({ key: "Enter" });
     expect(defaults["terminal.previousCommand"]).toEqual({ ctrl: true, key: "ArrowUp" });

@@ -1,6 +1,8 @@
 export interface Leaf {
   id: string;
   sessionId: string | null;
+  /** The session's repository when it is another one than the tab's. */
+  rootPath?: string;
   browser?: true;
   /** A preview pane shows this file live: a Markdown document or an HTML page. */
   preview?: string;
@@ -46,8 +48,12 @@ export function distributeSizes(count: number): number[] {
   return sizes;
 }
 
-export function createLeaf(sessionId: string | null, id = generatePaneId("leaf")): Leaf {
-  return { id, sessionId };
+export function createLeaf(
+  sessionId: string | null,
+  id = generatePaneId("leaf"),
+  rootPath?: string,
+): Leaf {
+  return { id, sessionId, ...(rootPath ? { rootPath } : {}) };
 }
 
 export function createBrowserLeaf(id = generatePaneId("leaf")): Leaf {
@@ -180,7 +186,12 @@ function updateGroup(
   };
 }
 
-export function assignLeafSession(root: PaneRoot, leafId: string, sessionId: string): PaneRoot {
+export function assignLeafSession(
+  root: PaneRoot,
+  leafId: string,
+  sessionId: string,
+  rootPath?: string,
+): PaneRoot {
   if (!root) return root;
   const group = findLeafGroup(root, leafId);
   if (!group) return root;
@@ -189,7 +200,7 @@ export function assignLeafSession(root: PaneRoot, leafId: string, sessionId: str
     ...current,
     activeLeafId: leafId,
     children: current.children.map((leaf) =>
-      leaf.id === leafId ? { id: leaf.id, sessionId } : leaf,
+      leaf.id === leafId ? createLeaf(sessionId, leaf.id, rootPath) : leaf,
     ),
   }));
 }

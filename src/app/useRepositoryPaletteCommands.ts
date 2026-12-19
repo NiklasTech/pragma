@@ -4,6 +4,7 @@ import { useCloseRepository } from "@/shared/hooks/useOpenRepositories";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores/commandPalette";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
+import { openAllRunning } from "@/shell/chrome/openAllRunning";
 import { useRegisterPaletteCommands } from "./useRegisterPaletteCommands";
 
 function repositoryItems(paths: string[]) {
@@ -38,6 +39,13 @@ export function useRepositoryPaletteCommands(): void {
             onSelect: (item) => void selectRoot(item.id),
           });
         },
+      },
+      {
+        id: "view.allRunningAgents",
+        label: "View: Show All Running Agents",
+        category: "view",
+        keywords: ["agents", "terminals", "repositories", "overview", "running"],
+        action: openAllRunning,
       },
       {
         id: "file.closeRepository",

@@ -27,7 +27,7 @@ import {
   hyperlinkHandler,
 } from "@/features/terminal/lib/terminalLinkProvider";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
+import { PLACE_SHORTCUTS } from "@/shared/lib/shortcuts";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
 import { createRunOutputReplay } from "../runOutputReplay";
 
@@ -102,7 +102,7 @@ export function RunTerminalSession({ session, isActive }: RunTerminalSessionProp
       );
       t.open(containerRef.current);
       loadRenderAddons(t);
-      passAppShortcuts(t, ["search.find", "view.focusCommandLine", ...TAB_SELECT_SHORTCUTS]);
+      passAppShortcuts(t, ["search.find", "view.focusCommandLine", ...PLACE_SHORTCUTS]);
       termRef.current = t;
       unregisterOutput = registerTerminalOutput(session.id, t);
       setTermState(t);

@@ -195,7 +195,9 @@ export function PaneHeader({
   const renameChatSession = useAIStore((state) => state.renameChatSession);
   const accounts = useCliAccountsStore((state) => state.accounts);
   const accountNames = useSettingsStore((state) => state.ai.cliAccounts.names);
-  const actions = useNewSessionActions(rootPath);
+  const sessionRoot = session?.rootPath ?? rootPath;
+  const foreign = sessionRoot !== rootPath;
+  const actions = useNewSessionActions(sessionRoot, undefined, rootPath);
   const drag = usePaneHeaderDrag(leaf.id, onDropOn);
   const [renaming, setRenaming] = useState(false);
   const menu = useAgentMenu(leaf.browser ? "" : (leaf.sessionId ?? ""), {
@@ -289,9 +291,7 @@ export function PaneHeader({
               {stateLabel.toLowerCase()}
             </span>
           )}
-          {session && rootPath && (
-            <AgentPreviewButton sessionId={session.id} rootPath={session.rootPath} />
-          )}
+          {session && rootPath && <AgentPreviewButton sessionId={session.id} rootPath={rootPath} />}
           <CiBadge environmentId={worktree?.id} className="@max-[340px]/pane-header:hidden" />
           <PaneUsageMeter
             session={shell ? undefined : session}
@@ -308,8 +308,9 @@ export function PaneHeader({
                 <SharersBadge environmentId={worktree?.id} />
               </span>
             )}
-            <PaneRepositoryLabel rootPath={session?.rootPath ?? rootPath} />
+            {!foreign && <PaneRepositoryLabel rootPath={sessionRoot} />}
           </span>
+          {foreign && <PaneRepositoryLabel rootPath={sessionRoot} />}
 
           <span className="flex-1" />
 

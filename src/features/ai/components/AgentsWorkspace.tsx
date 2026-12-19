@@ -36,6 +36,8 @@ import {
   useAgentsPanesStore,
   usePaneTreeKey,
 } from "../panes/store";
+import { keepsForeignPane } from "../panes/foreignPanes";
+import { useLoadedRepositoriesStore } from "../sessions/repositorySessions";
 import { useAgentsUiStore } from "../store/agentsUi";
 
 export function AgentsWorkspace() {
@@ -102,10 +104,24 @@ export function AgentsWorkspace() {
     [chatSessions, rootPath],
   );
 
+  const openRoots = useOpenRepositoriesStore((state) => state.paths);
+  const loadedRoots = useLoadedRepositoriesStore((state) => state.paths);
   useEffect(() => {
-    if (sessionIds.length === 0 || loadedRoot !== rootPath) return;
-    syncSessions(rootPath, sessionIds);
-  }, [loadedRoot, rootPath, sessionIds, syncSessions]);
+    if (chatSessions.length === 0 || loadedRoot !== rootPath) return;
+    const known = new Set(chatSessions.map((session) => session.id));
+    syncSessions(rootPath, sessionIds, (sessionRoot, sessionId) =>
+      keepsForeignPane(sessionRoot, sessionId, openRoots, loadedRoots, known),
+    );
+  }, [
+    chatSessions,
+    loadedRoot,
+    loadedRoots,
+    openRoots,
+    rootPath,
+    sessionIds,
+    syncSessions,
+    treeKey,
+  ]);
 
   // Terminals from an earlier run that no pane shows and no CLI can resume are dropped once loaded.
   useEffect(() => {

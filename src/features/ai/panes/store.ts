@@ -48,8 +48,14 @@ export interface PaneTreeEntry {
 
 interface AgentsPanesState {
   trees: Record<string, PaneTreeEntry>;
-  openSession: (rootPath: string, sessionId: string) => void;
-  assignSession: (rootPath: string, leafId: string, sessionId: string) => void;
+  /** Shows a session in the folder's tab; `sessionRoot` names its repository when it is another. */
+  openSession: (rootPath: string, sessionId: string, sessionRoot?: string) => void;
+  assignSession: (
+    rootPath: string,
+    leafId: string,
+    sessionId: string,
+    sessionRoot?: string,
+  ) => void;
   focusLeaf: (rootPath: string, leafId: string) => void;
   /** Shows exactly these sessions; `treeKey` names the tab, else the folder's active tab. */
   replaceLayout: (rootPath: string, sessionIds: string[], treeKey?: string) => void;
@@ -69,7 +75,15 @@ interface AgentsPanesState {
   /** Opens an empty pane beside a pane: "horizontal" to its right, "vertical" below it. */
   splitPane: (rootPath: string, leafId: string, direction: SplitDirection) => void;
   applyPreset: (rootPath: string, preset: PanePreset, sessionIds: string[]) => void;
-  syncSessions: (rootPath: string, sessionIds: string[]) => void;
+  /**
+   * Drops panes whose session is gone. `sessionIds` are the folder's own; `keepForeign` decides
+   * about panes of other repositories.
+   */
+  syncSessions: (
+    rootPath: string,
+    sessionIds: string[],
+    keepForeign?: (sessionRoot: string, sessionId: string) => boolean,
+  ) => void;
   setSplitSizes: (rootPath: string, splitId: string, sizes: number[]) => void;
   /** Gives a tab a ready-made layout, such as an opened layout preset. */
   placeLayout: (treeKey: string, root: PaneRoot) => void;
@@ -129,6 +143,11 @@ function withoutLeaves(entry: PaneTreeEntry, leafIds: string[]): PaneRoot {
   return leafIds.reduce<PaneRoot>((root, leafId) => removeLeaf(root, leafId), entry.root);
 }
 
+/** The repository to note on a pane: only one that differs from the tab's own. */
+function foreignRoot(rootPath: string, sessionRoot: string | undefined): string | undefined {
+  return sessionRoot === rootPath ? undefined : sessionRoot;
+}
+
 function promoteFocusOrder(focusOrder: string[], sessionId: string): string[] {
   if (focusOrder[0] === sessionId) return focusOrder;
   return [sessionId, ...focusOrder.filter((id) => id !== sessionId)];
@@ -161,7 +180,7 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
     (set, get) => ({
       trees: {},
 
-      openSession: (rootPath, sessionId) => {
+      openSession: (rootPath, sessionId, sessionRoot) => {
         showAgentsTabFor(rootPath);
         const opens = !findLeafBySession(getEntry(get().trees, rootPath).root, sessionId);
         const update = () =>
@@ -170,7 +189,8 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
             const existing = findLeafBySession(entry.root, sessionId);
             if (!existing && countLeaves(entry.root) >= MAX_PANES) return {};
 
-            const leaf = existing ?? createLeaf(sessionId);
+            const leaf =
+              existing ?? createLeaf(sessionId, undefined, foreignRoot(rootPath, sessionRoot));
             return {
               trees: setEntry(state.trees, rootPath, {
                 ...entry,
@@ -184,11 +204,16 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
         else update();
       },
 
-      assignSession: (rootPath, leafId, sessionId) => {
+      assignSession: (rootPath, leafId, sessionId, sessionRoot) => {
         showAgentsTabFor(rootPath);
         set((state) => {
           const entry = getEntry(state.trees, rootPath);
-          const root = assignLeafSession(entry.root, leafId, sessionId);
+          const root = assignLeafSession(
+            entry.root,
+            leafId,
+            sessionId,
+            foreignRoot(rootPath, sessionRoot),
+          );
           if (root === entry.root) return {};
           return {
             trees: setEntry(state.trees, rootPath, {
@@ -369,14 +394,19 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
           }),
         ),
 
-      syncSessions: (rootPath, sessionIds) =>
+      syncSessions: (rootPath, sessionIds, keepForeign = () => false) =>
         set((state) => {
           const entry = getEntry(state.trees, rootPath);
           const leaves = collectLeaves(entry.root);
           const kept = leaves.filter(
-            (leaf) => leaf.sessionId === null || sessionIds.includes(leaf.sessionId),
+            (leaf) =>
+              leaf.sessionId === null ||
+              (leaf.rootPath
+                ? keepForeign(leaf.rootPath, leaf.sessionId)
+                : sessionIds.includes(leaf.sessionId)),
           );
-          const focusOrder = entry.focusOrder.filter((id) => sessionIds.includes(id));
+          const known = new Set([...sessionIds, ...kept.map((leaf) => leaf.sessionId)]);
+          const focusOrder = entry.focusOrder.filter((id) => known.has(id));
           if (kept.length === leaves.length && focusOrder.length === entry.focusOrder.length) {
             return {};
           }

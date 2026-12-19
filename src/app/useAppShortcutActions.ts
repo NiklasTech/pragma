@@ -35,7 +35,7 @@ import {
 } from "@/features/ai/panes/paneCommands";
 import { reopenClosedTab } from "@/features/editor/reopenClosedTab";
 import { leaveAgentsForTerminal, toggleTerminalFromShortcut } from "./terminalShortcuts";
-import { tabSelectActions } from "./tabShortcuts";
+import { repositorySelectActions, tabSelectActions } from "./tabShortcuts";
 import { focusCommandLine } from "@/shell/chrome/commandLine/CommandLine";
 
 function inAgentsTab(): boolean {
@@ -180,6 +180,7 @@ export function useAppShortcutActions(): ShortcutActions {
         cycleTab(-1);
       },
       ...tabSelectActions(),
+      ...repositorySelectActions(),
       "view.focusCommandLine": () => focusCommandLine(),
       "view.splitEditor": () => {
         if (editorPanelId) {

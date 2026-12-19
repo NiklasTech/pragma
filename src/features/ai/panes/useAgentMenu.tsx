@@ -21,7 +21,9 @@ import { cancelTerminal } from "../terminal/runner";
 import { isShellSession } from "../terminal/shell";
 import { purgeStaleTerminals } from "../terminal/useStaleTerminals";
 import { sessionEnvironment } from "../worktree/cwd";
+import { paneTabRoot, showInThisTab } from "./foreignPanes";
 import { movePaneToTab, otherAgentsTabs } from "./movePaneToTab";
+import { MAX_PANES_TITLE } from "./operations";
 import { paneTreeKey, useAgentsPanesStore } from "./store";
 import { canShowAsChat, canShowInTerminal, showAsChat, showInTerminal } from "./switchAgentView";
 
@@ -68,13 +70,14 @@ export function useAgentMenu(
   return () => {
     const { session } = identity;
     if (!session) return null;
+    const location = pane ? null : paneInActiveTab(session.id);
     const providerId = sessionCliProvider(session);
     const account = providerId
       ? sessionAccountLabel(accounts, names, providerId, session.cliAccountDir)
       : null;
     const worktree = sessionEnvironment(session, workEnvironments)?.kind === "worktree";
     const terminal = session.kind === "terminal";
-    const goTo = () => goToSession(session.id, session.rootPath);
+    const goTo = () => goToSession(session.id);
     const groups: ActionGroup[] = [];
 
     let prelude = null;
@@ -97,6 +100,18 @@ export function useAgentMenu(
     groups.push({
       items: [
         ...(pane ? [] : [{ key: "g", label: "go to pane", shortcut: "⏎", onSelect: goTo }]),
+        ...(pane || location
+          ? []
+          : [
+              {
+                key: "b",
+                label: "show in this tab",
+                onSelect: () => {
+                  useOpenRepositoriesStore.getState().activateTabKind("agents");
+                  if (!showInThisTab(session.id, session.rootPath)) toast.info(MAX_PANES_TITLE);
+                },
+              },
+            ]),
         ...(worktree
           ? [
               {
@@ -129,7 +144,7 @@ export function useAgentMenu(
                 key: "e",
                 label: "even out panes",
                 onSelect: () =>
-                  useAgentsPanesStore.getState().evenOutPanes(paneTreeKey(session.rootPath)),
+                  useAgentsPanesStore.getState().evenOutPanes(paneTreeKey(paneTabRoot())),
               },
             ]
           : []),
@@ -156,11 +171,11 @@ export function useAgentMenu(
     }
 
     if (pane) {
-      const move = (toTab: string | null) => movePaneToTab(session.rootPath, session.id, toTab);
+      const move = (toTab: string | null) => movePaneToTab(paneTabRoot(), session.id, toTab);
       groups.push({
         label: "move to",
         items: [
-          ...otherAgentsTabs(session.rootPath).map((tab, index) => ({
+          ...otherAgentsTabs(paneTabRoot()).map((tab, index) => ({
             key: String(index + 1),
             label: tab.name,
             onSelect: () => move(tab.id),
@@ -170,13 +185,12 @@ export function useAgentMenu(
       });
     }
 
-    const location = pane ? null : paneInActiveTab(session.id);
     const closeLeaf = (stop: boolean) => {
       if (!location) return;
       if (stop) cancelTerminal(session.id);
       void useAgentsPanesStore
         .getState()
-        .closeLeaf(session.rootPath, location.leafId)
+        .closeLeaf(paneTabRoot(), location.leafId)
         .then(() => purgeStaleTerminals(session.rootPath))
         .catch(() => {});
     };

@@ -27,7 +27,7 @@ import {
   urlLinkHandler,
   hyperlinkHandler,
 } from "@/features/terminal/lib/terminalLinkProvider";
-import { TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
+import { PLACE_SHORTCUTS } from "@/shared/lib/shortcuts";
 import { isMotionReduced } from "@/theme/useReducedMotion";
 
 interface TerminalSetupOptions {
@@ -113,7 +113,7 @@ export function useTerminalSetup({
         "terminal.previousCommand",
         "terminal.nextCommand",
         "view.focusCommandLine",
-        ...TAB_SELECT_SHORTCUTS,
+        ...PLACE_SHORTCUTS,
       ]);
       removeDeadKeyFix = fixWebKitDeadKeys(t, containerRef.current);
       termRef.current = t;

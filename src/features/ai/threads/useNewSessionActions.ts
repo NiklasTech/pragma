@@ -33,26 +33,29 @@ export interface NewSessionActions {
 export function useNewSessionActions(
   rootPath: string | null,
   targetLeafId?: string,
+  /** The repository whose tab takes the pane; a session of another one then joins that tab. */
+  tabRoot: string | null = rootPath,
 ): NewSessionActions {
   const place = useCallback(
     (sessionId: string) => {
-      if (!rootPath) return;
+      if (!rootPath || !tabRoot) return;
+      const panes = useAgentsPanesStore.getState();
       if (targetLeafId) {
-        useAgentsPanesStore.getState().assignSession(rootPath, targetLeafId, sessionId);
+        panes.assignSession(tabRoot, targetLeafId, sessionId, rootPath);
         return;
       }
 
-      const entry = selectEntry(useAgentsPanesStore.getState(), paneTreeKey(rootPath));
+      const entry = selectEntry(panes, paneTreeKey(tabRoot));
       const focusedLeafId = entry?.focusedLeafId ?? null;
       const leaf = focusedLeafId ? findLeaf(entry?.root ?? null, focusedLeafId) : null;
       if (leaf && leaf.sessionId === null) {
-        useAgentsPanesStore.getState().assignSession(rootPath, leaf.id, sessionId);
+        panes.assignSession(tabRoot, leaf.id, sessionId, rootPath);
       } else {
-        useAgentsPanesStore.getState().openSession(rootPath, sessionId);
+        panes.openSession(tabRoot, sessionId, rootPath);
       }
-      void activateRepository(rootPath);
+      void activateRepository(tabRoot);
     },
-    [rootPath, targetLeafId],
+    [rootPath, tabRoot, targetLeafId],
   );
 
   const start = useCallback(

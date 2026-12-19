@@ -31,7 +31,7 @@ export function NeedsYouRow({
   const menu = useAgentMenu(session.id);
   const facts = useSessionFacts(session);
   const question = useSessionQuestion(session.id);
-  const choices = questionChoices(question, () => goToSession(session.id, session.rootPath));
+  const choices = questionChoices(question, () => goToSession(session.id));
   const { text, request } = questionSummary(question, identity.name);
 
   return (

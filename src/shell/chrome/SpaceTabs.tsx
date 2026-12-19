@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Code, Plus, Pulse, Robot, X } from "@phosphor-icons/react";
 
+import { nextAgentsTabName } from "@/features/ai/panes/foreignPanes";
 import { collectLeaves } from "@/features/ai/panes/layout";
 import { useAgentsPanesStore } from "@/features/ai/panes/store";
 import { useSessionActivity } from "@/features/ai/notifications/useSessionActivity";
@@ -21,20 +22,17 @@ import { formatShortcut, getIsMac, TAB_SELECT_SHORTCUTS } from "@/shared/lib/sho
 import { cn } from "@/shared/lib/utils";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { TAB_NAMES, type Space, type SpaceTab } from "@/shared/stores/spaces/model";
+import type { Space, SpaceTab } from "@/shared/stores/spaces/model";
 
 import { AllTabsMenu, type TabEntry } from "./AllTabsMenu";
+import { openAllRunning } from "./openAllRunning";
+import { AllAgentsItem } from "./RepositoryBar";
 import { useLayoutPresetsStore } from "@/features/ai/panes/layoutPresets";
 import { requestCloseTabs } from "./closeSpaceTabs";
 import { saveTabAsLayout } from "./saveTabAsLayout";
 import { spaceTabMenu } from "./spaceTabMenu";
 import { TabNumber } from "./TabNumber";
 import { useTabStripScroll } from "./useTabStripScroll";
-
-function nextAgentsTabName(space: Space): string {
-  const count = space.tabs.filter((tab) => tab.kind === "agents").length;
-  return `${TAB_NAMES.agents} ${count + 1}`;
-}
 
 interface TabButtonProps {
   space: Space;
@@ -217,6 +215,7 @@ export function SpaceTabs() {
             <Robot size={ICON_SIZE.sm} />
             <span>New agents tab</span>
           </DropdownMenuItem>
+          <AllAgentsItem onSelect={openAllRunning} />
           <DropdownMenuItem onClick={() => activateTabKind("code")}>
             <Code size={ICON_SIZE.sm} />
             <span>{hasCodeTab ? "Show code tab" : "Code tab"}</span>
