@@ -5,6 +5,7 @@ import type { CLIManifest } from "@/shared/stores/ai";
 import { cliConversationInit, createTerminalSession } from "../panes/launch";
 import { createShellSession } from "../terminal/shell";
 import { findLeaf } from "../panes/operations";
+import { focusPaneInput } from "../panes/paneCommands";
 import { paneTreeKey, selectEntry, useAgentsPanesStore } from "../panes/store";
 import { activateRepository } from "../sessions/openInRepository";
 import { startSession, type StartSessionRequest } from "../sessions/start";
@@ -42,6 +43,7 @@ export function useNewSessionActions(
       const panes = useAgentsPanesStore.getState();
       if (targetLeafId) {
         panes.assignSession(tabRoot, targetLeafId, sessionId, rootPath);
+        focusPaneInput(targetLeafId);
         return;
       }
 
@@ -53,6 +55,8 @@ export function useNewSessionActions(
       } else {
         panes.openSession(tabRoot, sessionId, rootPath);
       }
+      const placed = selectEntry(useAgentsPanesStore.getState(), paneTreeKey(tabRoot));
+      if (placed?.focusedLeafId) focusPaneInput(placed.focusedLeafId);
       void activateRepository(tabRoot);
     },
     [rootPath, tabRoot, targetLeafId],

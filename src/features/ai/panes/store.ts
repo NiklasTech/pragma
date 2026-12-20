@@ -218,6 +218,7 @@ export const useAgentsPanesStore = create<AgentsPanesState>()(
           if (root === entry.root) return {};
           return {
             trees: setEntry(state.trees, rootPath, {
+              ...entry,
               root,
               focusedLeafId: leafId,
               focusOrder: promoteFocusOrder(entry.focusOrder, sessionId),

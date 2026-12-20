@@ -177,6 +177,19 @@ describe("split panes", () => {
     expect(countLeaves(root ?? null)).toBe(2);
   });
 
+  it("stays split when the empty pane gets a session and another pane opens", () => {
+    const store = useAgentsPanesStore.getState();
+    store.openSession(ROOT, "a");
+    store.splitPane(ROOT, entry()?.focusedLeafId ?? "", "vertical");
+    store.assignSession(ROOT, entry()?.focusedLeafId ?? "", "b");
+    store.openSession(ROOT, "c");
+
+    const root = entry()?.root;
+    expect(root?.type === "split" && root.direction).toBe("vertical");
+    expect(root?.type === "split" && root.children.length).toBe(2);
+    expect(sessionsInOrder(root ?? null)).toEqual(["a", "b", "c"]);
+  });
+
   it("returns to the automatic grid when a preset is applied", () => {
     const store = useAgentsPanesStore.getState();
     store.openSession(ROOT, "a");

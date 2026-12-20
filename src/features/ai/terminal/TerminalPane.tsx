@@ -25,18 +25,18 @@ import { handleMacCliKey } from "./cliKeymap";
 import { fitEndedTerminal } from "./endedTerminal";
 import {
   ensureTerminal,
-  getTerminalBuffer,
   getTerminalEntryStatus,
+  getTerminalReplay,
   getTerminalSize,
   getTerminalStatus,
   noteTerminalCliSession,
+  redrawTerminal,
   resizeTerminal,
   restartTerminal,
   subscribeTerminalOutput,
   writeTerminal,
 } from "./runner";
 import { EndedBar } from "./EndedBar";
-import { forceTerminalRedraw } from "@/shared/lib/terminalRedraw";
 import {
   pathLinkProvider,
   urlLinkHandler,
@@ -134,11 +134,7 @@ export function TerminalPane({ session }: TerminalPaneProps) {
     // The hold-to-dictate key belongs to dictation, so xterm must not type it.
     const repaint = () => {
       if (getTerminalStatus(session.id).status !== "running") return;
-      void forceTerminalRedraw(
-        (cols, rows) => resizeTerminal(session.id, cols, rows),
-        term.cols,
-        term.rows,
-      );
+      void redrawTerminal(session.id, term.cols, term.rows);
     };
     term.attachCustomKeyEventHandler((event) => {
       if (matchShortcut(event, dictateBindingRef.current)) return false;
@@ -159,12 +155,15 @@ export function TerminalPane({ session }: TerminalPaneProps) {
     };
 
     const writeOutput = createOutputWriter(term, (data) => void writeTerminal(session.id, data));
-    const replayBase = getTerminalBuffer(session.id);
-    const unsubOutput = subscribeTerminalOutput(session.id, writeOutput);
-    const replayNow = getTerminalBuffer(session.id);
-    const replay = replayNow.startsWith(replayBase) ? replayNow : replayBase;
+    const replay = getTerminalReplay(session.id);
     const drawnSize = getTerminalSize(session.id);
-    let replaying = replay !== "";
+    let replaying = replay.length > 0;
+    // New output waits for the replay, which needs several steps when the size changed in between.
+    const held: string[] = [];
+    const unsubOutput = subscribeTerminalOutput(session.id, (data) => {
+      if (replaying) held.push(data);
+      else writeOutput(data);
+    });
     const dataDisposable = term.onData((data) => {
       // An ended program reads no input; Enter starts it again, going on with its conversation.
       if (endedRef.current) {
@@ -174,26 +173,27 @@ export function TerminalPane({ session }: TerminalPaneProps) {
       void writeTerminal(session.id, data);
     });
 
-    const showReplay = () => {
-      // Output only lands in the right places at the size it was drawn for, and xterm parses it later.
-      if (drawnSize) term.resize(drawnSize.cols, drawnSize.rows);
-      writeOutput(replay, () => {
-        replaying = false;
-        if (disposed) return;
-        refit();
-        if (term.cols <= 0 || term.rows <= 0) return;
-        // Replayed output of a reattached session is only partial frames, so let the program repaint.
-        void forceTerminalRedraw(
-          (cols, rows) => resizeTerminal(session.id, cols, rows),
-          term.cols,
-          term.rows,
-        );
-      });
+    // Output only lands in the right places at the size it was drawn for, and xterm parses it later.
+    const showReplay = (index: number) => {
+      const size = replay[index]?.size ?? drawnSize;
+      if (size) term.resize(size.cols, size.rows);
+      if (index < replay.length) {
+        writeOutput(replay[index].data, () => {
+          if (!disposed) showReplay(index + 1);
+        });
+        return;
+      }
+      replaying = false;
+      for (const data of held) writeOutput(data);
+      refit();
+      if (term.cols <= 0 || term.rows <= 0) return;
+      // Replayed output of a reattached session is only partial frames, so let the program repaint.
+      void redrawTerminal(session.id, term.cols, term.rows);
     };
 
-    if (replay) showReplay();
+    if (replaying) showReplay(0);
     else fit.fit();
-    const initialSize = { cols: term.cols, rows: term.rows };
+    const initialSize = replaying && drawnSize ? drawnSize : { cols: term.cols, rows: term.rows };
     const startTerminal = (startCommand: string) =>
       ensureTerminal(session.id, {
         command: startCommand,
@@ -237,7 +237,7 @@ export function TerminalPane({ session }: TerminalPaneProps) {
     if (!disposed) resizeObserver.observe(container);
 
     requestAnimationFrame(() => {
-      if (disposed || replay) return;
+      if (disposed || replay.length > 0) return;
       fit.fit();
       if (term.cols > 0 && term.rows > 0) void resizeTerminal(session.id, term.cols, term.rows);
     });
