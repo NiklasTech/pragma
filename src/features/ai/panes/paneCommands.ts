@@ -39,13 +39,22 @@ function paneCard(leafId: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-pane-leaf="${CSS.escape(leafId)}"]`);
 }
 
-/** Puts the keyboard into a pane once React has rendered its focused content. */
-function focusPaneInput(leafId: string): void {
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      paneCard(leafId)?.querySelector<HTMLElement>(PANE_INPUT)?.focus({ preventScroll: true });
-    });
-  });
+// A terminal opens a moment after its pane, about a second at most.
+const FOCUS_FRAMES = 60;
+
+/** Puts the keyboard into a pane once its focused content is there. */
+export function focusPaneInput(leafId: string): void {
+  let frames = 0;
+  const step = () => {
+    frames += 1;
+    const { trees } = useAgentsPanesStore.getState();
+    if (trees[paneTreeKey(currentRoot())]?.focusedLeafId !== leafId) return;
+    // The first frame still shows what the pane had before.
+    const input = frames > 1 ? paneCard(leafId)?.querySelector<HTMLElement>(PANE_INPUT) : null;
+    if (input) input.focus({ preventScroll: true });
+    else if (frames < FOCUS_FRAMES) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /** Shows a pane from anywhere: its tab first, then the pane with the keyboard in it. */

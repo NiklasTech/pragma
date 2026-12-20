@@ -13,8 +13,10 @@ import {
   disposeTerminal,
   ensureTerminal,
   getTerminalCliSessionId,
+  getTerminalReplay,
   getTerminalSize,
   getTerminalStatus,
+  redrawTerminal,
   resizeTerminal,
   restartTerminal,
   subscribeTerminalStatus,
@@ -45,6 +47,29 @@ async function start(sessionId: string): Promise<string> {
 listenMock.mockImplementation((event: string, handler: Handler) => {
   handlers.set(event, handler);
   return Promise.resolve(() => {});
+});
+
+describe("terminal replay", () => {
+  afterEach(() => disposeTerminal("session"));
+
+  it("gives the output back with the sizes it was drawn for, without the nudge of a redraw", async () => {
+    invokeMock.mockImplementation((command: string) => {
+      if (command !== "create_pty_command") return Promise.resolve();
+      ptyCounter += 1;
+      return Promise.resolve(`pty-${ptyCounter}`);
+    });
+    const ptyId = await start("session");
+    output(ptyId, "wide");
+    await resizeTerminal("session", 40, 24);
+    await redrawTerminal("session", 40, 24);
+    output(ptyId, "narrow");
+
+    expect(getTerminalReplay("session")).toEqual([
+      { size: { cols: 80, rows: 24 }, data: "wide" },
+      { size: { cols: 40, rows: 24 }, data: "narrow" },
+    ]);
+    expect(invokeMock).toHaveBeenCalledWith("resize_pty", { id: ptyId, cols: 40, rows: 23 });
+  });
 });
 
 describe("terminal attention", () => {

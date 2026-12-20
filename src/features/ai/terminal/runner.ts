@@ -12,6 +12,8 @@ import {
 import { appendTerminalBuffer } from "./buffer";
 import { nextPasteMode, PASTE_MODE_OFF, type PasteModeState } from "./pasteMode";
 import { withPragmaMcp } from "./pragmaMcp";
+import { markSize, outputBySize, shiftMarks, type SizeMark } from "./sizeMarks";
+import { redrawSizes, type TerminalSize } from "@/shared/lib/terminalRedraw";
 
 interface PtyOutputEvent {
   id: string;
@@ -39,6 +41,8 @@ interface TerminalEntry {
   cwd: string | null;
   account: TerminalAccount | null;
   buffer: string;
+  /** Which part of the buffer was drawn at which size. */
+  sizeMarks: SizeMark[];
   status: TerminalStatus;
   exitCode: number | null;
   lastInputAt: number;
@@ -130,7 +134,11 @@ function detectAttention(entry: TerminalEntry, data: string): void {
 
 function pushOutput(entry: TerminalEntry, data: string): void {
   // A replayed cursor query would send the CLI a stale answer, and polling would fill the buffer.
-  if (!isCursorQueryOnly(data)) entry.buffer = appendTerminalBuffer(entry.buffer, data);
+  if (!isCursorQueryOnly(data)) {
+    const before = entry.buffer.length + data.length;
+    entry.buffer = appendTerminalBuffer(entry.buffer, data);
+    entry.sizeMarks = shiftMarks(entry.sizeMarks, before - entry.buffer.length);
+  }
   entry.pasteMode = nextPasteMode(entry.pasteMode, data);
   detectAttention(entry, data);
   for (const listener of anyOutputListeners) listener(entry.sessionId);
@@ -179,6 +187,14 @@ function handleExit(ptyId: string, exitCode: number): void {
 
 export function getTerminalBuffer(sessionId: string): string {
   return entries.get(sessionId)?.buffer ?? "";
+}
+
+/** The kept output in pieces with the size each was drawn for, so a replay wraps as it did then. */
+export function getTerminalReplay(
+  sessionId: string,
+): { size: TerminalSize | null; data: string }[] {
+  const entry = entries.get(sessionId);
+  return entry?.buffer ? outputBySize(entry.buffer, entry.sizeMarks) : [];
 }
 
 export function getTerminalStatus(sessionId: string): {
@@ -299,20 +315,35 @@ export function getTerminalSize(sessionId: string): { cols: number; rows: number
   return sizes.get(sessionId) ?? null;
 }
 
-export async function resizeTerminal(sessionId: string, cols: number, rows: number): Promise<void> {
-  const entry = entries.get(sessionId);
-  // An ended program keeps the size its last screen was drawn for.
-  if (!entry?.ptyId || entry.status !== "running") return;
-  sizes.set(sessionId, { cols, rows });
+async function resizePty(ptyId: string, { cols, rows }: TerminalSize): Promise<void> {
   try {
     await invoke("resize_pty", {
-      id: entry.ptyId,
+      id: ptyId,
       rows: Math.max(rows, 2),
       cols: Math.max(cols, 10),
     });
   } catch {
     // The PTY may have exited between the resize and the call.
   }
+}
+
+export async function resizeTerminal(sessionId: string, cols: number, rows: number): Promise<void> {
+  const entry = entries.get(sessionId);
+  // An ended program keeps the size its last screen was drawn for.
+  if (!entry?.ptyId || entry.status !== "running") return;
+  sizes.set(sessionId, { cols, rows });
+  entry.sizeMarks = markSize(entry.sizeMarks, entry.buffer.length, { cols, rows });
+  await resizePty(entry.ptyId, { cols, rows });
+}
+
+/** Makes the program draw itself again at this size. */
+export async function redrawTerminal(sessionId: string, cols: number, rows: number): Promise<void> {
+  const entry = entries.get(sessionId);
+  if (!entry?.ptyId || entry.status !== "running") return;
+  const [nudged] = redrawSizes(cols, rows);
+  // The view never shows the nudge, so it is no size of the output.
+  await resizePty(entry.ptyId, nudged);
+  await resizeTerminal(sessionId, cols, rows);
 }
 
 export async function ensureTerminal(
@@ -329,6 +360,7 @@ export async function ensureTerminal(
       cwd: options.cwd,
       account: options.account ?? null,
       buffer: "",
+      sizeMarks: [],
       status: "running",
       exitCode: null,
       lastInputAt: 0,
@@ -374,6 +406,7 @@ export async function ensureTerminal(
             });
       current.ptyId = ptyId;
       sizes.set(sessionId, size);
+      current.sizeMarks = markSize(current.sizeMarks, current.buffer.length, size);
 
       const pendingOutput = unclaimedOutput.get(ptyId);
       if (pendingOutput !== undefined) {
