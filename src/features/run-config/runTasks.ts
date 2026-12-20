@@ -10,8 +10,8 @@ function showTerminal(): void {
 }
 
 /** Starts a run configuration and shows its output in a terminal tab. */
-export async function startRunConfig(config: RunConfig): Promise<void> {
-  const processId = await useRunConfigStore.getState().startConfig(config);
+export async function startRunConfig(config: RunConfig, rootPath?: string): Promise<void> {
+  const processId = await useRunConfigStore.getState().startConfig(config, rootPath);
   if (!processId) return;
   showTerminal();
   useTerminalStore

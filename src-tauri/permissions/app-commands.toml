@@ -2,6 +2,7 @@
 identifier = "app-commands"
 description = "Every command of the Pragma app, for the app's own webviews only."
 permissions = [
+  "allow-address-shows-page",
   "allow-agent-run-command",
   "allow-agents-load",
   "allow-agents-project-memory-load",
@@ -317,6 +318,7 @@ permissions = [
   "allow-run-launch-configs",
   "allow-run-list-configs",
   "allow-run-save-configs",
+  "allow-run-server-commands",
   "allow-live-server-list",
   "allow-live-server-start",
   "allow-live-server-stop",

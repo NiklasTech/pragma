@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { openWithLiveServer, stopLiveServer } from "@/features/live-server/openLive";
 import { isHtmlPath } from "@/features/live-server/pageUrl";
 import { useLiveServersStore, useLiveServerSync } from "@/features/live-server/store";
+import { offerProjectServers } from "@/features/project-servers/offer";
 import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores/commandPalette";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
@@ -40,7 +41,20 @@ function pickServerToStop(): void {
   });
 }
 
+function offerServers(): void {
+  const { rootPath } = useFileExplorerStore.getState();
+  if (rootPath) offerProjectServers({ folder: rootPath, page: null });
+  else toast.info("Open a folder first.");
+}
+
 const LIVE_SERVER_COMMANDS: CommandPaletteItem[] = [
+  {
+    id: "run.projectServers",
+    label: "Run: Start the Project and Open It",
+    category: "Run",
+    keywords: ["dev", "server", "frontend", "backend", "start", "web", "preview"],
+    action: offerServers,
+  },
   {
     id: "liveServer.open",
     label: "Live Server: Open Page",

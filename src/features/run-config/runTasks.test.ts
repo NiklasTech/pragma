@@ -43,7 +43,7 @@ describe("runTaskByName", () => {
 
   it("starts a configuration that has no process yet", async () => {
     await runTaskByName("dev");
-    expect(startConfig).toHaveBeenCalledWith(config);
+    expect(startConfig).toHaveBeenCalledWith(config, undefined);
     expect(restartProcess).not.toHaveBeenCalled();
   });
 
@@ -64,7 +64,7 @@ describe("runTaskByName", () => {
   it("starts a fresh process when only another folder ran it", async () => {
     useRunConfigStore.setState({ processes: [process("stopped", "/work/other")] });
     await runTaskByName("dev");
-    expect(startConfig).toHaveBeenCalledWith(config);
+    expect(startConfig).toHaveBeenCalledWith(config, undefined);
   });
 
   it("ignores names without a configuration", async () => {

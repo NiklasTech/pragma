@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use reqwest::header::{HeaderMap, CONTENT_SECURITY_POLICY, X_FRAME_OPTIONS};
+use reqwest::header::{HeaderMap, ACCEPT, CONTENT_SECURITY_POLICY, CONTENT_TYPE, X_FRAME_OPTIONS};
 use reqwest::Url;
 use serde::Serialize;
 
@@ -95,6 +95,28 @@ pub async fn browser_frame_policy(url: String) -> Result<FramePolicy, String> {
     }
 }
 
+/// Whether an address answers with a page, which tells a frontend from an API that also printed one.
+#[tauri::command]
+pub async fn address_shows_page(url: String) -> Result<bool, String> {
+    let url = parse_http_url(&url)?;
+    let client = reqwest::Client::builder()
+        .timeout(PROBE_TIMEOUT)
+        .build()
+        .map_err(|e| format!("Failed to create HTTP client: {e}"))?;
+    let request = client.get(url).header(ACCEPT, "text/html,*/*;q=0.8");
+    Ok(request
+        .send()
+        .await
+        .is_ok_and(|response| response.status().is_success() && is_page(response.headers())))
+}
+
+fn is_page(headers: &HeaderMap) -> bool {
+    headers
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.trim().to_ascii_lowercase().starts_with("text/html"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -114,6 +136,16 @@ mod tests {
         assert!(parse_http_url("http://localhost:5173/").is_ok());
         assert!(parse_http_url("file:///etc/passwd").is_err());
         assert!(parse_http_url("not a url").is_err());
+    }
+
+    #[test]
+    fn only_html_counts_as_a_page() {
+        assert!(is_page(&headers(&[(
+            "content-type",
+            "text/html; charset=utf-8"
+        )])));
+        assert!(!is_page(&headers(&[("content-type", "application/json")])));
+        assert!(!is_page(&headers(&[])));
     }
 
     #[test]

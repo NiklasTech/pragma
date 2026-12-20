@@ -26,6 +26,7 @@ import {
 import { useSettingsStore } from "@/shared/stores/settings";
 
 import type { CliPane, PresetPane } from "../layoutPresets";
+import { CommandField } from "./CommandField";
 import { START_NAMES, PaneIcon } from "./paneLook";
 
 const OWN_REPOSITORY = "own";
@@ -215,12 +216,10 @@ export function PaneSettings({
       )}
       {pane.start === "shell" && (
         <Field label="Command, run when the layout opens">
-          <Input
+          <CommandField
             value={pane.command ?? ""}
-            onChange={(event) => onChange({ ...pane, command: event.target.value || undefined })}
-            placeholder="npm run dev"
-            spellCheck={false}
-            className="h-8 font-mono text-ui-xs"
+            rootPath={home}
+            onChange={(command) => onChange({ ...pane, command: command || undefined })}
           />
         </Field>
       )}

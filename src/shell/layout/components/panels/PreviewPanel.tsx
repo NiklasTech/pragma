@@ -1,7 +1,8 @@
 "use client";
 
+import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Cards,
   Check,
@@ -20,7 +21,11 @@ import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { BrowserPane } from "@/features/ai/browser/BrowserPane";
 import { useBrowserHistoryStore } from "@/features/ai/browser/history";
 import { PREVIEW_LEAF, servePage } from "@/features/live-server/openLive";
-import { isHtmlPath } from "@/features/live-server/pageUrl";
+import { isHtmlPath, parentOf } from "@/features/live-server/pageUrl";
+import { ProjectServerStart } from "@/features/project-servers/components/ProjectServerStart";
+import { needsOwnServer } from "@/features/project-servers/ownServer";
+import { useProjectServers } from "@/features/project-servers/store";
+import { owningRepository, useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { errorText } from "@/shared/lib/errorText";
 import { MarkdownViewer } from "@/features/editor/preview/document/MarkdownViewer";
 import { usePreviewUrl } from "@/features/editor/preview/document/previewUrl";
@@ -33,22 +38,34 @@ function isMarkdownFile(name: string): boolean {
   return /\.(md|mdx|markdown)$/i.test(name);
 }
 
+function openAddress(url: string): void {
+  useProjectServers.getState().show(null);
+  useBrowserHistoryStore.getState().navigate(PREVIEW_LEAF, url);
+}
+
 /**
- * Opens an HTML file on the live server when its tab comes up. Other tabs leave the page alone,
- * so it stays in view while its styles and scripts are edited.
+ * Opens an HTML file when its tab comes up: on the live server, or with the choice of what starts
+ * the project when the page needs that. Other tabs leave the page alone, so it stays in view while
+ * its styles and scripts are edited.
  */
-function useActivePage(path: string | null): string | null {
+function useActivePage(path: string | null, content: string): string | null {
   const followed = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const contentRef = useRef(content);
+  contentRef.current = content;
 
   useEffect(() => {
     if (!path || followed.current === path) return;
     followed.current = path;
     setError(null);
+    if (needsOwnServer(contentRef.current)) {
+      useProjectServers.getState().show({ folder: parentOf(path), page: path });
+      return;
+    }
     let current = true;
     servePage(path, false)
       .then((url) => {
-        if (current) useBrowserHistoryStore.getState().navigate(PREVIEW_LEAF, url);
+        if (current) openAddress(url);
       })
       .catch((err: unknown) => {
         if (!current) return;
@@ -102,8 +119,34 @@ export default function PreviewPanel() {
   const url = usePreviewUrl(file?.path ?? null, rootPath);
   const pageOpen = useBrowserHistoryStore((s) => (s.byLeaf[PREVIEW_LEAF]?.index ?? -1) >= 0);
   const html = file !== null && isHtmlPath(file.name);
-  const pageError = useActivePage(html ? file.path : null);
+  const pageError = useActivePage(html ? file.path : null, html ? file.content : "");
+  const repositories = useOpenRepositoriesStore((s) => s.paths);
+  const target = useProjectServers((s) => s.target);
+  const targetRoot = target && (owningRepository(repositories, target.folder) ?? rootPath);
+  const showPlain = useCallback((page: string) => {
+    servePage(page, false)
+      .then(openAddress)
+      .catch((err: unknown) => toast.error(errorText(err)));
+  }, []);
   const markdown = file !== null && isMarkdownFile(file.name);
+
+  if (!markdown && target && targetRoot && !showSource) {
+    const { page } = target;
+    return (
+      <div className="relative h-full">
+        <div className="absolute top-1.5 right-3 z-10 flex gap-1">
+          <PlacementButtons />
+        </div>
+        <ProjectServerStart
+          key={target.folder}
+          target={target}
+          rootPath={targetRoot}
+          onOpen={openAddress}
+          onPlain={page ? () => showPlain(page) : undefined}
+        />
+      </div>
+    );
+  }
 
   if (!markdown && pageOpen && !showSource) {
     return (
@@ -144,6 +187,15 @@ export default function PreviewPanel() {
         </div>
         <File size={32} className="text-fg-subtle" />
         <span>Open a Markdown or HTML file to preview it.</span>
+        {rootPath && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => useProjectServers.getState().show({ folder: rootPath, page: null })}
+          >
+            Start the project…
+          </Button>
+        )}
       </div>
     );
   }

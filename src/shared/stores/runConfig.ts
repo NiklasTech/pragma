@@ -47,6 +47,8 @@ export interface RunProcess {
   rootPath: string;
   configName: string;
   command: string;
+  /** What was started, so a process that is no saved configuration can restart too. */
+  config?: RunConfig;
   status: RunStatus;
   exitCode: number | null;
   output: string[];
@@ -87,34 +89,13 @@ interface RunConfigActions {
   removeProcess: (processId: string) => void;
 }
 
-function extractPort(command: string): number | null {
-  const explicitPatterns = [
-    /--port\s*[:=]?\s*(\d+)/i,
-    /-p\s*[:=]?\s*(\d+)/i,
-    /PORT\s*[:=]?\s*(\d+)/i,
-  ];
-  for (const pattern of explicitPatterns) {
+/** The port a command names itself; a framework's usual port is not assumed. */
+function namedPort(command: string): number | null {
+  const patterns = [/--port\s*[:=]?\s*(\d+)/i, /-p\s*[:=]?\s*(\d+)/i, /PORT\s*[:=]?\s*(\d+)/i];
+  for (const pattern of patterns) {
     const match = command.match(pattern);
     if (match) return parseInt(match[1], 10);
   }
-
-  const lower = command.toLowerCase();
-  if (lower.includes("next") || lower.includes("nuxt") || lower.includes("remix")) {
-    return 3000;
-  }
-  if (lower.includes("vite") || lower.includes("nuxi")) {
-    return 5173;
-  }
-  if (lower.includes("astro")) {
-    return 4321;
-  }
-  if (lower.includes("gatsby")) {
-    return 8000;
-  }
-  if (lower.includes("tauri dev")) {
-    return 1420;
-  }
-
   return null;
 }
 
@@ -234,7 +215,7 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
       const workspaceRoot = rootPath ?? get().workspaceRoot;
       if (!workspaceRoot) return undefined;
 
-      const port = extractPort(config.command);
+      const port = namedPort(config.command);
       if (port) {
         const inUse = await invoke<boolean>("check_port_in_use", { port });
         if (inUse) {
@@ -275,6 +256,7 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
           rootPath: workspaceRoot,
           configName: config.name,
           command: config.command,
+          config,
           status: "running",
           exitCode: null,
           output: [],
@@ -325,7 +307,7 @@ export const useRunConfigStore = create<RunConfigState & RunConfigActions>(
       // Configs of other repositories are not loaded, so only the active repository restarts.
       if (!process || !workspaceRoot || process.rootPath !== workspaceRoot) return;
 
-      const config = configs.find((c) => c.name === process.configName);
+      const config = configs.find((c) => c.name === process.configName) ?? process.config;
       if (!config) return;
 
       try {

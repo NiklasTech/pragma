@@ -1,5 +1,6 @@
 // Every app command gets an `allow-<command>` permission; capabilities/app-commands.json grants them.
 const COMMANDS: &[&str] = &[
+    "address_shows_page",
     "agent_run_command",
     "agents_load",
     "agents_project_memory_load",
@@ -315,6 +316,7 @@ const COMMANDS: &[&str] = &[
     "run_launch_configs",
     "run_list_configs",
     "run_save_configs",
+    "run_server_commands",
     "live_server_list",
     "live_server_start",
     "live_server_stop",

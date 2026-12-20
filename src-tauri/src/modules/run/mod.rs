@@ -11,6 +11,7 @@ mod manager;
 mod output_log;
 mod process;
 mod pty_spawn;
+pub mod server_commands;
 mod types;
 mod usage;
 
