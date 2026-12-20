@@ -10,6 +10,7 @@ import { paneTreeKey, selectRoot, useAgentsPanesStore } from "../panes/store";
 import { useAgentStatesStore } from "../state/agentStates";
 import { sessionCwd } from "../worktree/cwd";
 import { agentPreviewTarget, type PreviewSessionPlace } from "./agentPreview";
+import { createGitSettle } from "./gitSettle";
 import { openAgentPreview } from "./open";
 import { useAgentPreviewStore } from "./store";
 
@@ -18,6 +19,9 @@ const watched = new Set<string>();
 
 /** How long after a turn ends its file writes still count; the watcher reports them late. */
 const AFTER_TURN_MS = 5000;
+
+/** How long a written file waits for a git change that would show it came from git, not the agent. */
+const GIT_SETTLE_MS = 1500;
 
 function sessionPlaces(rootPath: string): PreviewSessionPlace[] {
   const { chatSessions, workEnvironments } = useAIStore.getState();
@@ -40,7 +44,7 @@ function sessionPlaces(rootPath: string): PreviewSessionPlace[] {
 /**
  * Opens a live preview beside the agents when a working agent writes a Markdown or HTML file,
  * and remembers the file for the pane header's Preview button. A preview the user closed stays
- * closed for that file.
+ * closed for that file. Files that a checkout, pull or rebase rewrote do not count.
  */
 export function useAgentFilePreview(rootPath: string | null): void {
   const shownPath = useRef<string | null>(null);
@@ -53,17 +57,27 @@ export function useAgentFilePreview(rootPath: string | null): void {
       invoke("workspace_watch", { root: place.cwd }).catch(() => watched.delete(place.cwd));
     }
 
+    const settle = createGitSettle(GIT_SETTLE_MS);
     let unlisten: (() => void) | null = null;
+    let unlistenGit: (() => void) | null = null;
     let disposed = false;
     void listen<{ root: string; paths: string[] }>("workspace-fs-changed", (event) => {
       const target = agentPreviewTarget(event.payload.paths, sessionPlaces(rootPath));
       if (!target) return;
-      const store = useAgentPreviewStore.getState();
-      store.note(target.sessionId, target.path);
-      if (!store.dismissed.includes(target.path)) openAgentPreview(rootPath, target.path, false);
+      settle.fileChanged(event.payload.root, () => {
+        const store = useAgentPreviewStore.getState();
+        store.note(target.sessionId, target.path);
+        if (!store.dismissed.includes(target.path)) openAgentPreview(rootPath, target.path, false);
+      });
     }).then((stop) => {
       if (disposed) void unlistenQuietly(stop);
       else unlisten = stop;
+    });
+    void listen<{ root: string }>("workspace-git-changed", (event) => {
+      settle.gitChanged(event.payload.root);
+    }).then((stop) => {
+      if (disposed) void unlistenQuietly(stop);
+      else unlistenGit = stop;
     });
 
     // A preview pane that goes away was closed by the user: its file stops opening by itself.
@@ -80,8 +94,10 @@ export function useAgentFilePreview(rootPath: string | null): void {
 
     return () => {
       disposed = true;
+      settle.dispose();
       unsubscribe();
       void unlistenQuietly(unlisten);
+      void unlistenQuietly(unlistenGit);
     };
   }, [rootPath]);
 }
