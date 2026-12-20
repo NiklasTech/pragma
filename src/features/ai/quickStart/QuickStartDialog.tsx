@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { CaretDown, FolderSimple, GitBranch, TerminalWindow } from "@phosphor-icons/react";
+import {
+  CaretDown,
+  FolderSimple,
+  GitBranch,
+  SquaresFour,
+  TerminalWindow,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 import { AgentMark } from "@/shared/components/ui/agent-mark";
@@ -32,6 +38,7 @@ import { useSettingsStore, type AgentView } from "@/shared/stores/settings";
 import { findSpaceByFolder } from "@/shared/stores/spaces/model";
 
 import { resolveAgentView, supportsAgentView } from "../panes/agentView";
+import { presetStartCounts } from "../panes/layoutPresets";
 import { useLayoutTemplates } from "../panes/projectTemplates";
 import { AgentViewChoice } from "./AgentViewChoice";
 import { LayoutDiagram } from "./LayoutDiagram";
@@ -142,6 +149,9 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
   const isMac = getIsMac();
 
   const several = agent.kind === "cli" && agentManifest !== undefined && count !== "1";
+
+  const starts = presetStartCounts(layout.node);
+  const apart = several || starts.agents > 1;
 
   const start = () => {
     onDone();
@@ -312,6 +322,17 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 <span className="truncate">{item.name}</span>
               </Button>
             ))}
+            <Button
+              variant="ghost"
+              onClick={() => {
+                onDone();
+                useOverlayStore.getState().open("layouts");
+              }}
+              className="h-auto min-h-20 flex-col gap-2 rounded-[10px] border border-dashed border-border p-2 text-ui-xs font-normal text-fg-muted"
+            >
+              <SquaresFour size={16} aria-hidden="true" />
+              Build a layout…
+            </Button>
           </div>
         </section>
 
@@ -392,6 +413,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                   <>
                     <span className="text-fg-subtle">{spaceName} / </span>
                     <span className="text-fg-default">pragma/{slug ? `${slug}-…` : "…"}</span>
+                    {apart && <span className="text-fg-subtle">, one per agent</span>}
                   </>
                 ) : (
                   `${folderName(rootPath)}, the folder itself`
@@ -399,6 +421,13 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
               </span>
             </span>
           </div>
+          {inWorktree && !several && starts.agents > 0 && starts.shells > 0 && (
+            <p className="text-ui-xs text-fg-subtle">
+              {apart
+                ? "Every agent works in its own worktree, the terminals stay in this folder."
+                : "The agent and the terminals share the worktree."}
+            </p>
+          )}
         </section>
       </div>
 

@@ -204,7 +204,7 @@ export function SpaceTabs() {
               variant="ghost"
               size="icon-sm"
               aria-label="New tab"
-              title="New tab"
+              title="New tab or layout"
               className={cn("text-fg-subtle", !strip.overflowing && "-ml-1")}
             >
               <Plus size={ICON_SIZE.sm} />

@@ -122,6 +122,20 @@ export function presetPaneCount(node: PresetNode): number {
     : node.children.reduce((total, child) => total + presetPaneCount(child), 0);
 }
 
+/** How many panes of the layout start a coding CLI, and how many a shell. */
+export function presetStartCounts(node: PresetNode): { agents: number; shells: number } {
+  if (node.type === "pane") {
+    return { agents: node.start === "cli" ? 1 : 0, shells: node.start === "shell" ? 1 : 0 };
+  }
+  return node.children.map(presetStartCounts).reduce(
+    (total, count) => ({
+      agents: total.agents + count.agents,
+      shells: total.shells + count.shells,
+    }),
+    { agents: 0, shells: 0 },
+  );
+}
+
 function leafFor(pane: PresetPane): Leaf {
   return pane.start === "live" || pane.start === "browser" ? createBrowserLeaf() : createLeaf(null);
 }

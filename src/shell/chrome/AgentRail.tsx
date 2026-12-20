@@ -139,7 +139,7 @@ export function AgentRail() {
       />
       <IconButton
         icon={Plus}
-        label="New"
+        label="New task"
         shortcut={newShortcut ? formatShortcut(newShortcut, getIsMac()) : undefined}
         onClick={() => openOverlay("quickStart")}
       />

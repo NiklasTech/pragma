@@ -25,11 +25,13 @@ import {
 import { replaceLeaf, createPreviewLeaf } from "./operations";
 import { useAgentsPanesStore } from "./store";
 
+export type PaneEnvironment = Pick<StartSessionRequest, "environment" | "sameEnvironmentAs">;
+
 export interface OpenLayoutOptions {
   /** The tab's title; defaults to the preset's name. */
   tabName?: string;
-  /** Where the shells and CLIs run; unset follows the project setting. */
-  environment?: Pick<StartSessionRequest, "environment" | "sameEnvironmentAs">;
+  /** Where a shell or CLI runs; unset follows the project setting. */
+  environmentOf?: (pane: ShellPane | CliPane) => PaneEnvironment | Promise<PaneEnvironment>;
   /** Given to every coding CLI of the layout once it is ready. */
   task?: string;
 }
@@ -87,11 +89,15 @@ export async function openLayoutPreset(
   const task = options.task?.trim();
   const chatTasks: ChatTask[] = [];
 
+  // Panes of other repositories stay out of this one's worktrees.
+  const environmentOf = (pane: ShellPane | CliPane, home: string) =>
+    home === rootPath ? options.environmentOf?.(pane) : undefined;
+
   const startShell = async (leafId: string, pane: ShellPane) => {
     const home = pane.rootPath ?? rootPath;
     const session = await createShellSession(home, {
       activate: false,
-      environment: home === rootPath ? options.environment : undefined,
+      environment: await environmentOf(pane, home),
       title: pane.name,
     });
     panes.assignSession(rootPath, leafId, session.id, home);
@@ -107,7 +113,7 @@ export async function openLayoutPreset(
     const view = resolveAgentView(manifest, pane.view ?? "terminal");
     const session = await createAgentSession(home, manifest, view, {
       activate: false,
-      environment: home === rootPath ? options.environment : undefined,
+      environment: await environmentOf(pane, home),
       accountDir: pane.cliAccountDir,
       // A CLI started for a task is named after it, as its tab is.
       title: pane.name ?? (task ? options.tabName : undefined),

@@ -16,6 +16,7 @@ export function NewTaskButton() {
     <Button
       variant="ghost"
       aria-label="new"
+      title="New task, agent or layout"
       onClick={() => openOverlay("quickStart")}
       className="px-2.25 text-ui-xs font-normal text-fg-default"
     >
