@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-25T23:57:34.561Z",
-  "total": 99,
+  "generatedAt": "2026-12-20T01:01:09.614Z",
+  "total": 108,
   "entries": [
     {
       "name": "@emmetio/codemirror6-plugin",
@@ -10,17 +10,31 @@
       "source": "npm"
     },
     {
+      "name": "@streamdown/math",
+      "version": "1.1.0",
+      "license": "Apache-2.0",
+      "url": "https://www.npmjs.com/package/@streamdown/math/v/1.1.0",
+      "source": "npm"
+    },
+    {
+      "name": "@streamdown/mermaid",
+      "version": "1.0.6",
+      "license": "Apache-2.0",
+      "url": "https://www.npmjs.com/package/@streamdown/mermaid/v/1.0.6",
+      "source": "npm"
+    },
+    {
       "name": "@types/node",
-      "version": "26.6.6",
+      "version": "26.6.12",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/@types/node/v/26.6.6",
+      "url": "https://www.npmjs.com/package/@types/node/v/26.6.12",
       "source": "npm"
     },
     {
       "name": "@types/react",
-      "version": "19.3.0",
+      "version": "19.3.3",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/@types/react/v/19.3.0",
+      "url": "https://www.npmjs.com/package/@types/react/v/19.3.3",
       "source": "npm"
     },
     {
@@ -32,9 +46,9 @@
     },
     {
       "name": "@vitejs/plugin-react",
-      "version": "6.3.0",
+      "version": "6.3.1",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/@vitejs/plugin-react/v/6.3.0",
+      "url": "https://www.npmjs.com/package/@vitejs/plugin-react/v/6.3.1",
       "source": "npm"
     },
     {
@@ -46,9 +60,9 @@
     },
     {
       "name": "ai",
-      "version": "7.0.178",
+      "version": "7.1.4",
       "license": "Apache-2.0",
-      "url": "https://www.npmjs.com/package/ai/v/7.0.178",
+      "url": "https://www.npmjs.com/package/ai/v/7.1.4",
       "source": "npm"
     },
     {
@@ -95,9 +109,9 @@
     },
     {
       "name": "bollard",
-      "version": "0.21.1",
+      "version": "0.22.0",
       "license": "Apache-2.0",
-      "url": "https://crates.io/crates/bollard/0.21.1",
+      "url": "https://crates.io/crates/bollard/0.22.0",
       "source": "rust"
     },
     {
@@ -116,9 +130,9 @@
     },
     {
       "name": "chrono",
-      "version": "0.4.45",
+      "version": "0.4.46",
       "license": "MIT OR Apache-2.0",
-      "url": "https://crates.io/crates/chrono/0.4.45",
+      "url": "https://crates.io/crates/chrono/0.4.46",
       "source": "rust"
     },
     {
@@ -155,6 +169,13 @@
       "license": "MIT",
       "url": "https://www.npmjs.com/package/codemirror-lang-zig/v/0.1.0",
       "source": "npm"
+    },
+    {
+      "name": "csv",
+      "version": "1.4.0",
+      "license": "Unlicense/MIT",
+      "url": "https://crates.io/crates/csv/1.4.0",
+      "source": "rust"
     },
     {
       "name": "diffy",
@@ -199,6 +220,20 @@
       "source": "rust"
     },
     {
+      "name": "gemoji",
+      "version": "8.1.0",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/gemoji/v/8.1.0",
+      "source": "npm"
+    },
+    {
+      "name": "github-markdown-css",
+      "version": "5.9.0",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/github-markdown-css/v/5.9.0",
+      "source": "npm"
+    },
+    {
       "name": "hex",
       "version": "0.4.3",
       "license": "MIT OR Apache-2.0",
@@ -207,10 +242,17 @@
     },
     {
       "name": "ignore",
-      "version": "0.4.34",
+      "version": "0.4.35",
       "license": "Unlicense OR MIT",
-      "url": "https://crates.io/crates/ignore/0.4.34",
+      "url": "https://crates.io/crates/ignore/0.4.35",
       "source": "rust"
+    },
+    {
+      "name": "katex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "url": "https://www.npmjs.com/package/katex/v/0.19.1",
+      "source": "npm"
     },
     {
       "name": "keyring",
@@ -242,16 +284,16 @@
     },
     {
       "name": "material-icon-theme",
-      "version": "5.40.0",
+      "version": "5.41.0",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/material-icon-theme/v/5.40.0",
+      "url": "https://www.npmjs.com/package/material-icon-theme/v/5.41.0",
       "source": "npm"
     },
     {
       "name": "notify",
-      "version": "8.2.2",
+      "version": "9.0.0",
       "license": "CC0-1.0",
-      "url": "https://crates.io/crates/notify/8.2.2",
+      "url": "https://crates.io/crates/notify/9.0.0",
       "source": "rust"
     },
     {
@@ -318,6 +360,13 @@
       "source": "rust"
     },
     {
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "license": "MIT OR Apache-2.0",
+      "url": "https://crates.io/crates/percent-encoding/2.3.2",
+      "source": "rust"
+    },
+    {
       "name": "Phosphor Icons",
       "version": "multiple",
       "license": "MIT",
@@ -329,6 +378,13 @@
       "version": "0.9.0",
       "license": "MIT",
       "url": "https://crates.io/crates/portable-pty/0.9.0",
+      "source": "rust"
+    },
+    {
+      "name": "qrcode",
+      "version": "0.15.0",
+      "license": "MIT OR Apache-2.0",
+      "url": "https://crates.io/crates/qrcode/0.15.0",
       "source": "rust"
     },
     {
@@ -347,9 +403,9 @@
     },
     {
       "name": "react-resizable-panels",
-      "version": "4.24.1",
+      "version": "4.27.2",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/react-resizable-panels/v/4.24.1",
+      "url": "https://www.npmjs.com/package/react-resizable-panels/v/4.27.2",
       "source": "npm"
     },
     {
@@ -375,16 +431,16 @@
     },
     {
       "name": "serde",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "license": "MIT OR Apache-2.0",
-      "url": "https://crates.io/crates/serde/1.0.229",
+      "url": "https://crates.io/crates/serde/1.0.230",
       "source": "rust"
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "license": "MIT OR Apache-2.0",
-      "url": "https://crates.io/crates/serde_json/1.0.154",
+      "url": "https://crates.io/crates/serde_json/1.0.157",
       "source": "rust"
     },
     {
@@ -396,9 +452,9 @@
     },
     {
       "name": "sha2",
-      "version": "0.11.1",
+      "version": "0.11.3",
       "license": "MIT OR Apache-2.0",
-      "url": "https://crates.io/crates/sha2/0.11.1",
+      "url": "https://crates.io/crates/sha2/0.11.3",
       "source": "rust"
     },
     {
@@ -430,17 +486,24 @@
       "source": "npm"
     },
     {
+      "name": "sqlx",
+      "version": "0.9.1",
+      "license": "MIT OR Apache-2.0",
+      "url": "https://crates.io/crates/sqlx/0.9.1",
+      "source": "rust"
+    },
+    {
       "name": "streamdown",
-      "version": "2.8.0",
+      "version": "2.8.2",
       "license": "Apache-2.0",
-      "url": "https://www.npmjs.com/package/streamdown/v/2.8.0",
+      "url": "https://www.npmjs.com/package/streamdown/v/2.8.2",
       "source": "npm"
     },
     {
       "name": "sysinfo",
-      "version": "0.40.4",
+      "version": "0.40.5",
       "license": "MIT",
-      "url": "https://crates.io/crates/sysinfo/0.40.4",
+      "url": "https://crates.io/crates/sysinfo/0.40.5",
       "source": "rust"
     },
     {
@@ -452,9 +515,9 @@
     },
     {
       "name": "tailwind-merge",
-      "version": "3.7.1",
+      "version": "3.7.3",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/tailwind-merge/v/3.7.1",
+      "url": "https://www.npmjs.com/package/tailwind-merge/v/3.7.3",
       "source": "npm"
     },
     {
@@ -473,9 +536,9 @@
     },
     {
       "name": "tar",
-      "version": "0.4.46",
+      "version": "0.4.47",
       "license": "MIT OR Apache-2.0",
-      "url": "https://crates.io/crates/tar/0.4.46",
+      "url": "https://crates.io/crates/tar/0.4.47",
       "source": "rust"
     },
     {
@@ -564,9 +627,9 @@
     },
     {
       "name": "tokio",
-      "version": "1.54.1",
+      "version": "1.54.2",
       "license": "MIT",
-      "url": "https://crates.io/crates/tokio/1.54.1",
+      "url": "https://crates.io/crates/tokio/1.54.2",
       "source": "rust"
     },
     {
@@ -592,9 +655,9 @@
     },
     {
       "name": "toml_edit",
-      "version": "0.25.19+spec-1.1.0",
+      "version": "0.25.21+spec-1.1.0",
       "license": "MIT OR Apache-2.0",
-      "url": "https://crates.io/crates/toml_edit/0.25.19+spec-1.1.0",
+      "url": "https://crates.io/crates/toml_edit/0.25.21+spec-1.1.0",
       "source": "rust"
     },
     {
@@ -683,9 +746,9 @@
     },
     {
       "name": "zip",
-      "version": "9.8.1",
+      "version": "9.9.0",
       "license": "MIT",
-      "url": "https://crates.io/crates/zip/9.8.1",
+      "url": "https://crates.io/crates/zip/9.9.0",
       "source": "rust"
     },
     {

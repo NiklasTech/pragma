@@ -1,6 +1,6 @@
 {
   "name": "pragma",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "private": true,
   "author": "NiklasTech <info@nh-webdev.de>",
   "type": "module",
