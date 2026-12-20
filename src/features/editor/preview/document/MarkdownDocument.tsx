@@ -12,6 +12,7 @@ import { mathFencesToBlocks } from "./markdown/extensions";
 import { rehypeFrontMatter, splitFrontMatter } from "./markdown/frontMatter";
 import { visitElements, type HastNode } from "./markdown/hast";
 import { rehypeHeadingAnchors } from "./markdown/headingIds";
+import { rehypePictures } from "./markdown/pictures";
 import { rehypeSourceLines } from "./markdown/sourceLines";
 import { useGithubStyles } from "./markdown/useGithubStyles";
 import { usePreviewPlugins } from "./markdown/usePreviewPlugins";
@@ -77,6 +78,7 @@ export const MarkdownDocument = memo(function MarkdownDocument({
     () => [
       ...Object.values(sanitizers),
       resolveRelativeUrls(documentUrl),
+      [rehypePictures, { documentUrl, mode: resolvedMode }],
       rehypeGithubAlerts,
       rehypeHeadingAnchors,
       rehypeTaskLists,
@@ -85,7 +87,7 @@ export const MarkdownDocument = memo(function MarkdownDocument({
       [rehypeSourceLines, { offset: lineOffset }],
       [rehypeFrontMatter, { frontMatter }],
     ],
-    [documentUrl, emoji, frontMatter, lineOffset],
+    [documentUrl, emoji, frontMatter, lineOffset, resolvedMode],
   );
   const mermaid = useMemo(
     () => ({ config: { theme: resolvedMode === "dark" ? "dark" : "default" } as const }),
