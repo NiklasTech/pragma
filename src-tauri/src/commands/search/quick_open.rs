@@ -152,6 +152,11 @@ fn score(entry: &Entry, query: &str) -> Option<f64> {
     Some(1_000.0 - (end - start) as f64 - path_len / 10.0)
 }
 
+/// How many folders a file sits in, below the open folder.
+fn depth(entry: &Entry) -> usize {
+    entry.path_key.matches('/').count()
+}
+
 /// The best files for the query, ignoring case and spaces; an empty query keeps the listing order.
 fn rank(index: &[Entry], raw_query: &str, limit: usize) -> Vec<String> {
     let query: String = raw_query
@@ -175,10 +180,11 @@ fn rank(index: &[Entry], raw_query: &str, limit: usize) -> Vec<String> {
         .enumerate()
         .filter_map(|(position, entry)| score(entry, &query).map(|score| (score, position)))
         .collect();
-    // Equal scores keep the listing order.
+    // Equal scores put the file nearest to the open folder first, then keep the listing order.
     let order = |a: &(f64, usize), b: &(f64, usize)| {
         b.0.partial_cmp(&a.0)
             .unwrap_or(Ordering::Equal)
+            .then_with(|| depth(&index[a.1]).cmp(&depth(&index[b.1])))
             .then(a.1.cmp(&b.1))
     };
     if matches.len() > limit {
@@ -281,9 +287,15 @@ mod tests {
         let mut paths: Vec<&str> = many.iter().map(String::as_str).collect();
         paths.push("file.ts");
         let found = rank(&index_of(&paths), "file.ts", 3);
+        assert_eq!(found, vec!["file.ts", "dir00/file.ts", "dir01/file.ts"]);
+    }
+
+    #[test]
+    fn puts_the_file_nearest_to_the_folder_first_among_equal_names() {
+        let entries = index_of(&["branding/README.md", "docs/assets/README.md", "README.md"]);
         assert_eq!(
-            found,
-            vec!["dir00/file.ts", "dir01/file.ts", "dir02/file.ts"]
+            rank(&entries, "readme.md", 10),
+            vec!["README.md", "branding/README.md", "docs/assets/README.md"]
         );
     }
 

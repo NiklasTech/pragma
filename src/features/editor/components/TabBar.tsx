@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 import { FolderSimple, GitCommit, GitDiff, SquareSplitHorizontal, X } from "@phosphor-icons/react";
 import { getFileIconPath } from "@/shared/lib/file-icons";
 import { useEditorStore } from "@/shared/stores/editor";
@@ -11,6 +11,8 @@ import { useFileHistoryDialog } from "@/features/sidebar/lib/gitDialogs";
 import { cn } from "@/shared/lib/utils";
 import { handleTabListKeyDown } from "@/shared/lib/tabListKeys";
 import { otherTabRepository } from "@/features/editor/tabRepository";
+import { tabFolders } from "@/features/editor/tabLabels";
+import { useConnectionsStore } from "@/features/database/connections";
 import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
 import { useLayoutStore } from "@/shell/layout/store";
@@ -44,6 +46,8 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
   const reorderTabs = useEditorStore((s) => s.reorderTabs);
   const repositories = useOpenRepositoriesStore((s) => s.paths);
   const activeRoot = useFileExplorerStore((s) => s.rootPath);
+  const connections = useConnectionsStore((s) => s.connections);
+  const folders = useMemo(() => tabFolders(tabs), [tabs]);
   const filesOpen = useLayoutStore(
     (s) => !s.sidebar.collapsed && s.sidebar.position !== "hidden" && s.sidebar.tab === "explorer",
   );
@@ -135,7 +139,12 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
           const isDropTarget = dragOverIndex === index;
           const fileIconPath =
             tab.kind === "file" || tab.kind === "preview" ? getFileIconPath(tab.name) : null;
-          const repository = otherTabRepository(tab.path, repositories, activeRoot);
+          const ownerPath =
+            tab.kind === "database"
+              ? (connections.find((item) => item.id === tab.connectionId)?.rootPath ?? "")
+              : tab.path;
+          const repository = otherTabRepository(ownerPath, repositories, activeRoot);
+          const folder = folders.get(tab.id);
 
           const handleActivate = () => {
             if (panelId) {
@@ -174,7 +183,7 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
                 tabIndex={isTabStop ? 0 : -1}
                 data-active={isActive}
                 className={cn(
-                  "pragma-pill-tab group/tab relative max-w-[220px] cursor-pointer",
+                  "pragma-pill-tab group/tab relative max-w-[260px] shrink-0 cursor-pointer",
                   isDropTarget && draggedIndex !== index && "bg-accent-subtle",
                 )}
               >
@@ -188,7 +197,12 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
                   <img src={fileIconPath ?? undefined} alt="" className="size-3.5 shrink-0" />
                 )}
                 {repository && <RepositoryColorDot path={repository} className="size-1.5" />}
-                <span className="min-w-0 flex-1 truncate font-mono text-ui-xs">{tab.name}</span>
+                <span className="min-w-0 truncate font-mono text-ui-xs">{tab.name}</span>
+                {folder && (
+                  <span className="min-w-0 shrink-[4] truncate text-ui-2xs text-fg-subtle">
+                    {folder}
+                  </span>
+                )}
                 {tab.kind === "file" && tab.isModified && (
                   <span className="size-1.5 shrink-0 rounded-full bg-fg-muted group-hover/tab:hidden" />
                 )}
@@ -198,7 +212,9 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
                   onClick={handleCloseTab(tab.id)}
                   className={cn(
                     "size-4 text-fg-subtle",
-                    isActive ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100",
+                    isActive
+                      ? "opacity-100"
+                      : "absolute right-1 bg-bg-hover opacity-0 group-hover/tab:opacity-100",
                     tab.kind === "file" && tab.isModified && "hidden group-hover/tab:block",
                   )}
                   aria-label={`Close ${tab.name}`}
