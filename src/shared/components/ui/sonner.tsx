@@ -2,12 +2,14 @@
 
 import * as React from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { useTheme } from "@/theme";
 import { CheckCircle, Info, Warning, XCircle, Spinner } from "@phosphor-icons/react";
 
 function Toaster({ ...props }: ToasterProps) {
+  const { resolvedMode } = useTheme();
   return (
     <Sonner
-      theme="dark"
+      theme={resolvedMode}
       className="toaster group"
       icons={{
         success: <CheckCircle className="size-4 text-status-success" />,
@@ -27,6 +29,7 @@ function Toaster({ ...props }: ToasterProps) {
       toastOptions={{
         classNames: {
           toast: "cn-toast text-ui-base! shadow-[var(--shadow-md)]!",
+          description: "text-fg-muted!",
         },
       }}
       {...props}

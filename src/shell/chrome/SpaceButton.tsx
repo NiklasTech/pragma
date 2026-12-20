@@ -3,8 +3,8 @@ import { CaretDown } from "@phosphor-icons/react";
 import { PragmaMark } from "@/shared/components/PragmaMark";
 import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
 import { Button } from "@/shared/components/ui/button";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
+import { useFolderLabel } from "@/shared/stores/folderStates";
 import { useGitStore } from "@/shared/stores/git";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayStore } from "@/shared/stores/overlays";
@@ -15,7 +15,7 @@ export function SpaceButton() {
   const activeRepository = useOpenRepositoriesStore((s) => s.activePath);
   const branch = useGitStore((s) => s.snapshot?.repo.branch ?? null);
   const toggle = useOverlayStore((s) => s.toggle);
-  const workspaceName = getWorkspaceName(rootPath);
+  const { name: workspaceName } = useFolderLabel(rootPath);
 
   return (
     <Button

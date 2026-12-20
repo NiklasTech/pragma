@@ -1,7 +1,9 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { CaretDown, FolderOpen, FolderPlus, Robot, X } from "@phosphor-icons/react";
+import { CaretDown, FolderOpen, FolderPlus, Robot, Warning, X } from "@phosphor-icons/react";
+import { toast } from "sonner";
 
 import { useSessionActivity } from "@/features/ai/notifications/useSessionActivity";
+import { FolderName } from "@/shared/components/FolderName";
 import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
 import { ActionContextMenu } from "@/shared/components/ui/action-menu";
 import { Button } from "@/shared/components/ui/button";
@@ -23,6 +25,8 @@ import { formatShortcut, getIsMac, REPOSITORY_SELECT_SHORTCUTS } from "@/shared/
 import { cn } from "@/shared/lib/utils";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useAIStore } from "@/shared/stores/ai";
+import { useFolderLabel, useFolderStates, useFolderStatesSync } from "@/shared/stores/folderStates";
+import { useGitStore } from "@/shared/stores/git";
 import { findRepository, useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { primaryFolder, type Space } from "@/shared/stores/spaces/model";
@@ -46,6 +50,19 @@ function subscribeToWidth(listener: () => void): () => void {
   return () => query.removeEventListener("change", listener);
 }
 
+/** Switches to a repository; one whose folder is gone offers to leave the bar instead. */
+function openRepository(path: string, missing: boolean, remove: () => void): void {
+  if (!missing) {
+    void selectRootFolder(path);
+    return;
+  }
+  toast.error("This folder no longer exists", {
+    id: `missing-folder:${path}`,
+    description: path,
+    action: { label: "Remove from the bar", onClick: remove },
+  });
+}
+
 function RepositoryChip({ space, index }: { space: Space; index: number }) {
   const path = primaryFolder(space);
   const sessions = useAIStore((state) => state.chatSessions);
@@ -56,17 +73,25 @@ function RepositoryChip({ space, index }: { space: Space; index: number }) {
   const shortcut = binding ? ` (${formatShortcut(binding, getIsMac())})` : "";
   const state = spaceState(space, sessions, activity);
   const close = () => void closeRepository(path);
+  const { name, detail } = useFolderLabel(path);
+  const label = detail ? `${name}, ${detail}` : name;
+  const missing = useFolderStates((store) => store.states[path]?.missing ?? false);
+  const open = () => openRepository(path, missing, close);
 
   return (
     <ActionContextMenu
       menu={() => ({
-        head: space.name,
+        head: missing ? `${label}: folder not found` : label,
         tone: "idle",
         groups: [
           {
             items: [
-              { key: "o", label: "switch to it", onSelect: () => void selectRootFolder(path) },
-              { key: "x", label: "close repository", onSelect: close },
+              ...(missing ? [] : [{ key: "o", label: "switch to it", onSelect: open }]),
+              {
+                key: "x",
+                label: missing ? "remove from the bar" : "close repository",
+                onSelect: close,
+              },
             ],
           },
         ],
@@ -75,14 +100,26 @@ function RepositoryChip({ space, index }: { space: Space; index: number }) {
       <Button
         variant="ghost"
         size="sm"
-        aria-label={`Switch to ${space.name}${state === "idle" ? "" : `, ${AGENT_STATE_LABELS[state].toLowerCase()}`}`}
-        title={`${path}${shortcut}`}
-        onClick={() => void selectRootFolder(path)}
+        aria-label={
+          missing
+            ? `${label}, folder not found`
+            : `Switch to ${label}${state === "idle" ? "" : `, ${AGENT_STATE_LABELS[state].toLowerCase()}`}`
+        }
+        title={missing ? `Folder not found: ${path}` : `${path}${shortcut}`}
+        onClick={open}
         {...middleClickToClose(close)}
-        className="max-w-36 shrink-0 gap-1.5 px-2 text-ui-xs font-normal text-fg-muted hover:text-fg-default"
+        className={cn(
+          "shrink-0 gap-1.5 px-2 text-ui-xs font-normal text-fg-muted hover:text-fg-default",
+          detail ? "max-w-52" : "max-w-36",
+          missing && "text-fg-subtle",
+        )}
       >
-        <RepositoryColorDot path={path} />
-        <span className="min-w-0 truncate">{space.name}</span>
+        {missing ? (
+          <Warning size={ICON_SIZE.sm} className="shrink-0 text-status-warning" />
+        ) : (
+          <RepositoryColorDot path={path} />
+        )}
+        <FolderName path={path} />
         {state !== "idle" && (
           <span
             aria-hidden="true"
@@ -148,6 +185,7 @@ function AddRepositoryMenu() {
 /** Repositories that do not fit into the bar. */
 function MoreRepositoriesMenu({ spaces }: { spaces: Space[] }) {
   const closeRepository = useCloseRepository();
+  const states = useFolderStates((store) => store.states);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -164,27 +202,36 @@ function MoreRepositoriesMenu({ spaces }: { spaces: Space[] }) {
         }
       />
       <DropdownMenuContent align="start" className="w-60">
-        {spaces.map((space) => (
-          <DropdownMenuItem
-            key={space.id}
-            title={primaryFolder(space)}
-            className="group"
-            onClick={() => void selectRootFolder(primaryFolder(space))}
-          >
-            <RepositoryColorDot path={primaryFolder(space)} />
-            <span className="min-w-0 flex-1 truncate">{space.name}</span>
-            <IconButton
-              icon={X}
-              size="sm"
-              label={`Close ${space.name}`}
-              className="size-5 text-fg-subtle opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
-              onClick={(event) => {
-                event.stopPropagation();
-                void closeRepository(primaryFolder(space));
-              }}
-            />
-          </DropdownMenuItem>
-        ))}
+        {spaces.map((space) => {
+          const path = primaryFolder(space);
+          const missing = states[path]?.missing ?? false;
+          const close = () => void closeRepository(path);
+          return (
+            <DropdownMenuItem
+              key={space.id}
+              title={missing ? `Folder not found: ${path}` : path}
+              className="group"
+              onClick={() => openRepository(path, missing, close)}
+            >
+              {missing ? (
+                <Warning size={ICON_SIZE.sm} className="text-status-warning" />
+              ) : (
+                <RepositoryColorDot path={path} />
+              )}
+              <FolderName path={path} />
+              <IconButton
+                icon={X}
+                size="sm"
+                label={`Close ${space.name}`}
+                className="ml-auto size-5 text-fg-subtle opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  close();
+                }}
+              />
+            </DropdownMenuItem>
+          );
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -194,6 +241,11 @@ function MoreRepositoriesMenu({ spaces }: { spaces: Space[] }) {
 export function RepositoryBar() {
   const spaces = useOpenRepositoriesStore((state) => state.spaces);
   const activeSpaceId = useOpenRepositoriesStore((state) => state.activeSpaceId);
+  const paths = useOpenRepositoriesStore((state) => state.paths);
+  useFolderStatesSync(
+    paths,
+    useGitStore((state) => state.snapshot?.repo.branch ?? null),
+  );
   const wide = useSyncExternalStore(subscribeToWidth, isWide);
   const { shown, more } = splitRepositories(
     spaces,

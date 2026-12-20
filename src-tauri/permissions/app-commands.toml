@@ -150,6 +150,7 @@ permissions = [
   "allow-extension-workspace-read-file",
   "allow-extension-workspace-write-file",
   "allow-fetch-url-text",
+  "allow-folder-states",
   "allow-gemini-session-exists",
   "allow-get-cli-project-path",
   "allow-get-onboarding-completed",

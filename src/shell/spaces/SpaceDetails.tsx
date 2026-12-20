@@ -1,6 +1,7 @@
 import { FloppyDisk, GitBranch, GitPullRequest, SquareHalf } from "@phosphor-icons/react";
 
 import { AgentMark } from "@/shared/components/ui/agent-mark";
+import { FolderName } from "@/shared/components/FolderName";
 import { Button } from "@/shared/components/ui/button";
 import { Chip } from "@/shared/components/ui/chip";
 import { StatusDot } from "@/shared/components/ui/status-dot";
@@ -48,8 +49,8 @@ export function SpaceDetails({ space, active, onOpen, onDone }: SpaceDetailsProp
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
       <div className="flex flex-col gap-0.5">
-        <span className="text-ui-lg font-semibold tracking-tight text-fg-default">
-          {space.name}
+        <span className="flex min-w-0 items-baseline gap-2 text-ui-lg font-semibold tracking-tight text-fg-default">
+          <FolderName path={folder} />
         </span>
         <span className="truncate font-mono text-ui-2xs text-fg-subtle" title={folder}>
           {folder}

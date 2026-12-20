@@ -148,6 +148,7 @@ const COMMANDS: &[&str] = &[
     "extension_workspace_read_file",
     "extension_workspace_write_file",
     "fetch_url_text",
+    "folder_states",
     "gemini_session_exists",
     "get_cli_project_path",
     "get_onboarding_completed",

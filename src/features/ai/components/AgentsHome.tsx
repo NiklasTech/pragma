@@ -11,11 +11,11 @@ import { SegmentedControl } from "@/shared/components/ui/segmented-control";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { formatShortcut, getIsMac } from "@/shared/lib/shortcuts";
 import { cn } from "@/shared/lib/utils";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useAIStore } from "@/shared/stores/ai";
 import { useCliAccountsStore } from "@/shared/stores/ai/cliAccounts";
 import { refreshCLIStatuses } from "@/shared/stores/ai/cliRefresh";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
+import { useFolderLabel } from "@/shared/stores/folderStates";
 import { useGitStore } from "@/shared/stores/git";
 import { useOverlayStore } from "@/shared/stores/overlays";
 import { useSettingsStore, type AgentView } from "@/shared/stores/settings";
@@ -124,7 +124,7 @@ export function AgentsHome() {
   const taskAgents = assignTasks(tasks.length, pool, assigned);
   // One task per line, each to its own agent; without a task every picked agent opens empty.
   const total = tasks.length > 1 ? tasks.length : tasks.length === 0 ? pool.length : 1;
-  const name = getWorkspaceName(rootPath);
+  const name = useFolderLabel(rootPath).name;
   const several = !pragma && total > 1;
   // Agents started together would edit the same files, so each gets a worktree unless the project says otherwise.
   const { groupMode, label: where } = startPlacement({

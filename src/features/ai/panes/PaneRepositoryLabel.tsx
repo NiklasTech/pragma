@@ -2,7 +2,7 @@
 
 import { FolderSimple } from "@phosphor-icons/react";
 
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { FolderName } from "@/shared/components/FolderName";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
 
@@ -18,7 +18,7 @@ export function PaneRepositoryLabel({ rootPath }: { rootPath: string | null }) {
     >
       <FolderSimple size={11} className="shrink-0" />
       <RepositoryColorDot path={rootPath} className="size-1.5" />
-      <span className="truncate">{getWorkspaceName(rootPath)}</span>
+      <FolderName path={rootPath} />
     </span>
   );
 }

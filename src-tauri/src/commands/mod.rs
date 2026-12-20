@@ -19,6 +19,7 @@ pub mod docker_endpoint;
 pub mod docker_logs;
 pub mod docker_resources;
 pub mod docker_runtimes;
+pub mod folder_states;
 pub mod gemini_resume;
 pub mod image_files;
 pub mod perf;
