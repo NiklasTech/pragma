@@ -83,7 +83,14 @@ fn commands_of(root: &Path, dir: &Path) -> Vec<RunConfig> {
             } else {
                 format!("{place}: {}", config.name)
             },
-            cwd: Some(resolve_cwd(config.cwd.as_deref(), &folder)),
+            // One spelling per folder, also where `/` and `\` both separate.
+            cwd: Some(
+                Path::new(&resolve_cwd(config.cwd.as_deref(), &folder))
+                    .components()
+                    .collect::<PathBuf>()
+                    .to_string_lossy()
+                    .into_owned(),
+            ),
             ..config
         })
         .collect()
