@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Terminal as TerminalIcon, Plus } from "@phosphor-icons/react";
+import { Browser, Terminal as TerminalIcon, Plus } from "@phosphor-icons/react";
 
 import { useTerminalStore } from "@/shared/stores/terminal";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
@@ -9,11 +9,14 @@ import { findPanelByKind } from "@/shell/layout/tree/operations";
 import { resolvePanelActiveSessionId } from "@/shared/lib/terminal-panels";
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { Button } from "@/shared/components/ui/button";
+import { IconButton } from "@/shared/components/ui/icon-button";
+import { showAddress } from "@/features/live-server/openLive";
 import { NewTerminalButton } from "./NewTerminalButton";
 import { TerminalActionsMenu } from "./TerminalActionsMenu";
 import { TerminalSession } from "./TerminalSession";
 import { RunTerminalSession } from "./RunTerminalSession";
 import { TerminalTabs } from "./TerminalTabs";
+import { useSessionAddress } from "../hooks/useSessionAddress";
 import { retainScrollbackPersistence } from "../terminalScrollback";
 
 interface TerminalProps {
@@ -40,6 +43,10 @@ export function Terminal({ panelId }: TerminalProps) {
   const activeSessionId = resolvePanelActiveSessionId(
     panelSessions.map((session) => session.id),
     panelId ? activeByPanel[panelId] : undefined,
+  );
+
+  const address = useSessionAddress(
+    panelSessions.find((session) => session.id === activeSessionId),
   );
 
   useEffect(() => retainScrollbackPersistence(), []);
@@ -102,6 +109,15 @@ export function Terminal({ panelId }: TerminalProps) {
           panelId={panelId}
         />
         <div className="flex shrink-0 items-center gap-0.5">
+          {address && (
+            <IconButton
+              icon={Browser}
+              size="sm"
+              label={`Open ${address} in the preview`}
+              className="text-fg-subtle"
+              onClick={() => showAddress(address)}
+            />
+          )}
           <NewTerminalButton onCreate={handleNewSession} />
           <TerminalActionsMenu
             sessionId={activeSessionId}

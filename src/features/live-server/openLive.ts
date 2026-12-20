@@ -8,7 +8,11 @@ import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { openPreviewPanel } from "@/shell/layout/previewPlacement";
 import { resolveUiMode, useUiModeStore } from "@/shell/mode/store";
 
-import { folderToServe, pageUrl } from "./pageUrl";
+import { offerProjectServers } from "@/features/project-servers/offer";
+import { needsOwnServer } from "@/features/project-servers/ownServer";
+import { useProjectServers } from "@/features/project-servers/store";
+
+import { folderToServe, isHtmlPath, pageUrl, parentOf } from "./pageUrl";
 import { useLiveServersStore } from "./store";
 
 /** The browser of the code view's preview panel. */
@@ -27,7 +31,7 @@ export async function servePage(
 }
 
 /** Shows an address where the user is: beside the agents, or in the code view's preview. */
-function showUrl(url: string): void {
+export function showAddress(url: string): void {
   const rootPath = useFileExplorerStore.getState().rootPath;
   const mode = resolveUiMode(useUiModeStore.getState().uiMode, rootPath !== null);
   if (mode === "agents") {
@@ -36,8 +40,19 @@ function showUrl(url: string): void {
     toast.info("All panes are in use, so the page opens in the code view.");
     useUiModeStore.getState().setUiMode("editor");
   }
+  useProjectServers.getState().show(null);
   useBrowserHistoryStore.getState().navigate(PREVIEW_LEAF, url);
   openPreviewPanel(null);
+}
+
+/** Whether the page needs the project's own server; one that cannot be read is left to the live server. */
+async function pageNeedsServer(path: string): Promise<boolean> {
+  try {
+    const { content } = await invoke<{ content: string }>("read_text_file", { path });
+    return needsOwnServer(content);
+  } catch {
+    return false;
+  }
 }
 
 export async function openWithLiveServer(
@@ -46,9 +61,13 @@ export async function openWithLiveServer(
   target: "pragma" | "browser" = "pragma",
 ): Promise<void> {
   try {
+    if (!isDirectory && isHtmlPath(path) && (await pageNeedsServer(path))) {
+      offerProjectServers({ folder: parentOf(path), page: path });
+      return;
+    }
     const url = await servePage(path, isDirectory);
     if (target === "browser") await invoke("open_external_url", { url });
-    else showUrl(url);
+    else showAddress(url);
   } catch (err) {
     toast.error(`Live server: ${errorText(err)}`);
   }

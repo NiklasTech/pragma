@@ -8,7 +8,7 @@ export function isHtmlPath(path: string): boolean {
   return HTML_FILE.test(path);
 }
 
-function parentOf(path: string): string {
+export function parentOf(path: string): string {
   return path.replace(/[\\/][^\\/]*$/, "") || "/";
 }
 

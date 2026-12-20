@@ -109,7 +109,7 @@ export function RunConfigDialog({
               value={form.command}
               aria-invalid={errors.command ? true : undefined}
               onChange={(event) => update("command", event.target.value)}
-              placeholder="npm run dev"
+              placeholder="The command that starts it"
               className="font-mono"
             />
             <FieldError message={errors.command} />
