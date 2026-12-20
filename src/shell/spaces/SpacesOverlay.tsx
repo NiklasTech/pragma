@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { FolderName } from "@/shared/components/FolderName";
 import { Button } from "@/shared/components/ui/button";
 import {
   OverlaySheet,
@@ -10,6 +11,7 @@ import { StatusDot } from "@/shared/components/ui/status-dot";
 import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
 import { cn } from "@/shared/lib/utils";
 import { useAIStore } from "@/shared/stores/ai";
+import { useFolderStates } from "@/shared/stores/folderStates";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayOpen, useOverlayStore } from "@/shared/stores/overlays";
 import { primaryFolder } from "@/shared/stores/spaces/model";
@@ -28,6 +30,7 @@ export function SpacesOverlay() {
   const activeSpaceId = useOpenRepositoriesStore((state) => state.activeSpaceId);
   const sessions = useAIStore((state) => state.chatSessions);
   const activity = useSessionActivity();
+  const folders = useFolderStates((state) => state.states);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const selected =
@@ -73,9 +76,13 @@ export function SpacesOverlay() {
                   {space.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-ui-sm font-medium">{space.name}</span>
+                  <span className="flex min-w-0 items-baseline gap-1.5 text-ui-sm font-medium">
+                    <FolderName path={primaryFolder(space)} />
+                  </span>
                   <span className="truncate text-ui-xs text-fg-subtle">
-                    {spaceSubtitle(space, count)}
+                    {folders[primaryFolder(space)]?.missing
+                      ? "folder not found"
+                      : spaceSubtitle(space, count)}
                   </span>
                 </span>
                 <StatusDot state={state} />

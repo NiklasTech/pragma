@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { FolderName } from "@/shared/components/FolderName";
 
 interface RepositoryPickerProps {
   paths: string[];
@@ -42,12 +42,14 @@ export function RepositorySelect({
     >
       <SelectTrigger aria-label="Repository" title={value} size={size} className={className}>
         <FolderSimple size={13} className="text-fg-subtle" />
-        <SelectValue>{getWorkspaceName(value)}</SelectValue>
+        <SelectValue>
+          <FolderName path={value} />
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {paths.map((path) => (
           <SelectItem key={path} value={path} title={path}>
-            {getWorkspaceName(path)}
+            <FolderName path={path} />
           </SelectItem>
         ))}
       </SelectContent>
@@ -64,14 +66,16 @@ export function RepositoryMenuPicker({ paths, value, onChange }: RepositoryPicke
           <FolderSimple size={14} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate">Repository</span>
-            <span className="truncate text-ui-2xs text-fg-subtle">{getWorkspaceName(value)}</span>
+            <span className="flex min-w-0 items-baseline gap-1 text-ui-2xs text-fg-subtle">
+              <FolderName path={value} />
+            </span>
           </span>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent className="w-64">
           <DropdownMenuRadioGroup value={value} onValueChange={(next: string) => onChange(next)}>
             {paths.map((path) => (
               <DropdownMenuRadioItem key={path} value={path} title={path}>
-                <span className="truncate">{getWorkspaceName(path)}</span>
+                <FolderName path={path} />
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
