@@ -30,7 +30,6 @@ import { BrowserPane } from "../browser/BrowserPane";
 import { ChatPanel } from "../components/ChatPanel";
 import { TerminalPane } from "../terminal/TerminalPane";
 import { FilePreviewPane } from "../preview/FilePreviewPane";
-import { useAgentFilePreview } from "../preview/useAgentFilePreview";
 import { cancelTerminal, getTerminalEntryStatus } from "../terminal/runner";
 import { purgeStaleTerminals } from "../terminal/useStaleTerminals";
 import { ChildRunView } from "../children/ChildRunView";
@@ -381,8 +380,6 @@ export function PaneTree() {
   const focusedLeafId = useAgentsPanesStore((state) => selectFocusedLeafId(state, treeKey));
   const maximizedGroupId = usePaneMaximizeStore((state) => state.maximized[rootPath] ?? null);
   const restore = usePaneMaximizeStore((state) => state.restore);
-  useAgentFilePreview(rootPath === "default" ? null : rootPath);
-
   const focusedGroupId = focusedLeafId ? (findLeafGroup(root, focusedLeafId)?.id ?? null) : null;
   const maximizedExists = maximizedGroupId !== null && findGroup(root, maximizedGroupId) !== null;
 

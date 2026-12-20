@@ -60,7 +60,6 @@ import { MAX_PANES_TITLE, type Leaf } from "./operations";
 import { PaneRepositoryLabel } from "./PaneRepositoryLabel";
 import { usePaneHeaderDrag } from "./paneDrag";
 import { useAgentMenu } from "./useAgentMenu";
-import { AgentPreviewButton } from "../preview/AgentPreviewButton";
 import { agentPaneState, terminalPaneLabel, terminalPaneState } from "./paneState";
 import type { SplitDirection } from "./split";
 import type { PaneDropZone } from "./dropZone";
@@ -291,7 +290,6 @@ export function PaneHeader({
               {stateLabel.toLowerCase()}
             </span>
           )}
-          {session && rootPath && <AgentPreviewButton sessionId={session.id} rootPath={rootPath} />}
           <CiBadge environmentId={worktree?.id} className="@max-[340px]/pane-header:hidden" />
           <PaneUsageMeter
             session={shell ? undefined : session}
