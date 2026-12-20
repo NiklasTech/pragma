@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { CaretDown, FolderOpen, Plus, Robot, X } from "@phosphor-icons/react";
+import { CaretDown, FolderOpen, FolderPlus, Robot, X } from "@phosphor-icons/react";
 
 import { useSessionActivity } from "@/features/ai/notifications/useSessionActivity";
 import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
@@ -107,7 +107,12 @@ function AddRepositoryMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <IconButton icon={Plus} size="sm" label="Open repository" className="text-fg-subtle" />
+          <IconButton
+            icon={FolderPlus}
+            size="sm"
+            label="Open repository"
+            className="text-fg-subtle"
+          />
         }
       />
       <DropdownMenuContent align="start" className="w-64">

@@ -2,6 +2,8 @@
 
 A layout describes an agents tab: which panes it has, how large they are and what each one starts. Build one under **Build a layout** (new tab menu, pane layout menu, the start page or the command palette), or save the tab you have with **Save tab as layout**. Opening a layout adds a new tab and starts every pane.
 
+From the tab menu, terminals run in the folder and agents follow the project setting for writing sessions. The **new** dialog lets you choose: with **New worktree**, a single agent shares the worktree with the terminals beside it, and several agents get one each while the terminals stay in the folder.
+
 A layout is either yours (`Only me`, kept on this computer) or the project's. Project layouts are files in `.pragma/layouts/`, so a team shares them through the repository. Pragma reads them in trusted folders only, and a layout starts nothing before you open it.
 
 ## File format
