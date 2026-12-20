@@ -71,6 +71,7 @@ export function Layout() {
       ref={sidebarRef}
       defaultSize={`${sidebar.width}px`}
       minSize={`${220}px`}
+      groupResizeBehavior="preserve-pixel-size"
       onResize={handleSidebarResize}
     >
       <div className={cn(CARD_CLASS, "h-full")}>
@@ -123,41 +124,36 @@ export function Layout() {
           >
             {aiVisible && aiDrawerLeft && <AIChatHost />}
 
-            {sidebarExpanded ? (
+            {/* One tree with and without the sidebar, so showing it never remounts the editors. */}
+            <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
               <ResizablePanelGroup
                 orientation="horizontal"
-                className="min-h-0 flex-1 overflow-hidden"
-                onLayoutChanged={() => {
+                className="overflow-hidden"
+                onLayoutChanged={(_layout, { isUserInteraction }) => {
                   const size = sidebarSizeRef.current;
-                  if (size > 0) {
-                    setSidebarWidth(size);
-                  }
+                  if (isUserInteraction && size > 0) setSidebarWidth(size);
                 }}
               >
-                {sidebar.position === "left" && (
+                {sidebarExpanded && sidebar.position === "left" && (
                   <>
                     {sidebarPanel}
                     <ResizableHandle className={GAP_HANDLE_CLASS} />
                   </>
                 )}
 
-                <ResizablePanel id="workspace" minSize="320px">
+                <ResizablePanel key="workspace" id="workspace" minSize="320px">
                   {workspace}
                 </ResizablePanel>
 
-                {sidebar.position === "right" && (
+                {sidebarExpanded && sidebar.position === "right" && (
                   <>
                     <ResizableHandle className={GAP_HANDLE_CLASS} />
                     {sidebarPanel}
                   </>
                 )}
               </ResizablePanelGroup>
-            ) : (
-              <div className="relative min-h-0 flex-1 overflow-hidden">
-                {workspace}
-                <SidebarDrawer />
-              </div>
-            )}
+              {!sidebarExpanded && <SidebarDrawer />}
+            </div>
 
             {aiVisible && !aiDrawerLeft && <AIChatHost />}
           </div>
