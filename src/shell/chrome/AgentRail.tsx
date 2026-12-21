@@ -17,8 +17,8 @@ import { useAIStore } from "@/shared/stores/ai";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayStore } from "@/shared/stores/overlays";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useLayoutStore } from "@/shell/layout/store";
-import { useUiMode } from "@/shell/mode";
+import { useLayoutStore } from "@/shared/layout/store";
+import { useUiMode } from "@/shared/mode";
 
 import { useAgentFilesStore, useAgentSheetStore } from "./agentSheetStore";
 import { useShellCliPolling } from "./shellClis";

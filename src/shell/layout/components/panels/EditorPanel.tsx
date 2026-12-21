@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { TabBar } from "@/features/editor/components/TabBar";
 import { Editor } from "@/features/editor/components/Editor";
 import { useEditorStore } from "@/shared/stores/editor";
-import { useLayoutStore } from "@/shell/layout/store";
-import { findPanelByKind } from "@/shell/layout/tree/operations";
+import { useLayoutStore } from "@/shared/layout/store";
+import { findPanelByKind } from "@/shared/layout/tree/operations";
 
 interface EditorPanelProps {
   panelId: string;

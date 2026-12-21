@@ -31,9 +31,9 @@ import { errorText } from "@/shared/lib/errorText";
 import { MarkdownViewer } from "@/features/editor/preview/document/MarkdownViewer";
 import { usePreviewUrl } from "@/features/editor/preview/document/previewUrl";
 
-import { closeDockedPreview, dockPreview, floatPreview } from "../../previewPlacement";
-import { useLayoutStore } from "../../store";
-import { findPanelByKind } from "../../tree/operations";
+import { closeDockedPreview, dockPreview, floatPreview } from "@/shared/layout/previewPlacement";
+import { useLayoutStore } from "@/shared/layout/store";
+import { findPanelByKind } from "@/shared/layout/tree/operations";
 
 function isMarkdownFile(name: string): boolean {
   return /\.(md|mdx|markdown)$/i.test(name);

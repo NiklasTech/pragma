@@ -1,4 +1,4 @@
-import type { PanelKind } from "../../tree/types";
+import type { PanelKind } from "@/shared/layout/tree/types";
 
 export const panelLabel = (kind: PanelKind): string => {
   switch (kind) {

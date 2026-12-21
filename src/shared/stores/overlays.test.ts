@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { SHORTCUT_ACTIONS } from "@/shared/lib/shortcuts";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { OVERLAY_IDS, OVERLAY_SHORTCUTS, useOverlayStore } from "./overlays";
 import { useTerminalStore } from "./terminal";
 

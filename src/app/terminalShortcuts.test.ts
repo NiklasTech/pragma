@@ -6,7 +6,7 @@ const layout = vi.hoisted(() => ({
 }));
 const explorer = vi.hoisted(() => ({ rootPath: null as string | null }));
 
-vi.mock("@/shell/layout", () => ({ useLayoutStore: { getState: () => layout } }));
+vi.mock("@/shared/layout", () => ({ useLayoutStore: { getState: () => layout } }));
 vi.mock("@/shared/stores/fileExplorer", () => ({
   useFileExplorerStore: { getState: () => explorer },
 }));
@@ -15,7 +15,7 @@ vi.stubGlobal("window", {
   localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
 });
 
-const { useUiModeStore } = await import("@/shell/mode");
+const { useUiModeStore } = await import("@/shared/mode");
 const { leaveAgentsForTerminal, toggleTerminalFromShortcut } = await import("./terminalShortcuts");
 
 describe("terminal shortcuts", () => {

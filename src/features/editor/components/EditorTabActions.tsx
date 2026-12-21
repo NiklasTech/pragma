@@ -26,7 +26,7 @@ import { formatShortcut, getIsMac, type ShortcutActionId } from "@/shared/lib/sh
 import { useSaveFile } from "@/shared/hooks/useSaveFile";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { openPreviewPanel } from "@/shell/layout/previewPlacement";
+import { openPreviewPanel } from "@/shared/layout/previewPlacement";
 
 import { reopenClosedTab } from "../reopenClosedTab";
 

@@ -1,9 +1,9 @@
 import { Suspense, lazy, useCallback } from "react";
 import { Terminal as TerminalIcon } from "@phosphor-icons/react";
 import { openFloatingWebview } from "@/shared/lib/openFloatingWebview";
-import { useLayoutStore } from "../store";
+import { useLayoutStore } from "@/shared/layout/store";
 import { FloatingWindow } from "./FloatingWindow";
-import { createFloating, createPanel } from "../tree/operations";
+import { createFloating, createPanel } from "@/shared/layout/tree/operations";
 
 const Terminal = lazy(() =>
   import("@/features/terminal/components").then((m) => ({ default: m.Terminal })),

@@ -20,8 +20,8 @@ import { formatShortcut } from "@/shared/lib/shortcuts";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { useAgentsUiStore } from "@/features/ai/store/agentsUi";
-import { useLayoutStore } from "@/shell/layout";
-import { useUiMode } from "@/shell/mode";
+import { useLayoutStore } from "@/shared/layout";
+import { useUiMode } from "@/shared/mode";
 
 import {
   APP_MENU_FOOTER,

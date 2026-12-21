@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { toast } from "sonner";
 import { startLspDidCloseWatcher } from "@/features/editor/lsp/didClose";
-import { Layout } from "@/shell/layout";
+import { Layout } from "@/shell/layout/components/Layout";
 import { WindowResizeHandles } from "@/shell/chrome/WindowResizeHandles";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { useAIInit } from "@/shared/hooks/useAIInit";

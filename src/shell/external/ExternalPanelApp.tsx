@@ -5,13 +5,13 @@ import { useGlobalShortcuts } from "@/shared/hooks/useGlobalShortcuts";
 import { useGuardedShortcutActions, useNativeAppMenu } from "@/shared/hooks/useNativeAppMenu";
 import { useAppShortcutActions } from "@/app/useAppShortcutActions";
 import { WindowResizeHandles } from "@/shell/chrome/WindowResizeHandles";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { whenCrossWindowSyncReady } from "@/shared/stores/sync/crossWindowSync";
 import { getFloatingContext } from "@/shared/lib/windowScope";
 import { unlistenQuietly } from "@/shared/lib/unlisten";
 import { LayoutTreeRenderer } from "@/shell/layout/components/LayoutTreeRenderer";
 import { panelLabel } from "@/shell/layout/components/panels/panelLabels";
-import type { LayoutNode } from "@/shell/layout/tree/types";
+import type { LayoutNode } from "@/shared/layout/tree/types";
 import { ExternalWindowTitlebar } from "./ExternalWindowTitlebar";
 
 const useNativeWindowChrome =

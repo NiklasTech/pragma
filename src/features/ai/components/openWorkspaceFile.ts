@@ -5,7 +5,7 @@ import { detectLanguage } from "@/shared/lib/language";
 import { useEditorStore } from "@/shared/stores/editor";
 import { openNonTextFile } from "@/features/editor/preview/openPreview";
 import { errorText } from "@/shared/lib/errorText";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 
 interface FileReadResult {
   path: string;

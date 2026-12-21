@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils";
 import { handleTabListKeyDown } from "@/shared/lib/tabListKeys";
-import type { PanelNode } from "../tree/types";
+import type { PanelNode } from "@/shared/layout/tree/types";
 import { panelLabel } from "./panels/panelLabels";
 
 interface TabsContainerProps {

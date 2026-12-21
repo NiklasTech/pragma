@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import { useLayoutStore } from "@/shell/layout/store";
-import { useUiModeStore } from "@/shell/mode";
+import { useLayoutStore } from "@/shared/layout/store";
+import { useUiModeStore } from "@/shared/mode";
 import type { ChatMessage, WorkEnvironment } from "@/shared/stores/ai";
 import { useGitStore } from "@/shared/stores/git";
 import type { GhCliStatus } from "@/shared/stores/github";

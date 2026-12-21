@@ -13,7 +13,7 @@ import { useAIEditStore } from "@/shared/stores/aiEdit";
 import { completionReady } from "@/shared/lib/completionReady";
 import { hintMissingCompletionModel } from "../completionSetupHint";
 import { useEditorStore } from "@/shared/stores/editor";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { useAutoSave } from "@/shared/hooks/useAutoSave";
 import { useTheme } from "@/theme";

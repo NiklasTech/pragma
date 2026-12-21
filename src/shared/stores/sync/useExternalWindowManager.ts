@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { emit, listen } from "@tauri-apps/api/event";
 import { getAllWebviewWindows } from "@tauri-apps/api/webviewWindow";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { useTerminalStore } from "@/shared/stores/terminal";
 import { useEditorStore } from "@/shared/stores/editor";

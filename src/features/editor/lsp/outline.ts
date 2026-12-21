@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-import { findPanelByKind } from "@/shell/layout/tree/operations";
-import { useLayoutStore } from "@/shell/layout/store";
+import { findPanelByKind } from "@/shared/layout/tree/operations";
+import { useLayoutStore } from "@/shared/layout/store";
 import { useCommandPaletteStore } from "@/shared/stores/commandPalette";
 import type { LspDocumentSymbolItem } from "./client";
 

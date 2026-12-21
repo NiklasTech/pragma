@@ -13,7 +13,7 @@ import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayStore } from "@/shared/stores/overlays";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useUiMode } from "@/shell/mode";
+import { useUiMode } from "@/shared/mode";
 
 import { railGroups } from "../railEntries";
 import { SessionMark, useSessionIdentity } from "../SessionMark";

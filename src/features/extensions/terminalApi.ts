@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { resolveDefaultTerminalPanelId } from "@/shared/lib/terminal-panels";
 import { useTerminalStore } from "@/shared/stores/terminal";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 
 const PTY_WAIT_MS = 10_000;
 const PTY_POLL_MS = 100;

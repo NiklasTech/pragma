@@ -11,7 +11,7 @@ import {
   Terminal,
 } from "@phosphor-icons/react";
 
-import type { SidebarTab } from "@/shell/layout/tree/types";
+import type { SidebarTab } from "@/shared/layout/tree/types";
 
 export interface SidebarView {
   id: SidebarTab;

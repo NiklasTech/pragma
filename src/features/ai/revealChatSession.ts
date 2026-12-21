@@ -6,9 +6,9 @@ import {
   showSessionInRepository,
 } from "@/features/ai/sessions/openInRepository";
 import { useNamedAgentsUiStore } from "@/features/ai/named-agents/ui";
-import { useLayoutStore } from "@/shell/layout";
-import { hasMountedAIPanel } from "@/shell/layout/aiPlacement";
-import { resolveUiMode, useUiModeStore } from "@/shell/mode";
+import { useLayoutStore } from "@/shared/layout";
+import { hasMountedAIPanel } from "@/shared/layout/aiPlacement";
+import { resolveUiMode, useUiModeStore } from "@/shared/mode";
 
 /** The focused chat session when it has a composer, or null. */
 export function activeChatSession(): ChatSession | null {

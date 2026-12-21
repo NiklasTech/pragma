@@ -3,9 +3,9 @@ import { toast } from "sonner";
 
 import { detectLanguage } from "@/shared/lib/language";
 import { useEditorStore } from "@/shared/stores/editor";
-import { useLayoutStore } from "@/shell/layout";
-import { useUiModeStore } from "@/shell/mode";
-import { allPanelIds, findNode, findPanelByKind } from "@/shell/layout/tree/operations";
+import { useLayoutStore } from "@/shared/layout";
+import { useUiModeStore } from "@/shared/mode";
+import { allPanelIds, findNode, findPanelByKind } from "@/shared/layout/tree/operations";
 import { openNonTextFile } from "@/features/editor/preview/openPreview";
 import { errorText } from "@/shared/lib/errorText";
 

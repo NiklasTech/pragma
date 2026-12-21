@@ -1,5 +1,5 @@
-import { useLayoutStore } from "@/shell/layout/store";
-import type { SidebarTab } from "@/shell/layout/tree/types";
+import { useLayoutStore } from "@/shared/layout/store";
+import type { SidebarTab } from "@/shared/layout/tree/types";
 import { useLocalHistory } from "@/shared/hooks/useLocalHistory";
 import { Suspense, lazy } from "react";
 import { FileExplorer } from "@/features/sidebar/components/FileExplorer";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { useEditorStore } from "@/shared/stores/editor";
-import { useLayoutStore } from "@/shell/layout/store";
-import { allPanelIds, createPanel, createSplit, createTabs } from "@/shell/layout/tree/operations";
+import { useLayoutStore } from "@/shared/layout/store";
+import { allPanelIds, createPanel, createSplit, createTabs } from "@/shared/layout/tree/operations";
 import { openGitDiff } from "./gitDiff";
 
 describe("openGitDiff", () => {

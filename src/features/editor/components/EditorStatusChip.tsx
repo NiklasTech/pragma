@@ -7,7 +7,7 @@ import { useEditorStore } from "@/shared/stores/editor";
 import { useGitStore } from "@/shared/stores/git";
 import { useProblemsStore } from "@/shared/stores/problems";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 function detectEol(content: string): string {
   return content.includes("\r\n") ? "CRLF" : "LF";

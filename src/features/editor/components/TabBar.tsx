@@ -15,7 +15,7 @@ import { tabFolders } from "@/features/editor/tabLabels";
 import { useConnectionsStore } from "@/features/database/connections";
 import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
 import { DatabaseTabIcon } from "@/features/database/components/DatabaseTabIcon";
 import { EditorTabActions } from "./EditorTabActions";

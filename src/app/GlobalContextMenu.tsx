@@ -21,7 +21,7 @@ import {
   dispatchEditorRename,
   type EditorDefinitionAvailabilityEventDetail,
 } from "@/shared/lib/editor-events";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { selectAllWithin } from "@/shared/lib/textSelection";
 import {
   acceptTerminalSuggestion,

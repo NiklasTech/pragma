@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { activityTabId, codeTabId, firstTabId } from "@/shared/stores/spaces/model";
-import { useUiModeStore } from "./store";
+import { useUiModeStore } from "@/shared/mode/store";
 import { syncModeFromTab, syncTabFromMode } from "./tabModeSync";
 
 function activeTabId(): string | undefined {

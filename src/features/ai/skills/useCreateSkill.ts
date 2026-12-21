@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { openWorkspaceFile } from "@/features/ai/components/openWorkspaceFile";
 import { useEditorPanelId } from "@/shared/hooks/useEditorPanelId";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 
 import { createSkillFile } from "./storage";
 import { useSkillsStore } from "./store";

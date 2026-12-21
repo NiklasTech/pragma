@@ -1,6 +1,6 @@
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { useLayoutStore } from "@/shell/layout";
-import { resolveUiMode, useUiModeStore } from "@/shell/mode";
+import { useLayoutStore } from "@/shared/layout";
+import { resolveUiMode, useUiModeStore } from "@/shared/mode";
 
 /// The terminal lives in the editor layout, so a terminal shortcut in the Agents workspace switches to the editor.
 export function leaveAgentsForTerminal(): boolean {

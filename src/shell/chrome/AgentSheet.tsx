@@ -18,7 +18,7 @@ import { repositorySessions, useAIStore, type ChatSession } from "@/shared/store
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useUiMode } from "@/shell/mode";
+import { useUiMode } from "@/shared/mode";
 
 import { earlierSessions, sheetGroups } from "./agentSheetGroups";
 import { useAgentSheetStore } from "./agentSheetStore";

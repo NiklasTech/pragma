@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
-vi.mock("@/shell/layout/store", () => ({ useLayoutStore: {} }));
+vi.mock("@/shared/layout/store", () => ({ useLayoutStore: {} }));
 
 import { drawersToClose } from "./useOneDrawer";
 

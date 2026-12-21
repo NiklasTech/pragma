@@ -1,8 +1,8 @@
 import { Suspense, lazy } from "react";
 import { cn } from "@/shared/lib/utils";
 import { CARD_CLASS } from "@/shared/lib/surfaces";
-import { useLayoutStore } from "../store";
-import { hasMountedAIPanel } from "../aiPlacement";
+import { useLayoutStore } from "@/shared/layout/store";
+import { hasMountedAIPanel } from "@/shared/layout/aiPlacement";
 const ChatPanel = lazy(() =>
   import("@/features/ai/components/ChatPanel").then((m) => ({ default: m.ChatPanel })),
 );

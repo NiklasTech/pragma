@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { useAgentsUiStore } from "@/features/ai/store/agentsUi";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 import { useAgentFilesStore, useAgentSheetStore } from "./agentSheetStore";
 

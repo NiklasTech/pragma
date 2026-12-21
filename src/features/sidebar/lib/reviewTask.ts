@@ -6,7 +6,7 @@ import {
   type GhPullRequest,
   type GhReviewComment,
 } from "@/shared/stores/github";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 import { runTask } from "@/features/ai/tasks/actions";
 import { useTasksStore } from "@/features/ai/tasks/store";
 import type { Task } from "@/features/ai/tasks/types";

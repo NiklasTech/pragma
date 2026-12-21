@@ -12,8 +12,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/shared/components/ui/alert-dialog";
-import { useLayoutStore } from "@/shell/layout";
-import { defaultPresetId, presetLabels } from "@/shell/layout/presets";
+import { useLayoutStore } from "@/shared/layout";
+import { defaultPresetId, presetLabels } from "@/shared/layout/presets";
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
 import { SettingSection } from "./ui/SettingSection";
 import { SettingRow } from "./ui/SettingRow";

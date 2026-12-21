@@ -2,8 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEditorStore } from "./editor";
 import { useTerminalStore } from "./terminal";
 import { useRunConfigStore } from "./runConfig";
-import { useLayoutStore } from "@/shell/layout/store";
-import type { FloatingNode, LayoutNode, SidebarTab } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout/store";
+import type { FloatingNode, LayoutNode, SidebarTab } from "@/shared/layout";
 
 interface WorkspaceCursorPosition {
   line: number;

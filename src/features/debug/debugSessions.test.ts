@@ -13,7 +13,7 @@ vi.mock("./client", () => client);
 vi.mock("@/shared/stores/sync/crossWindowSync", () => ({
   crossWindowSync: (_name: string, _scope: string) => (init: unknown) => init,
 }));
-vi.mock("@/shell/layout/store", () => ({ useLayoutStore: { getState: () => ({}) } }));
+vi.mock("@/shared/layout/store", () => ({ useLayoutStore: { getState: () => ({}) } }));
 vi.mock("@/shared/stores/runConfig", () => ({
   envFilesOf: () => [],
   useRunConfigStore: { getState: () => ({}) },

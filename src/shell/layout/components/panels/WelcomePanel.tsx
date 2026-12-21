@@ -5,7 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 
 export default function WelcomePanel() {
   const { selectRoot } = useFileExplorer();

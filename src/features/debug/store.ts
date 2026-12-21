@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { crossWindowSync } from "@/shared/stores/sync/crossWindowSync";
 import { getWindowScope } from "@/shared/lib/windowScope";
 import { envFilesOf, useRunConfigStore, type RunConfig } from "@/shared/stores/runConfig";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 import {
   dapContinue,
   dapEvaluate,

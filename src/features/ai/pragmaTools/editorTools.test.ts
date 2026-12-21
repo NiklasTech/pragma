@@ -29,7 +29,7 @@ vi.mock("@/shared/stores/editor", () => ({
 vi.mock("@/shared/stores/overlays", () => ({
   useOverlayStore: { getState: () => ({ open: mocks.openOverlay }) },
 }));
-vi.mock("@/shell/mode/store", () => ({
+vi.mock("@/shared/mode/store", () => ({
   useUiModeStore: { getState: () => ({ setUiMode: vi.fn() }) },
 }));
 vi.mock("../components/openWorkspaceFile", () => ({ openWorkspaceFile: mocks.openWorkspaceFile }));

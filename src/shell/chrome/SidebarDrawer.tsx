@@ -4,7 +4,7 @@ import { useDrawerDismiss } from "@/shared/hooks/useDrawerDismiss";
 import { usePresence } from "@/shared/hooks/usePresence";
 
 import { cn } from "@/shared/lib/utils";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 import { useAgentFilesStore } from "./agentSheetStore";
 import { SidebarContent } from "./Sidebar";

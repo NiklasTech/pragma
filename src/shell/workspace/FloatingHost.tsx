@@ -1,11 +1,11 @@
 import { useCallback, useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { toast } from "sonner";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { FloatingWindow } from "@/shell/layout/components/FloatingWindow";
 import { LayoutTreeRenderer } from "@/shell/layout/components/LayoutTreeRenderer";
 import { panelLabel } from "@/shell/layout/components/panels/panelLabels";
-import type { FloatingNode, LayoutNode } from "@/shell/layout/tree/types";
+import type { FloatingNode, LayoutNode } from "@/shared/layout/tree/types";
 import { openFloatingWebview } from "@/shared/lib/openFloatingWebview";
 import { unlistenQuietly } from "@/shared/lib/unlisten";
 

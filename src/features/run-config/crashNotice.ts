@@ -6,8 +6,8 @@ import { isWorkspaceWindow } from "@/shared/lib/windowScope";
 import { useRunConfigStore, type RunConfig, type RunProcess } from "@/shared/stores/runConfig";
 import { processLabel } from "@/shared/stores/runProcesses";
 import { useTerminalStore } from "@/shared/stores/terminal";
-import { useLayoutStore } from "@/shell/layout";
-import { useUiModeStore } from "@/shell/mode";
+import { useLayoutStore } from "@/shared/layout";
+import { useUiModeStore } from "@/shared/mode";
 
 export interface CrashedServer {
   process: RunProcess;

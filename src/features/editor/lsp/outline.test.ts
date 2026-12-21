@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-vi.mock("@/shell/layout/store", () => ({ useLayoutStore: { getState: () => ({}) } }));
+vi.mock("@/shared/layout/store", () => ({ useLayoutStore: { getState: () => ({}) } }));
 vi.mock("@/shared/stores/commandPalette", () => ({
   useCommandPaletteStore: () => ({ registerCommand: vi.fn(), unregisterCommand: vi.fn() }),
 }));
