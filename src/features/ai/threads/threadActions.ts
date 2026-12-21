@@ -4,7 +4,7 @@ import { useAIStore, type ChatSession } from "@/shared/stores/ai";
 import { startSession } from "../sessions/start";
 
 /// Copies the conversation into a new thread that works in the same environment.
-export async function duplicateThread(source: ChatSession): Promise<void> {
+async function duplicateThread(source: ChatSession): Promise<void> {
   const { updateChatSessionMessages } = useAIStore.getState();
   const messages =
     source.messages.length > 0

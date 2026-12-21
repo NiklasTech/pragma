@@ -1,14 +1,14 @@
-export interface SpeechRecognitionAlternative {
+interface SpeechRecognitionAlternative {
   transcript: string;
 }
 
-export interface SpeechRecognitionResult {
+interface SpeechRecognitionResult {
   isFinal: boolean;
   readonly length: number;
   [index: number]: SpeechRecognitionAlternative;
 }
 
-export interface SpeechRecognitionResultList {
+interface SpeechRecognitionResultList {
   readonly length: number;
   [index: number]: SpeechRecognitionResult;
 }
@@ -18,7 +18,7 @@ export interface SpeechRecognitionResultEvent {
   readonly results: SpeechRecognitionResultList;
 }
 
-export interface SpeechRecognitionErrorEvent {
+interface SpeechRecognitionErrorEvent {
   readonly error: string;
   readonly message?: string;
 }

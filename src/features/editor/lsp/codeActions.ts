@@ -39,7 +39,7 @@ function problemToLspDiagnostic(problem: Problem): Record<string, unknown> {
   };
 }
 
-export async function requestCodeActionsAt(
+async function requestCodeActionsAt(
   view: EditorView,
   language: string,
   filePath: string,

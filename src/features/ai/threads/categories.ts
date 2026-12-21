@@ -1,6 +1,6 @@
 import { groupThreadsByRecency } from "./helpers";
 
-export const MAX_CATEGORY_LENGTH = 40;
+const MAX_CATEGORY_LENGTH = 40;
 
 export interface ThreadSection<T> {
   key: string;

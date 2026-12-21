@@ -11,7 +11,7 @@ import type {
 
 let idCounter = 0;
 
-export function generateId(prefix = "node"): string {
+function generateId(prefix = "node"): string {
   idCounter += 1;
   return `${prefix}-${Date.now().toString(36)}-${idCounter.toString(36)}`;
 }
@@ -97,12 +97,12 @@ export function findPanelByKind(root: LayoutNode, kind: PanelKind): PanelNode | 
   return null;
 }
 
-export interface ParentRef {
+interface ParentRef {
   parent: SplitNode | TabsNode;
   index: number;
 }
 
-export function findParent(root: LayoutNode, id: string): ParentRef | null {
+function findParent(root: LayoutNode, id: string): ParentRef | null {
   if (root.type === "split") {
     for (let i = 0; i < root.children.length; i++) {
       const child = root.children[i];
@@ -243,7 +243,7 @@ export function insertAdjacent(
   return replaceNode(root, targetId, newSplit);
 }
 
-export function insertAsTab(root: LayoutNode, targetId: string, panel: PanelNode): LayoutNode {
+function insertAsTab(root: LayoutNode, targetId: string, panel: PanelNode): LayoutNode {
   const target = findNode(root, targetId);
   if (!target) return root;
 
@@ -273,7 +273,7 @@ export function insertAsTab(root: LayoutNode, targetId: string, panel: PanelNode
   return replaceNode(root, targetId, tabs);
 }
 
-export function swapNodes(root: LayoutNode, aId: string, bId: string): LayoutNode {
+function swapNodes(root: LayoutNode, aId: string, bId: string): LayoutNode {
   const a = findNode(root, aId);
   const b = findNode(root, bId);
   if (!a || !b || a.type !== "panel" || b.type !== "panel") return root;

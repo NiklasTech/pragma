@@ -15,7 +15,7 @@ import { RowsMenu } from "./RowsMenu";
 const READS = /^\s*(select|with|values|table|show)\b/i;
 
 /** How a statement went, in a few words. */
-export function outcome(result: RunResult): string {
+function outcome(result: RunResult): string {
   const time = `${result.durationMs.toFixed(result.durationMs < 10 ? 1 : 0)} ms`;
   if (result.columns.length > 0) {
     const rows = result.rows.length;

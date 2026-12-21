@@ -1,7 +1,7 @@
 import { create, type StateCreator } from "zustand";
 import type { ShortcutActionId } from "@/shared/lib/shortcuts";
 
-export type CommandPaletteCategory = string;
+type CommandPaletteCategory = string;
 
 export interface CommandPaletteItem {
   id: string;

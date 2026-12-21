@@ -29,7 +29,7 @@ function readLimitInput(input: unknown): number {
   return Math.min(MAX_CONSOLE_LIMIT, Math.max(1, Math.floor(limit)));
 }
 
-export function workspaceRoot(): string {
+function workspaceRoot(): string {
   return useFileExplorerStore.getState().rootPath ?? "default";
 }
 

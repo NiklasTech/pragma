@@ -19,7 +19,7 @@ export function imageToFilePart(image: ChatImage): FileUIPart {
 }
 
 /** Reads an image file part back into base64 data; other files and remote URLs yield null. */
-export function filePartToImage(part: FileUIPart): ChatImage | null {
+function filePartToImage(part: FileUIPart): ChatImage | null {
   const match = DATA_URL_PATTERN.exec(part.url);
   if (!match) return null;
   return { mediaType: match[1].toLowerCase(), data: match[2] };

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 
-export type HistoryEntryKind = "git" | "snapshot";
+type HistoryEntryKind = "git" | "snapshot";
 
 export interface HistoryEntry {
   id: string;

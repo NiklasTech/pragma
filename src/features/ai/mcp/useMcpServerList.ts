@@ -4,7 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 
 import { unlistenQuietly } from "@/shared/lib/unlisten";
 
-export type McpServerRunStatus = "stopped" | "starting" | "running" | "error";
+type McpServerRunStatus = "stopped" | "starting" | "running" | "error";
 
 export interface McpServerSummary {
   id: string;

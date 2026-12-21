@@ -19,9 +19,9 @@ export interface ExtensionKeybindingContribution {
   mac?: string;
 }
 
-export type ExtensionThemeContribution = unknown;
+type ExtensionThemeContribution = unknown;
 
-export interface ExtensionContributes {
+interface ExtensionContributes {
   commands?: ExtensionCommandContribution[];
   themes?: ExtensionThemeContribution[];
   panels?: ExtensionPanelContribution[];

@@ -20,7 +20,7 @@ export type EditorSearchMode = "find" | "replace";
 
 const panels = new WeakMap<EditorView, PragmaSearchPanel>();
 
-export function createPragmaSearchPanel(view: EditorView): Panel {
+function createPragmaSearchPanel(view: EditorView): Panel {
   const state = view.state;
   const panel = new PragmaSearchPanel(view.dom.ownerDocument, {
     query: getSearchQuery(state),

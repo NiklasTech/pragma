@@ -5,8 +5,8 @@ import { removeLeaf, splitBeside, type SplitDirection, type SplitPlacement } fro
 export type PaneDropZone = "center" | "left" | "right" | "top" | "bottom";
 
 /** The smallest half a drop may split a pane into; below it only swapping is offered. */
-export const MIN_DROP_PANE_WIDTH = 320;
-export const MIN_DROP_PANE_HEIGHT = 180;
+const MIN_DROP_PANE_WIDTH = 320;
+const MIN_DROP_PANE_HEIGHT = 180;
 
 /** Share of a pane's width or height, from each edge, that splits instead of swapping. */
 const EDGE_SHARE = 0.25;

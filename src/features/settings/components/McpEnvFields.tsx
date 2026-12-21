@@ -12,7 +12,7 @@ export interface SecretEnvEntry {
   value: string;
 }
 
-export interface McpEnvValue {
+interface McpEnvValue {
   envText: string;
   secrets: SecretEnvEntry[];
 }

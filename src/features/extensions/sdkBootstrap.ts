@@ -1,6 +1,6 @@
-export const BRIDGE_REQUEST_TIMEOUT_MS = 5000;
+const BRIDGE_REQUEST_TIMEOUT_MS = 5000;
 // Writing to a new terminal waits for its shell to start.
-export const TERMINAL_REQUEST_TIMEOUT_MS = 15000;
+const TERMINAL_REQUEST_TIMEOUT_MS = 15000;
 
 const BOOTSTRAP_SCRIPT = String.raw`
 (() => {

@@ -32,7 +32,7 @@ const breakpointMarkers: Record<BreakpointKind, BreakpointMarker> = {
   logpoint: new BreakpointMarker("logpoint"),
 };
 
-export const breakpointLinesField = StateField.define<RangeSet<GutterMarker>>({
+const breakpointLinesField = StateField.define<RangeSet<GutterMarker>>({
   create: () => RangeSet.empty,
   update(markers, tr) {
     const mapped = markers.map(tr.changes);

@@ -3,7 +3,7 @@ import type { ChatImage } from "@/shared/stores/ai";
 /** Formats every vision provider and ACP agent accepts. */
 export const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 export const MAX_IMAGES_PER_MESSAGE = 8;
-export const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 /** Longest edge Anthropic processes without scaling down itself. */
 export const MAX_IMAGE_EDGE = 1568;
 /** Keeps the base64 payload under the 5 MB per-image limit of the providers. */

@@ -27,7 +27,7 @@ interface CommandTrackerOptions {
   onSelect: (command: FinishedCommand) => void;
 }
 
-export function isFailure(command: FinishedCommand): boolean {
+function isFailure(command: FinishedCommand): boolean {
   return command.exitCode !== 0;
 }
 

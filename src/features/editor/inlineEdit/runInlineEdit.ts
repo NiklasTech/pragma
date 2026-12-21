@@ -98,7 +98,7 @@ export async function makeInlineEditTask(view: EditorView, id: number): Promise<
   });
 }
 
-export function showTaskTab(tabId: string): void {
+function showTaskTab(tabId: string): void {
   const rootPath = useFileExplorerStore.getState().rootPath;
   if (!rootPath) return;
   const space = findSpaceByFolder(useOpenRepositoriesStore.getState().spaces, rootPath);

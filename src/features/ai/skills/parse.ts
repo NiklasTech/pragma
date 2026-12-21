@@ -3,7 +3,7 @@ import { parse as parseYaml } from "yaml";
 import { skillFormat } from "./paths";
 import type { Skill } from "./types";
 
-export const SKILL_HEADINGS = ["Steps", "Check", "Needs approval"] as const;
+const SKILL_HEADINGS = ["Steps", "Check", "Needs approval"] as const;
 
 const SKILL_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 export const FRONT_MATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;

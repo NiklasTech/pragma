@@ -3,7 +3,7 @@ import type { ChatSession } from "@/shared/stores/ai";
 
 import type { RailEntry } from "./railEntries";
 
-export const SHEET_STATE_ORDER: readonly AgentState[] = ["needs-you", "working", "done", "idle"];
+const SHEET_STATE_ORDER: readonly AgentState[] = ["needs-you", "working", "done", "idle"];
 
 const EARLIER_LIMIT = 8;
 

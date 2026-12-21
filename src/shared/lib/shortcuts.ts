@@ -1,4 +1,4 @@
-export type ModifierKey = "ctrl" | "meta" | "shift" | "alt";
+type ModifierKey = "ctrl" | "meta" | "shift" | "alt";
 
 export interface ShortcutBinding {
   key?: string;

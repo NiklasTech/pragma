@@ -15,31 +15,16 @@ import { createStashSlice } from "./git/stash";
 import { createTagsSlice } from "./git/tags";
 
 export type {
-  CheckState,
   GitBlameLine,
   GitBranch,
-  GitCommit,
   GitCommitDetails,
   GitCommitFileChange,
-  GitConflictSides,
   GitDiffContentResult,
-  GitGraphBranch,
-  GitGraphData,
-  GitGraphEdge,
-  GitGraphNode,
   GitLastCommit,
   GitLineAction,
   GitLineSelection,
-  GitMergeResult,
-  GitOperationKind,
-  GitProgress,
-  GitRemote,
-  GitRemoteBranch,
-  GitRepoInfo,
   GitStatusEntry,
   GitStatusSnapshot,
-  GitTag,
-  StashEntry,
 } from "./git/types";
 
 const initialState: GitState = {

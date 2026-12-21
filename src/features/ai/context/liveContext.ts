@@ -41,7 +41,7 @@ function attachSelectionListener(): void {
   });
 }
 
-export function readEditorSelection(): string | null {
+function readEditorSelection(): string | null {
   attachSelectionListener();
   const current = currentEditorSelection();
   if (current) {
@@ -53,7 +53,7 @@ export function readEditorSelection(): string | null {
 
 attachSelectionListener();
 
-export function readTerminalSnapshot(lineLimit = TERMINAL_LINE_LIMIT): string | null {
+function readTerminalSnapshot(lineLimit = TERMINAL_LINE_LIMIT): string | null {
   if (typeof document === "undefined") return null;
 
   const roots = Array.from(document.querySelectorAll<HTMLElement>(".xterm-rows")).filter(

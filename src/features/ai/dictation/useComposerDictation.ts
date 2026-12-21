@@ -19,12 +19,12 @@ import {
   type SpeechRecognition,
 } from "./webSpeech";
 
-export const VOICE_INPUT_WHISPER_MISSING = "Download Whisper in Settings";
-export const VOICE_INPUT_WHISPER_UNAVAILABLE = "Whisper is not available on this platform";
-export const VOICE_INPUT_PARAKEET_MISSING = "Download Parakeet in Settings";
-export const VOICE_INPUT_PARAKEET_UNAVAILABLE = "Parakeet is not available on this platform";
-export const VOICE_INPUT_NO_MIC_ACCESS = "Could not access the microphone.";
-export const VOICE_INPUT_NEEDS_APP_BUNDLE =
+const VOICE_INPUT_WHISPER_MISSING = "Download Whisper in Settings";
+const VOICE_INPUT_WHISPER_UNAVAILABLE = "Whisper is not available on this platform";
+const VOICE_INPUT_PARAKEET_MISSING = "Download Parakeet in Settings";
+const VOICE_INPUT_PARAKEET_UNAVAILABLE = "Parakeet is not available on this platform";
+const VOICE_INPUT_NO_MIC_ACCESS = "Could not access the microphone.";
+const VOICE_INPUT_NEEDS_APP_BUNDLE =
   "Voice input needs the installed Pragma app; development builds cannot ask for microphone access.";
 
 export interface SttStatus {
@@ -72,7 +72,7 @@ export interface UseComposerDictationResult {
   subscribeLevel: (listener: LevelListener) => () => void;
 }
 
-export type LevelListener = (level: number) => void;
+type LevelListener = (level: number) => void;
 
 interface LocalRecording {
   stream: MediaStream;

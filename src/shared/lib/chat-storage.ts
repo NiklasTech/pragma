@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import type { AgentEngine, ChatMessage, ChatSession, SessionUsage } from "@/shared/stores/ai";
 
-export interface StoredSessionUsage {
+interface StoredSessionUsage {
   input_tokens: number;
   output_tokens: number;
   cache_read_tokens: number;
@@ -32,12 +32,12 @@ export interface StoredSessionMetadata {
   usage?: StoredSessionUsage | null;
 }
 
-export interface StoredImage {
+interface StoredImage {
   media_type: string;
   data: string;
 }
 
-export interface StoredChatMessage {
+interface StoredChatMessage {
   id: string;
   role: string;
   content: string;

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export const AGENTS_UI_STORAGE_KEY = "pragma.agents.ui";
+const AGENTS_UI_STORAGE_KEY = "pragma.agents.ui";
 
 interface AgentsUiState {
   /** The thread list stands beside the panes instead of sliding in over them. */

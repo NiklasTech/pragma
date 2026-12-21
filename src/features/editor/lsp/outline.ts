@@ -33,7 +33,7 @@ export function outlineNodeKey(node: OutlineNode, parentKey: string, index: numb
   return `${parentKey}/${index}:${node.item.kind}:${node.item.name}`;
 }
 
-export function openOutlinePanel(): void {
+function openOutlinePanel(): void {
   const layout = useLayoutStore.getState();
   const alreadyOpen =
     findPanelByKind(layout.root, "outline") !== null ||

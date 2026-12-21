@@ -8,7 +8,7 @@ import { lspReferences } from "./client";
 import { flushLspDocumentSync } from "./lspDocuments";
 import { coordsToPos, positionToLsp } from "./definition";
 
-export async function findReferencesAt(
+async function findReferencesAt(
   view: EditorView,
   language: string,
   filePath: string,

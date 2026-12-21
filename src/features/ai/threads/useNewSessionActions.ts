@@ -12,11 +12,11 @@ import { startSession, type StartSessionRequest } from "../sessions/start";
 import type { SessionMenuCliAction } from "./session-menu";
 
 /** The kind of session that joins another session's worktree. */
-export type JoinTarget =
+type JoinTarget =
   | { kind: "ask" | "agent" }
   | { kind: "cli"; manifest: CLIManifest; action: SessionMenuCliAction };
 
-export interface StartTerminalOptions extends Pick<StartSessionRequest, "sameEnvironmentAs"> {
+interface StartTerminalOptions extends Pick<StartSessionRequest, "sameEnvironmentAs"> {
   /** The CLI's account folder; unset runs its default account. */
   accountDir?: string;
 }

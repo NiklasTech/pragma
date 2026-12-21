@@ -31,7 +31,7 @@ export const REPOSITORY_COLOR_DEFAULTS: RepositoryColorSettings = {
   useAsAccent: false,
 };
 
-export function repositoryColorKey(path: string): string {
+function repositoryColorKey(path: string): string {
   return normalizePath(path);
 }
 

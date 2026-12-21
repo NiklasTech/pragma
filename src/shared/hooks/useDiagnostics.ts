@@ -59,7 +59,7 @@ function collectPragmaDiagnostics(tabs: EditorTab[]): Problem[] {
   return problems;
 }
 
-export function useDiagnostics() {
+function useDiagnostics() {
   const tabs = useEditorStore((s) => s.tabs);
   const setPragmaDiagnostics = useProblemsStore((s) => s.setPragmaDiagnostics);
 

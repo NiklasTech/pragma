@@ -12,7 +12,7 @@ export interface AgentCi {
 export type CiEventKind = "fail" | "pass" | "run" | "sent";
 
 /** One line of an environment's CI history. */
-export interface CiEvent {
+interface CiEvent {
   at: number;
   kind: CiEventKind;
   text: string;

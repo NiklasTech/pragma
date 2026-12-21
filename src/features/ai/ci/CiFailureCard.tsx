@@ -64,7 +64,7 @@ function LogTail({ log }: { log: FailureLog }) {
 }
 
 /** Tells about a failed CI run on the pane's pull request and hands it to the agent. */
-export function CiFailureCard({
+function CiFailureCard({
   rootPath,
   environmentId,
 }: {

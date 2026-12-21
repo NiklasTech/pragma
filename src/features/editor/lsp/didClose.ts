@@ -10,7 +10,7 @@ import { isLspEnabled } from "@/shared/stores/workspaceSettings/effective";
 
 export type { LspInvokeFn } from "./lspDocuments";
 
-export function fileTabPaths(): string[] {
+function fileTabPaths(): string[] {
   return useEditorStore
     .getState()
     .tabs.filter((tab) => tab.kind === "file")

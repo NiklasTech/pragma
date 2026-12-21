@@ -75,7 +75,7 @@ function loadStoredOnce(rootPath: string, inMemory: readonly ChatSession[]): Pro
 }
 
 /** Sessions created while the stored list was being read, which that list does not hold yet. */
-export function createdDuringRead(
+function createdDuringRead(
   inMemory: readonly ChatSession[],
   { stored, knownIds }: StoredRead,
 ): ChatSession[] {

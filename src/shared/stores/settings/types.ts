@@ -58,7 +58,7 @@ export interface TerminalEnvVar {
   value: string;
 }
 
-export interface TerminalSettings {
+interface TerminalSettings {
   shell: string;
   fontSize: number;
   fontFamily: string;
@@ -76,7 +76,7 @@ export interface TerminalSettings {
   restoreScrollback: boolean;
 }
 
-export type AIProvider =
+type AIProvider =
   | "openai"
   | "anthropic"
   | "ollama"
@@ -91,7 +91,7 @@ export type AIProvider =
   | "opencode"
   | "hermes";
 
-export interface ProviderSettings {
+interface ProviderSettings {
   model: string;
   baseUrl?: string;
 }
@@ -103,12 +103,12 @@ export type ParakeetModel = "parakeet-v3" | "parakeet-v3-compact";
 export type WhisperModel = "large-v3-turbo-q5_0";
 
 /** A config folder added by hand as an account of one CLI. */
-export interface CliAccountFolder {
+interface CliAccountFolder {
   providerId: string;
   dir: string;
 }
 
-export interface CliAccountSettings {
+interface CliAccountSettings {
   /** Account folders added by hand, beside the ones Pragma finds. */
   folders: CliAccountFolder[];
   /** Short names by account key, for example "work". */
@@ -141,7 +141,7 @@ export interface AISettings {
   migrationRevision?: number;
 }
 
-export interface WorkspaceSettings {
+interface WorkspaceSettings {
   recentFolders: string[];
   favoriteFolders: string[];
 }
@@ -172,11 +172,11 @@ export interface McpSettings {
   migrationRevision?: number;
 }
 
-export interface LspSettings {
+interface LspSettings {
   enabled: Record<string, boolean>;
 }
 
-export interface ExperimentalSettings {
+interface ExperimentalSettings {
   lsp: boolean;
   acp: boolean;
 }
@@ -225,7 +225,7 @@ export interface NotificationSettings {
   sessionFailed: boolean;
 }
 
-export interface ExtensionSettings {
+interface ExtensionSettings {
   enabled: boolean;
   settings: unknown;
 }
@@ -258,7 +258,7 @@ export interface SettingsState {
   themesRevision: number;
 }
 
-export interface AppearanceSettings extends UiMetricsSettings {
+interface AppearanceSettings extends UiMetricsSettings {
   /** Git, diff and status colors that red-green color vision tells apart. */
   colorBlindStatus: boolean;
   /** Keeps a strong focus outline on every focused control, also after mouse clicks. */

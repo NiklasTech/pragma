@@ -115,7 +115,7 @@ export interface BackendToolDiff {
   new_text: string;
 }
 
-export interface BackendToolLocation {
+interface BackendToolLocation {
   path: string;
   line: number | null;
 }

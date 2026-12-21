@@ -9,7 +9,7 @@ export interface ButtonLayout {
 }
 
 /** Windows, and any desktop whose layout cannot be read. */
-export const DEFAULT_BUTTON_LAYOUT: ButtonLayout = {
+const DEFAULT_BUTTON_LAYOUT: ButtonLayout = {
   left: [],
   right: ["minimize", "maximize", "close"],
 };

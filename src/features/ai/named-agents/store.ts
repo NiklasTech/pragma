@@ -19,7 +19,7 @@ import { loadAgentRoster, saveAgentRoster } from "./storage";
 import type { Agent, AgentMemoryEntry, AgentMemorySource, AgentScope } from "./types";
 import { buildMemoryEntry, validateMemoryEntry } from "./validation";
 
-export type MemoryWriteResult = { ok: true } | { ok: false; error: string };
+type MemoryWriteResult = { ok: true } | { ok: false; error: string };
 
 interface NamedAgentsState {
   /** Project agents first, then personal agents. */

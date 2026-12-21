@@ -126,10 +126,6 @@ export function repeatPane(layout: PresetNode, path: NodePath, count: number): E
   return { layout: replaceAt(layout, path, split), path: [...path, 0] };
 }
 
-export function panesOf(layout: PresetNode): PresetPane[] {
-  return layout.type === "pane" ? [layout] : layout.children.flatMap(panesOf);
-}
-
 const SHELL: PresetPane = { type: "pane", start: "shell" };
 const LIVE: PresetPane = { type: "pane", start: "live", path: "" };
 

@@ -33,9 +33,9 @@ import {
 } from "./split";
 import { animatePaneExit, animatePanes } from "./transition";
 
-export const AGENTS_PANES_STORAGE_KEY = "pragma.agents.panes.v1";
+const AGENTS_PANES_STORAGE_KEY = "pragma.agents.panes.v1";
 
-export type PanePreset = "focus" | "pair" | "grid";
+type PanePreset = "focus" | "pair" | "grid";
 
 const PRESET_SIZES: Record<PanePreset, number> = { focus: 1, pair: 2, grid: 4 };
 

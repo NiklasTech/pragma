@@ -16,7 +16,7 @@ export interface LaunchEntry {
 }
 
 /** The path of the file open in the editor, for `${file}` and its siblings. */
-export function activeEditorFile(): string | undefined {
+function activeEditorFile(): string | undefined {
   const { tabs, activeTabId } = useEditorStore.getState();
   const tab = tabs.find((t) => t.id === activeTabId);
   return tab?.kind === "file" ? tab.path : undefined;

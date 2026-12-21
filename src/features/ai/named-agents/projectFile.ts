@@ -7,7 +7,7 @@ import { isProvider } from "./transfer";
 import type { Agent, AgentEngine } from "./types";
 import { AGENT_BRIEF_MAX, AGENT_NAME_MAX } from "./validation";
 
-export const PROJECT_AGENT_ID_PREFIX = "project:";
+const PROJECT_AGENT_ID_PREFIX = "project:";
 
 const FILE_ID_MAX = 64;
 const SECRET_TOKEN =

@@ -1,18 +1,11 @@
 import { CLI_AGENT_FOLDERS, CLI_SKILL_FOLDERS } from "@/features/ai/cli-folders/sources";
 
 /** Mirrors `CliSyncTarget` in `src-tauri/src/modules/workspace_settings.rs`. */
-export const CLI_SYNC_TARGETS = [
-  "agents",
-  "claude",
-  "codex",
-  "cursor",
-  "gemini",
-  "github",
-] as const;
+const CLI_SYNC_TARGETS = ["agents", "claude", "codex", "cursor", "gemini", "github"] as const;
 
 export type CliSyncTargetId = (typeof CLI_SYNC_TARGETS)[number];
 
-export interface CliSyncAgentFolder {
+interface CliSyncAgentFolder {
   dir: string;
   ending: string;
   format: "markdown" | "toml";

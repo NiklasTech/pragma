@@ -12,7 +12,6 @@ import type { AIProvider, AIState, AIStore, ProviderConfig } from "./ai/types";
 
 export type {
   AgentEngine,
-  AgentEngineKind,
   AIProvider,
   ChatImage,
   ChatMessage,

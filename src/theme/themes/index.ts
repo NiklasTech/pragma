@@ -9,7 +9,7 @@ import type { Theme } from "../types";
 const pragmaThemes = [darkDefault, lightDefault] as Theme[];
 
 // Written in the short palette format on top of the Pragma themes; resolved once at startup.
-export const highContrastThemeFiles: unknown[] = [highContrastDark, highContrastLight];
+const highContrastThemeFiles: unknown[] = [highContrastDark, highContrastLight];
 
 function resolveHighContrastThemes(): Theme[] {
   const lookup = lookupIn(pragmaThemes);
@@ -23,7 +23,7 @@ function resolveHighContrastThemes(): Theme[] {
 
 export const builtInThemeList: Theme[] = [...pragmaThemes, ...resolveHighContrastThemes()];
 
-export const builtInThemes: Record<string, Theme> = Object.fromEntries(
+const builtInThemes: Record<string, Theme> = Object.fromEntries(
   builtInThemeList.map((theme) => [theme.metadata.id, theme]),
 );
 

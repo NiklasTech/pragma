@@ -29,7 +29,7 @@ export function canMoveInto(path: string, targetDir: string): boolean {
 }
 
 /// The open repository a path belongs to, else the active one.
-export function fileRepository(path: string): string | null {
+function fileRepository(path: string): string | null {
   const paths = useOpenRepositoriesStore.getState().paths;
   return owningRepository(paths, path) ?? useFileExplorerStore.getState().rootPath;
 }

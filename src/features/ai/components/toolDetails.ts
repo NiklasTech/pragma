@@ -5,7 +5,7 @@ export interface ToolDiff {
   newText: string;
 }
 
-export interface ToolLocation {
+interface ToolLocation {
   path: string;
   line: number | null;
 }

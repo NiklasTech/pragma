@@ -16,7 +16,7 @@ export interface DockerContainer {
 }
 
 /** A container port published on the host. */
-export interface PublishedPort {
+interface PublishedPort {
   host_ip: string;
   host_port: number;
   container_port: number;

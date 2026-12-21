@@ -1,7 +1,7 @@
 import { useState, type DragEvent } from "react";
 import { PRAGMA_PATHS_MIME } from "@/shared/lib/pragma-drag";
 
-export function parseDraggedPaths(data: string): string[] {
+function parseDraggedPaths(data: string): string[] {
   try {
     const parsed: unknown = JSON.parse(data);
     return Array.isArray(parsed)

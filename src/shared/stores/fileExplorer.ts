@@ -41,7 +41,7 @@ export function getVisibleNodes(
 }
 
 /** Explorer state of a repository that is open but not active. */
-export interface RepositoryExplorerState {
+interface RepositoryExplorerState {
   expandedDirs: string[];
   selectedPath: string | null;
 }

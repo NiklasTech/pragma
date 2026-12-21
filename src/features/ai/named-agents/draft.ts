@@ -9,7 +9,7 @@ export interface AgentDraft {
   brief: string;
 }
 
-export function parseAgentDraft(reply: string): AgentDraft | null {
+function parseAgentDraft(reply: string): AgentDraft | null {
   const start = reply.indexOf("{");
   const end = reply.lastIndexOf("}");
   if (start === -1 || end <= start) return null;

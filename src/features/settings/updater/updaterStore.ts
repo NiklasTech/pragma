@@ -3,7 +3,7 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { error as logError, info as logInfo } from "@tauri-apps/plugin-log";
 
-export type UpdaterState =
+type UpdaterState =
   | { status: "idle" }
   | { status: "checking" }
   | { status: "up-to-date" }

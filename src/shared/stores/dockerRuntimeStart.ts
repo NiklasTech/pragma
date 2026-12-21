@@ -6,7 +6,7 @@ import { useDockerStore, type InstalledRuntime, type RuntimeInfo } from "./docke
 const POLL_MS = 2000;
 const WAIT_MS = 180_000;
 
-export type RuntimeStartPhase = "starting" | "waiting";
+type RuntimeStartPhase = "starting" | "waiting";
 
 export interface RuntimeStart {
   runtime: InstalledRuntime;

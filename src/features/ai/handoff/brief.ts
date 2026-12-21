@@ -9,7 +9,7 @@ import { CONTINUE_PROMPT } from "./actions";
 const MAX_FILES = 40;
 
 /** What `claude_session_summary` reads from a Claude Code transcript. */
-export interface SessionSummary {
+interface SessionSummary {
   goal: string | null;
   requests: string[];
   lastWords: string | null;

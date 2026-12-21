@@ -86,9 +86,9 @@ export function inlayHintDecorations(renders: InlayHintRender[]): DecorationSet 
   return builder.finish();
 }
 
-export const setInlayHints = StateEffect.define<DecorationSet>();
+const setInlayHints = StateEffect.define<DecorationSet>();
 
-export const inlayHintsField = StateField.define<DecorationSet>({
+const inlayHintsField = StateField.define<DecorationSet>({
   create: () => Decoration.none,
   update(decorations, transaction) {
     let next = decorations.map(transaction.changes);

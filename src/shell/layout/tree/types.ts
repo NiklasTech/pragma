@@ -1,4 +1,4 @@
-export type SidebarPosition = "left" | "right" | "hidden";
+type SidebarPosition = "left" | "right" | "hidden";
 
 export type SidebarTab =
   | "explorer"
@@ -16,7 +16,7 @@ export type AIMode = "hidden" | "floating" | "drawer-left" | "drawer-right" | "b
 
 export type AIPlacement = "right" | "left" | "bottom" | "floating" | "tab" | "hidden";
 
-export type TerminalMode = "docked-bottom" | "floating-tab" | "hidden";
+type TerminalMode = "docked-bottom" | "floating-tab" | "hidden";
 
 export interface SidebarState {
   position: SidebarPosition;
@@ -41,7 +41,7 @@ export interface AIState {
   size: number;
 }
 
-export interface TerminalState {
+interface TerminalState {
   mode: TerminalMode;
   height: number;
   floating: FloatingState;
@@ -63,7 +63,7 @@ export type PanelKind =
   | "settings"
   | "ai";
 
-export interface BaseNode {
+interface BaseNode {
   id: string;
 }
 
@@ -114,7 +114,7 @@ export interface LayoutTreeState {
   isCustomized: boolean;
 }
 
-export interface LayoutTreeActions {
+interface LayoutTreeActions {
   setSidebarPosition: (position: SidebarPosition) => void;
   setSidebarWidth: (width: number) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;

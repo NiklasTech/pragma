@@ -15,7 +15,7 @@ import type { Task } from "./types";
 import { useTasksUiStore } from "./ui";
 import { buildTaskMessage } from "./validation";
 
-export const RESUME_MESSAGE = "Continue the task.";
+const RESUME_MESSAGE = "Continue the task.";
 
 async function focusSession(rootPath: string, sessionId: string): Promise<void> {
   useTasksUiStore.getState().closeBoard();

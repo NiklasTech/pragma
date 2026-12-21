@@ -35,7 +35,7 @@ function clip(value: string): string {
   return flat.length > MAX_VALUE ? `${flat.slice(0, MAX_VALUE)}…` : flat;
 }
 
-export function formatVariables(variables: readonly DebugVariable[]): string[] {
+function formatVariables(variables: readonly DebugVariable[]): string[] {
   const rows = variables.slice(0, MAX_VARIABLES).map((v) => {
     const type = v.type ? `: ${v.type}` : "";
     const ref = v.variablesReference > 0 ? ` [ref ${v.variablesReference}]` : "";

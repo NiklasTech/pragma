@@ -75,7 +75,7 @@ export interface WorkEnvironment {
   pullRequest?: EnvironmentPullRequest;
 }
 
-export type AgentEngineKind = "builtin" | "cli";
+type AgentEngineKind = "builtin" | "cli";
 
 export interface AgentEngine {
   kind: AgentEngineKind;

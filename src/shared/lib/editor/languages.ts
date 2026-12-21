@@ -2,7 +2,7 @@ import { StreamLanguage } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 import { legacyModeLoaders } from "./legacyModes";
 
-export type LanguageLoader = () => Promise<Extension>;
+type LanguageLoader = () => Promise<Extension>;
 
 type EmmetSyntax = "html" | "jsx" | "tsx" | "vue";
 
@@ -160,7 +160,7 @@ const fileNameMap: Record<string, LanguageLoader> = {
   rakefile: legacyMode("ruby"),
 };
 
-export function getExtension(filename: string): string {
+function getExtension(filename: string): string {
   const dotIndex = filename.lastIndexOf(".");
   if (dotIndex === -1 || dotIndex === filename.length - 1) return "";
   return filename.slice(dotIndex + 1).toLowerCase();

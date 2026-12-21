@@ -10,8 +10,8 @@ import {
   validateMemoryEntry,
 } from "./validation";
 
-export const AGENT_FILE_FORMAT = "pragma-agent";
-export const AGENT_FILE_VERSION = 1;
+const AGENT_FILE_FORMAT = "pragma-agent";
+const AGENT_FILE_VERSION = 1;
 
 const SKILL_ID = /^[A-Za-z0-9_-]{1,64}$/;
 

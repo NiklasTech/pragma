@@ -4,7 +4,6 @@ import { presetPaneCount, type PresetNode, type PresetPane } from "./layoutPrese
 import { MAX_PANES } from "./operations";
 import {
   nodeAt,
-  panesOf,
   removePane,
   repeatPane,
   roomFor,
@@ -22,6 +21,10 @@ const pair: PresetNode = {
   sizes: [60, 40],
   children: [shell, agent],
 };
+
+function panesOf(layout: PresetNode): PresetPane[] {
+  return layout.type === "pane" ? [layout] : layout.children.flatMap(panesOf);
+}
 
 describe("editing a layout", () => {
   it("adds a pane beside another in the same row and leaves the rest alone", () => {

@@ -8,7 +8,7 @@ import { Textarea } from "@/shared/components/ui/textarea";
 
 import type { SecretEnvEntry } from "./McpEnvFields";
 
-export interface McpRemoteValue {
+interface McpRemoteValue {
   url: string;
   headersText: string;
   secretHeaders: SecretEnvEntry[];

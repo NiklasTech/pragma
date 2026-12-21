@@ -1,6 +1,6 @@
 import type { AgentEngine } from "@/shared/stores/ai";
 
-export type { AgentEngine, AgentEngineKind } from "@/shared/stores/ai";
+export type { AgentEngine } from "@/shared/stores/ai";
 
 export type AgentMemorySource = "agent" | "user";
 

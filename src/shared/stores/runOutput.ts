@@ -1,6 +1,6 @@
 import { stripAnsi } from "@/shared/lib/ansi";
 
-export const MAX_RUN_OUTPUT_LINES = 5000;
+const MAX_RUN_OUTPUT_LINES = 5000;
 
 const FLUSH_INTERVAL_MS = 50;
 

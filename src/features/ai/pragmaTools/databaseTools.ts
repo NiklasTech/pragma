@@ -92,7 +92,7 @@ const columnLine = (column: DatabaseTable["columns"][number]): string =>
     .join(", ");
 
 /** Finds `name` or `schema.name`; a name alone means the default schema first. */
-export function findNamedTable(
+function findNamedTable(
   connection: DatabaseConnection,
   schemas: DatabaseSchema[],
   wanted: string,

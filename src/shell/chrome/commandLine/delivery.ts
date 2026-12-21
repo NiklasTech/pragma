@@ -14,7 +14,7 @@ interface DeliveryState {
 }
 
 /// A message from the command line waiting for the chat of its session to send it.
-export const useCommandLineDeliveryStore = create<DeliveryState>()(() => ({ pending: null }));
+const useCommandLineDeliveryStore = create<DeliveryState>()(() => ({ pending: null }));
 
 /// Sends a line to an agent: typed into a terminal, or handed to the session's chat.
 export function deliverToSession(session: ChatSession, text: string): void {

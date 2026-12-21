@@ -2,7 +2,7 @@ import type { CLIManifest, CLIStatus } from "@/shared/stores/ai";
 
 export type SessionMenuCliAction = "conversation" | "terminal";
 
-export interface SessionMenuCliItem {
+interface SessionMenuCliItem {
   action: SessionMenuCliAction;
   label: string;
 }

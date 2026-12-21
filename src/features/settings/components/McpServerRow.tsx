@@ -27,7 +27,7 @@ const WORD_CLASSES: Record<McpRowState["kind"], string> = {
   stopped: "text-fg-subtle",
 };
 
-export function describeServer(server: McpServerConfig): string {
+function describeServer(server: McpServerConfig): string {
   return server.transport === "http"
     ? (server.url ?? "")
     : `${server.command} ${server.args.join(" ")}`.trim();

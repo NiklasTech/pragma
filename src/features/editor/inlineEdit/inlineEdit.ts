@@ -171,7 +171,7 @@ export function currentEdit(view: EditorView): InlineEditRange | null {
 }
 
 /// Opens the instruction field over the selected lines, or over the cursor's line.
-export function startInlineEdit(view: EditorView, filePath: string): boolean {
+function startInlineEdit(view: EditorView, filePath: string): boolean {
   const previous = currentEdit(view);
   if (previous) useInlineEditStore.getState().end(previous.id);
   const { from, to } = view.state.selection.main;

@@ -38,7 +38,7 @@ function kindOf(pane: PresetPane): string {
 }
 
 /** A pane of another kind that keeps what both kinds have: name and repository. */
-export function paneOfKind(kind: string, from: PresetPane): PresetPane {
+function paneOfKind(kind: string, from: PresetPane): PresetPane {
   const rootPath = "rootPath" in from && from.rootPath ? { rootPath: from.rootPath } : {};
   const name = "name" in from && from.name ? { name: from.name } : {};
   if (kind.startsWith("cli:")) {

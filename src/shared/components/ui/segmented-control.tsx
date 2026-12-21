@@ -3,7 +3,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 
 import { cn } from "@/shared/lib/utils";
 
-export interface SegmentedOption<Value extends string> {
+interface SegmentedOption<Value extends string> {
   value: Value;
   label: React.ReactNode;
   /** A small number after the label, for example how many items the segment shows. */

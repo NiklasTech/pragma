@@ -132,7 +132,7 @@ export function ContainerFacts({
   );
 }
 
-export function ContainerRow({
+function ContainerRow({
   container,
   actions,
   stats,

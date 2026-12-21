@@ -13,18 +13,6 @@ function readStorage(): Record<string, Theme> {
   }
 }
 
-function writeStorage(themes: Record<string, Theme>): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(themes));
-  } catch {}
-}
-
 export function loadCustomThemes(): Record<string, Theme> {
   return readStorage();
-}
-
-export function deleteCustomTheme(id: string): void {
-  const themes = readStorage();
-  delete themes[id];
-  writeStorage(themes);
 }
