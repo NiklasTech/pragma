@@ -9,7 +9,7 @@ Extension Manager (Settings > Extensions and tools) and everything else keeps wo
 
 Extensions are **experimental**. The manifest and the API may change in any
 release until the extension epic ([#885](https://github.com/NiklasTech/pragma/issues/885))
-declares them stable; see the stability promise in [VISION.md](VISION.md).
+declares them stable; see the stability promise in [VISION.md](https://github.com/NiklasTech/pragma/blob/main/docs/VISION.md).
 
 ## Directory layout
 
