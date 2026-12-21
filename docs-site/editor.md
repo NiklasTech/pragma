@@ -35,4 +35,4 @@ These features use the provider and API key from **Settings > Editor > Models**,
 
 ## Vim mode
 
-Turn on **Vim Mode** in **Settings > Editor** for Vim keybindings in the editor. The terminal and the rest of the app keep their usual keys.
+Turn on **Vim mode** in **Settings > Editor** for Vim keybindings in the editor. The terminal and the rest of the app keep their usual keys.

@@ -2,6 +2,7 @@
 
 import { CaretRight } from "@phosphor-icons/react";
 
+import { Badge } from "@/shared/components/ui/badge";
 import {
   Collapsible,
   CollapsibleContent,
@@ -22,12 +23,12 @@ interface SettingSectionProps {
   collapsible?: boolean;
 }
 
-const BADGE_COLORS: Record<NonNullable<SettingSectionBadge["variant"]>, string> = {
-  default: "text-fg-muted ring-fg-default/15",
-  warning: "text-status-warning ring-status-warning/40",
-  success: "text-status-success ring-status-success/40",
-  error: "text-status-error ring-status-error/40",
-};
+const BADGE_VARIANTS = {
+  default: "outline",
+  warning: "warning",
+  success: "success",
+  error: "destructive",
+} as const;
 
 const BODY = "flex flex-col divide-y divide-border-subtle";
 // A small mono label with a hairline running to the right, as in design D.
@@ -70,11 +71,12 @@ export function SettingSection({
         <h3 className={`${LABEL} min-w-0 flex-1`}>
           <span className="shrink-0">{title}</span>
           {badge && (
-            <span
-              className={`shrink-0 rounded-xs px-1.5 py-px tracking-normal normal-case ring-1 ring-inset ${BADGE_COLORS[badge.variant ?? "default"]}`}
+            <Badge
+              variant={BADGE_VARIANTS[badge.variant ?? "default"]}
+              className="tracking-normal normal-case"
             >
               {badge.label}
-            </span>
+            </Badge>
           )}
         </h3>
         {action && (

@@ -175,8 +175,8 @@ export function SpaceDetails({ space, active, onOpen, onDone }: SpaceDetailsProp
           </Button>
         ))}
         {presets.length === 0 && (
-          <span className="flex items-center gap-2 text-ui-xs text-fg-subtle">
-            <FloppyDisk size={13} />
+          <span className="col-span-full flex items-center gap-2 text-ui-xs text-fg-subtle">
+            <FloppyDisk size={13} className="shrink-0" />
             Build a layout from the new tab menu to open it here.
           </span>
         )}

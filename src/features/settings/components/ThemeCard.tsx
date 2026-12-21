@@ -43,7 +43,7 @@ export function ThemeCard({
     <div
       className={cn(
         "relative flex flex-col overflow-hidden rounded-xl border transition-colors",
-        active ? "border-fg-muted" : "border-border hover:border-fg-subtle",
+        active ? "border-primary/60" : "border-border hover:border-fg-subtle",
       )}
     >
       <Button
@@ -67,7 +67,7 @@ export function ThemeCard({
               <title>{warnings.join(". ")}</title>
             </WarningCircle>
           )}
-          {active && <Check size={14} weight="bold" className="shrink-0 text-fg-default" />}
+          {active && <Check size={14} weight="bold" className="shrink-0 text-primary" />}
         </span>
       </Button>
       {hasMenu && (

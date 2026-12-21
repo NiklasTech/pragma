@@ -44,7 +44,7 @@ describe("SettingRow", () => {
     const html = renderToStaticMarkup(
       <>
         <SettingRow
-          label="Auto Save"
+          label="Auto save"
           control={
             <Select value="off">
               <SelectTrigger>
@@ -67,7 +67,7 @@ describe("SettingRow", () => {
     const input = /<input[^>]*data-slot="input"[^>]*>/.exec(html)?.[0] ?? "";
     const triggerLabel = /aria-labelledby="([^"]*)"/.exec(trigger)?.[1];
     const inputLabel = /aria-labelledby="([^"]*)"/.exec(input)?.[1];
-    expect(html).toMatch(new RegExp(`id="${triggerLabel}"[^>]*>Auto Save`));
+    expect(html).toMatch(new RegExp(`id="${triggerLabel}"[^>]*>Auto save`));
     expect(html).toMatch(new RegExp(`id="${inputLabel}"[^>]*>Base URL`));
   });
 });

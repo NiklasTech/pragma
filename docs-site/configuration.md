@@ -20,19 +20,19 @@ Open the settings with `Cmd/Ctrl + ,` or from the command palette. A row of tabs
 
 | Setting                  | Default         | Notes                                             |
 | ------------------------ | --------------- | ------------------------------------------------- |
-| Font Size                | 14              |                                                   |
-| Font Family              | JetBrains Mono  | Pick any installed font from the font manager     |
-| Tab Size                 | 2               |                                                   |
-| Insert Spaces            | On              |                                                   |
-| Word Wrap                | Off             |                                                   |
-| Vim Mode                 | Off             | Vim keybindings in the editor                     |
-| Auto Save                | On focus change | Off, on focus change or after a delay             |
-| Auto Save Delay          | 1000 ms         | Used when auto save waits for a delay             |
-| Format on Save           | Off             |                                                   |
-| Trim Trailing Whitespace | Off             |                                                   |
-| Insert Final Newline     | Off             |                                                   |
-| Sticky Lines             | Off             | Keeps the enclosing scope visible while scrolling |
-| Line Numbers             | On              |                                                   |
+| Font size                | 14              |                                                   |
+| Font family              | JetBrains Mono  | Pick any installed font from the font manager     |
+| Tab size                 | 2               |                                                   |
+| Insert spaces            | On              |                                                   |
+| Word wrap                | Off             |                                                   |
+| Vim mode                 | Off             | Vim keybindings in the editor                     |
+| Auto save                | On focus change | Off, on focus change or after a delay             |
+| Auto save delay          | 1000 ms         | Used when auto save waits for a delay             |
+| Format on save           | Off             |                                                   |
+| Trim trailing whitespace | Off             |                                                   |
+| Insert final newline     | Off             |                                                   |
+| Sticky lines             | Off             | Keeps the enclosing scope visible while scrolling |
+| Line numbers             | On              |                                                   |
 
 **Display** has the finer settings: line height (1.6), font weight (400), letter spacing, padding, ligatures, cursor style and blinking, whitespace, rulers, indent guides, bracket pair colors, the current line, scroll past end, the markers in the scroll bar, and **Mark lines an agent wrote**, which colors the gutter of lines an agent changed in its worktree.
 
@@ -40,14 +40,14 @@ Open the settings with `Cmd/Ctrl + ,` or from the command palette. A row of tabs
 
 | Setting             | Default        | Notes                                                                               |
 | ------------------- | -------------- | ----------------------------------------------------------------------------------- |
-| Default Shell       | System default | Path to the shell. Empty uses the default of the operating system                   |
-| Font Size           | 13             |                                                                                     |
-| Font Family         | JetBrains Mono |                                                                                     |
+| Default shell       | System default | Path to the shell. Empty uses the default of the operating system                   |
+| Font size           | 13             |                                                                                     |
+| Font family         | JetBrains Mono |                                                                                     |
 | Scrollback          | 10000 lines    | Between 1000 and 100000                                                             |
-| Cursor Style        | Block          |                                                                                     |
-| Copy on Select      | Off            | Copies selected text right away                                                     |
-| Restore Scrollback  | Off            | Also restores the output after a restart. Tabs, splits and folders always come back |
-| Command Suggestions | On             | AI suggestions while you type, with the model from **Settings > Editor > Models**   |
+| Cursor style        | Block          |                                                                                     |
+| Copy on select      | Off            | Copies selected text right away                                                     |
+| Restore scrollback  | Off            | Also restores the output after a restart. Tabs, splits and folders always come back |
+| Command suggestions | On             | AI suggestions while you type, with the model from **Settings > Editor > Models**   |
 
 ## Appearance
 
@@ -56,24 +56,24 @@ Themes are described in the [theming guide](./theming.md). **Interface** sets ho
 | Setting  | Default | Notes                                                                               |
 | -------- | ------- | ----------------------------------------------------------------------------------- |
 | Density  | Default | Compact, Default or Comfortable. Scales the height of rows, tabs and bars           |
-| UI Scale | 100%    | 80% to 150%. Scales the text and sizes of the UI, not the editor and terminal fonts |
-| UI Font  | Default | Any installed font                                                                  |
+| UI scale | 100%    | 80% to 150%. Scales the text and sizes of the UI, not the editor and terminal fonts |
+| UI font  | Default | Any installed font                                                                  |
 
 `Cmd/Ctrl + Plus`, `Cmd/Ctrl + Minus` and `Cmd/Ctrl + 0` change and reset the UI scale. While the editor or a terminal has focus, the same keys change their font size instead.
 
 The **Editor** section gives the editor and the terminals their own colors:
 
-- **Editor Theme** uses the editor and syntax colors of another theme, so a light editor can sit in a dark UI and the other way round.
-- **Terminal Theme** does the same for the terminal colors.
-- **Editor Colors** overrides the editor background or single syntax colors. Overrides stay when you switch themes and can be reset one by one.
+- **Editor theme** uses the editor and syntax colors of another theme, so a light editor can sit in a dark UI and the other way round.
+- **Terminal theme** does the same for the terminal colors.
+- **Editor colors** overrides the editor background or single syntax colors. Overrides stay when you switch themes and can be reset one by one.
 
 ### Accessibility
 
 | Setting                            | Default       | Notes                                                                                 |
 | ---------------------------------- | ------------- | ------------------------------------------------------------------------------------- |
-| Reduce Motion                      | Follow system | Follows the system setting or forces it on or off. Removes transitions and animations |
-| Always Show Focus Outlines         | Off           | A thick outline on the focused control, also after mouse clicks                       |
-| Color Blind Friendly Status Colors | Off           | Git, diff and status colors that stay apart with red-green color blindness            |
+| Reduce motion                      | Follow system | Follows the system setting or forces it on or off. Removes transitions and animations |
+| Always show focus outlines         | Off           | A thick outline on the focused control, also after mouse clicks                       |
+| Color blind friendly status colors | Off           | Git, diff and status colors that stay apart with red-green color blindness            |
 
 Status is never shown by color alone. The file tree and the Git panel show a letter per file, diffs mark lines with `+` and `-`, and in the editor gutter deleted lines use a triangle. For low vision, pick High Contrast Dark or High Contrast Light.
 
@@ -81,7 +81,7 @@ Status is never shown by color alone. The file tree and the Git panel show a let
 
 This category holds what belongs to the open project:
 
-- **Panels**: **Reset Layout** restores the panel sizes.
+- **Panels**: **Reset layout** restores the panel sizes.
 - **Terminal environment**: variables that every terminal of this project starts with.
 - **Editor**: tab size and rulers for this project only.
 - **Agent**: where [writing sessions](./agents/worktrees.md#choose-where-writing-sessions-work), [coding CLI launches](./agents/coding-clis.md#run-several-clis-side-by-side), [parallel tasks](./agents/tasks.md#start-tasks-in-parallel) and [child sessions](./agents/child-sessions.md#environments) work, and a step limit for the project.

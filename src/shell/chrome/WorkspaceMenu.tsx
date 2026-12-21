@@ -170,7 +170,7 @@ export function WorkspaceMenu() {
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <FolderOpen size={14} />
-              Open Recent
+              Open recent
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="min-w-[240px]">
               {recentFolders.slice(0, 5).map((path) => (

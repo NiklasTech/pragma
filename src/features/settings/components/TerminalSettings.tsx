@@ -45,7 +45,7 @@ export function TerminalSettings() {
     <div className="flex flex-col gap-2">
       <SettingSection title="Shell">
         <SettingRow
-          label="Default Shell"
+          label="Default shell"
           description="Path to the shell executable. Leave empty to use the system default."
           control={
             <Input
@@ -61,7 +61,7 @@ export function TerminalSettings() {
       <SettingSection title="Appearance">
         <div className="grid grid-cols-2 gap-3 py-3">
           <label className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-ui-sm text-fg-default">Font Size</span>
+            <span className="text-ui-sm text-fg-default">Font size</span>
             <Input
               type="number"
               min={8}
@@ -85,7 +85,7 @@ export function TerminalSettings() {
             />
           </label>
           <label className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-ui-sm text-fg-default">Line Height</span>
+            <span className="text-ui-sm text-fg-default">Line height</span>
             <Input
               type="number"
               min={1}
@@ -99,7 +99,7 @@ export function TerminalSettings() {
             />
           </label>
           <div className="col-span-full flex min-w-0 flex-col gap-1.5">
-            <span className="text-ui-sm text-fg-default">Font Family</span>
+            <span className="text-ui-sm text-fg-default">Font family</span>
             <FontSelect
               value={{ fontId: terminal.fontId, fontFamily: terminal.fontFamily }}
               onChange={(v) => update({ fontId: v.fontId, fontFamily: v.fontFamily })}
@@ -107,7 +107,7 @@ export function TerminalSettings() {
           </div>
         </div>
         <SettingRow
-          label="Cursor Style"
+          label="Cursor style"
           control={
             <Select
               value={terminal.cursorStyle}
@@ -127,7 +127,7 @@ export function TerminalSettings() {
           }
         />
         <SettingRow
-          label="Cursor Blink"
+          label="Cursor blink"
           control={
             <Switch
               checked={terminal.cursorBlink}
@@ -139,7 +139,7 @@ export function TerminalSettings() {
 
       <SettingSection title="Behavior">
         <SettingRow
-          label="Copy on Select"
+          label="Copy on select"
           description="Copy selected terminal text to the clipboard automatically"
           control={
             <Switch
@@ -149,7 +149,7 @@ export function TerminalSettings() {
           }
         />
         <SettingRow
-          label="Restore Scrollback"
+          label="Restore scrollback"
           description="Also restore terminal output after a restart. Tabs, splits and working directories are always restored."
           control={
             <Switch
@@ -162,7 +162,7 @@ export function TerminalSettings() {
 
       <SettingSection title="AI">
         <SettingRow
-          label="Command Suggestions"
+          label="Command suggestions"
           description="Show AI-powered command suggestions while typing"
           control={
             <Switch

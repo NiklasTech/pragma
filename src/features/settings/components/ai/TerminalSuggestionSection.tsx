@@ -34,7 +34,7 @@ export function TerminalSuggestionSection() {
   const setAISettings = useSettingsStore((state) => state.setAISettings);
 
   return (
-    <SettingSection title="Terminal Suggestions">
+    <SettingSection title="Terminal suggestions">
       <SettingRow
         label="Terminal provider"
         description="Which provider suggests commands in the terminal"

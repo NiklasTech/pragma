@@ -84,7 +84,7 @@ export function FileHistoryDialog() {
     <Dialog open={!!path} onOpenChange={(open) => !open && close()}>
       <DialogContent className="flex max-h-[85vh] flex-col gap-3 overflow-hidden sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>File History</DialogTitle>
+          <DialogTitle>File history</DialogTitle>
           <DialogDescription className="truncate font-mono" title={relPath ?? undefined}>
             {relPath ?? "Open a repository to see the history of a file."}
           </DialogDescription>

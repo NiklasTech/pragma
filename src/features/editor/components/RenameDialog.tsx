@@ -40,7 +40,7 @@ export function RenameDialog() {
     <Dialog open={request !== null} onOpenChange={(open) => !open && closeDialog()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Rename Symbol</DialogTitle>
+          <DialogTitle>Rename symbol</DialogTitle>
           <DialogDescription>
             Rename {request ? `"${request.currentName}"` : "symbol"} and all its references.
           </DialogDescription>

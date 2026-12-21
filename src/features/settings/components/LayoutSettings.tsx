@@ -29,7 +29,7 @@ export function LayoutSettings() {
     <div className="flex flex-col gap-2">
       <SettingSection title="Panels">
         <SettingRow
-          label="Reset Layout"
+          label="Reset layout"
           description="Restore sidebar, terminal and AI panel sizes to the default layout"
           control={
             <AlertDialog>

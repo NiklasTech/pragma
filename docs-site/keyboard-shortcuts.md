@@ -43,4 +43,4 @@ Right-click menus of agents, tabs and terminals show a letter next to each actio
 
 Each action can be reset to its default, and all shortcuts can be reset at once. On macOS the menu bar shows your shortcuts and uses them too.
 
-When a default changes in an update, a shortcut you never changed moves to the new default. A shortcut you set yourself is kept. Vim keybindings in the editor are separate and are turned on with **Vim Mode** in **Settings > Editor**.
+When a default changes in an update, a shortcut you never changed moves to the new default. A shortcut you set yourself is kept. Vim keybindings in the editor are separate and are turned on with **Vim mode** in **Settings > Editor**.

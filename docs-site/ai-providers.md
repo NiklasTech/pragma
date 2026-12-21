@@ -43,7 +43,7 @@ Every account then shows up as its own choice on the [start card](./agents/start
 
 **Settings > Editor > Models** holds the provider for the editor's AI features:
 
-1. Pick the provider under **Default Provider**.
+1. Pick the provider under **Default provider**.
 2. Enter the API key and save it. Pragma stores it in the operating system keychain, never in a file.
 3. Pick a **Model**. The list is loaded from the provider once a key is saved.
 4. **Connection** tests the provider, the model and the base URL.
@@ -85,7 +85,7 @@ Pick **Custom** and enter a base URL and a model. Include the version path, for 
 
 The same page has the settings of the features that use the API key:
 
-- **Inline Completion** shows ghost-text suggestions while you type, after a short wait you can set. `Tab` accepts the whole suggestion, `Cmd/Ctrl + Right` the next word and `Cmd/Ctrl + Shift + Right` the next line. `Alt + ]` asks for another suggestion and `Alt + [` goes back to an earlier one.
-- **Terminal Suggestions** picks the provider and model for command suggestions in the terminal. Turn them on or off with **Command Suggestions** in **Settings > Terminal**.
+- **Inline completion** shows ghost-text suggestions while you type, after a short wait you can set. `Tab` accepts the whole suggestion, `Cmd/Ctrl + Right` the next word and `Cmd/Ctrl + Shift + Right` the next line. `Alt + ]` asks for another suggestion and `Alt + [` goes back to an earlier one.
+- **Terminal suggestions** picks the provider and model for command suggestions in the terminal. Turn them on or off with **Command suggestions** in **Settings > Terminal**.
 
 Voice input has its own engines and needs no API key, see [Voice dictation](./agents/voice-dictation.md).

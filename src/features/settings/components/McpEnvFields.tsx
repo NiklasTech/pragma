@@ -87,7 +87,7 @@ export function McpEnvFields({ value, savedKeys, missingKeys, onChange }: McpEnv
               be stored in plain text.
             </p>
             <Button size="xs" variant="outline" onClick={moveToSecrets} className="shrink-0">
-              Move to Secrets
+              Move to secrets
             </Button>
           </div>
         )}
@@ -103,7 +103,7 @@ export function McpEnvFields({ value, savedKeys, missingKeys, onChange }: McpEnv
             className="gap-1"
           >
             <Plus size={12} />
-            Add Secret
+            Add secret
           </Button>
         </div>
         {secrets.length === 0 && (

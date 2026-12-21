@@ -9,7 +9,7 @@ export function ChatContextSettings() {
   const { activeFile, openTabs, gitDiff, terminal, setSource } = useChatContextSettings();
 
   return (
-    <SettingSection title="Chat Context">
+    <SettingSection title="Chat context">
       <SettingRow
         label="Active file and selection"
         description="Attach the file you are editing and any selected code to every chat message"

@@ -60,7 +60,7 @@ export function EditorAppearanceSettings() {
   return (
     <SettingSection title="Editor">
       <SettingRow
-        label="Editor Theme"
+        label="Editor theme"
         description="Editor, gutter and diff colors. Pick another theme to give the editor its own look."
         control={
           <ThemeChoice
@@ -71,7 +71,7 @@ export function EditorAppearanceSettings() {
         }
       />
       <SettingRow
-        label="Terminal Theme"
+        label="Terminal theme"
         description="Colors of the terminals."
         control={
           <ThemeChoice
@@ -82,7 +82,7 @@ export function EditorAppearanceSettings() {
         }
       />
       <SettingRow
-        label="Editor Colors"
+        label="Editor colors"
         description={
           overrideCount > 0
             ? `${overrideCount} ${overrideCount === 1 ? "color" : "colors"} overridden`

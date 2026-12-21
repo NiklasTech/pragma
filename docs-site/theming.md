@@ -60,9 +60,9 @@ Missing tokens come from the base theme, including its light or dark mode. Refer
 
 ## Themes folder
 
-Custom themes are `.json` files in the `themes` folder of Pragma's application data directory. Select **Open Themes Folder** in **Settings > Appearance** to open it. Pragma lists every file there under **Custom Themes** and reloads a theme as soon as you save its file. If a file has errors, Pragma shows them and keeps the last valid version of the theme active.
+Custom themes are `.json` files in the `themes` folder of Pragma's application data directory. Select **Open themes folder** in **Settings > Appearance** to open it. Pragma lists every file there under **Custom themes** and reloads a theme as soon as you save its file. If a file has errors, Pragma shows them and keeps the last valid version of the theme active.
 
-- **Import Theme** validates a JSON file and copies it into the themes folder.
+- **Import theme** validates a JSON file and copies it into the themes folder.
 - **Duplicate** (in a theme card's menu) creates a file that extends the theme, ready to edit.
 - **Export** saves a theme as a JSON file. Themes from the folder export as written; other themes export in full.
 - **Delete** removes a custom theme. When a custom theme is deleted while active, Pragma falls back to `dark-default`.

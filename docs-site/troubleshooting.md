@@ -25,7 +25,7 @@ Model lists come from the provider, so a provider needs its key before its model
 ## AI chat or completion does nothing
 
 - Check that a provider and a model are picked in **Settings > Editor > Models**.
-- Check that **Inline Completion** is on in the same place, and **Command Suggestions** in **Settings > Terminal**, if you expect gray-text suggestions in the editor or the terminal.
+- Check that **Inline completion** is on in the same place, and **Command suggestions** in **Settings > Terminal**, if you expect gray-text suggestions in the editor or the terminal.
 
 ## MCP server fails to start
 

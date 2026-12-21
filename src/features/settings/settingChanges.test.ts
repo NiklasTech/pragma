@@ -16,12 +16,12 @@ describe("settingChanges", () => {
   });
 
   it("finds the setting of a row by its label within an area", () => {
-    expect(findSetting("Font Size", "editor")?.keys).toEqual(["editor.fontSize"]);
-    expect(findSetting("Font Size", "agents")).toBeUndefined();
+    expect(findSetting("Font size", "editor")?.keys).toEqual(["editor.fontSize"]);
+    expect(findSetting("Font size", "agents")).toBeUndefined();
   });
 
   it("marks a setting as changed only when a value differs from the default", () => {
-    const fontSize = findSetting("Font Size", "editor")!;
+    const fontSize = findSetting("Font size", "editor")!;
     expect(isChanged(fontSize, defaultSettings)).toBe(false);
     expect(isChanged(fontSize, withEditor({ fontSize: 99 }))).toBe(true);
   });
@@ -36,7 +36,7 @@ describe("settingChanges", () => {
 
   it("resets one value and keeps the rest of its group", () => {
     const state = withEditor({ fontSize: 99, tabSize: 8 });
-    const patch = resetPatch(state, findSetting("Font Size", "editor")!);
+    const patch = resetPatch(state, findSetting("Font size", "editor")!);
     expect(patch.editor?.fontSize).toBe(defaultSettings.editor.fontSize);
     expect(patch.editor?.tabSize).toBe(8);
   });

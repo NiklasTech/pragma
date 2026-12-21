@@ -45,7 +45,7 @@ export function InlineCompletionSection({
   onNextEditChange,
 }: InlineCompletionSectionProps) {
   return (
-    <SettingSection title="Inline Completion">
+    <SettingSection title="Inline completion">
       <SettingRow
         label="Enable"
         description="Show AI ghost-text suggestions in the editor"

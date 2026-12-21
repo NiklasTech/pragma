@@ -51,8 +51,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-font-size",
     keys: ["editor.fontSize"],
-    label: "Font Size",
-    searchLabel: "Editor Font Size",
+    label: "Font size",
+    searchLabel: "Editor font size",
     description: "Editor font size in pixels",
     keywords: "font size editor text",
     category: "editor",
@@ -62,8 +62,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-font-family",
     keys: ["editor.fontFamily", "editor.fontId"],
-    label: "Font Family",
-    searchLabel: "Editor Font Family",
+    label: "Font family",
+    searchLabel: "Editor font family",
     description: "Monospace font for the editor",
     keywords: "font family editor mono",
     category: "editor",
@@ -73,7 +73,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-tab-size",
     keys: ["editor.tabSize"],
-    label: "Tab Size",
+    label: "Tab size",
     description: "Number of spaces per tab",
     keywords: "tab indentation editor",
     category: "editor",
@@ -83,7 +83,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-insert-spaces",
     keys: ["editor.insertSpaces"],
-    label: "Insert Spaces",
+    label: "Insert spaces",
     description: "Use spaces instead of tabs",
     keywords: "spaces tabs indentation",
     category: "editor",
@@ -93,7 +93,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-word-wrap",
     keys: ["editor.wordWrap"],
-    label: "Word Wrap",
+    label: "Word wrap",
     description: "Wrap long lines to fit the viewport",
     keywords: "wrap line editor",
     category: "editor",
@@ -103,7 +103,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-vim",
     keys: ["editor.vimMode"],
-    label: "Vim Mode",
+    label: "Vim mode",
     description: "Modal keybindings for the editor",
     keywords: "vim keybindings editor modal",
     category: "editor",
@@ -113,7 +113,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-line-numbers",
     keys: ["editor.lineNumbers"],
-    label: "Line Numbers",
+    label: "Line numbers",
     description: "Show line numbers in the gutter",
     keywords: "line numbers gutter editor",
     category: "editor",
@@ -123,7 +123,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-sticky-lines",
     keys: ["editor.stickyLines"],
-    label: "Sticky Lines",
+    label: "Sticky lines",
     description: "Keep context lines visible while scrolling",
     keywords: "sticky lines context editor",
     category: "editor",
@@ -134,7 +134,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-auto-save",
     keys: ["editor.autoSave"],
-    label: "Auto Save",
+    label: "Auto save",
     description: "Automatically save changed files",
     keywords: "auto save editor",
     category: "editor",
@@ -144,7 +144,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-auto-save-delay",
     keys: ["editor.autoSaveDelay"],
-    label: "Auto Save Delay",
+    label: "Auto save delay",
     description: "Milliseconds before auto save triggers",
     keywords: "auto save delay milliseconds editor",
     category: "editor",
@@ -154,7 +154,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-format-on-save",
     keys: ["editor.formatOnSave"],
-    label: "Format on Save",
+    label: "Format on save",
     description: "Format with the language server when saving",
     keywords: "format save editor prettier",
     category: "editor",
@@ -164,7 +164,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-trim-whitespace",
     keys: ["editor.trimTrailingWhitespace"],
-    label: "Trim Trailing Whitespace",
+    label: "Trim trailing whitespace",
     description: "Remove trailing spaces and tabs when saving",
     keywords: "trim trailing whitespace save editor",
     category: "editor",
@@ -174,7 +174,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-final-newline",
     keys: ["editor.insertFinalNewline"],
-    label: "Insert Final Newline",
+    label: "Insert final newline",
     description: "End the file with a newline when saving",
     keywords: "final newline end of file save editor",
     category: "editor",
@@ -185,7 +185,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-render-whitespace",
     keys: ["editor.renderWhitespace"],
-    label: "Render Whitespace",
+    label: "Render whitespace",
     description: "Show spaces and tabs",
     keywords: "whitespace spaces tabs invisible editor",
     category: "editor",
@@ -205,7 +205,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-indent-guides",
     keys: ["editor.indentGuides"],
-    label: "Indent Guides",
+    label: "Indent guides",
     description: "Show vertical lines at each indentation level",
     keywords: "indent guides indentation lines editor",
     category: "editor",
@@ -215,7 +215,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-bracket-colors",
     keys: ["editor.bracketPairColorization"],
-    label: "Bracket Pair Colorization",
+    label: "Bracket pair colorization",
     description: "Color matching brackets by nesting depth",
     keywords: "bracket pair color rainbow editor",
     category: "editor",
@@ -225,8 +225,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-cursor-style",
     keys: ["editor.cursorStyle"],
-    label: "Cursor Style",
-    searchLabel: "Editor Cursor Style",
+    label: "Cursor style",
+    searchLabel: "Editor cursor style",
     description: "Line, block or underline cursor in the editor",
     keywords: "cursor style block line underline editor",
     category: "editor",
@@ -236,7 +236,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-cursor-blinking",
     keys: ["editor.cursorBlinking"],
-    label: "Cursor Blinking",
+    label: "Cursor blinking",
     description: "Let the editor cursor blink",
     keywords: "cursor blink blinking editor",
     category: "editor",
@@ -246,8 +246,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-line-height",
     keys: ["editor.lineHeight"],
-    label: "Line Height",
-    searchLabel: "Editor Line Height",
+    label: "Line height",
+    searchLabel: "Editor line height",
     description: "Line height as a multiple of the font size",
     keywords: "line height spacing editor",
     category: "editor",
@@ -257,7 +257,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-font-weight",
     keys: ["editor.fontWeight"],
-    label: "Font Weight",
+    label: "Font weight",
     description: "Weight of the editor text",
     keywords: "font weight bold thin editor",
     category: "editor",
@@ -267,7 +267,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-letter-spacing",
     keys: ["editor.letterSpacing"],
-    label: "Letter Spacing",
+    label: "Letter spacing",
     description: "Extra space between characters in pixels",
     keywords: "letter spacing tracking editor",
     category: "editor",
@@ -277,7 +277,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-padding",
     keys: ["editor.padding"],
-    label: "Editor Padding",
+    label: "Editor padding",
     description: "Space above and below the text in pixels",
     keywords: "padding space top bottom editor",
     category: "editor",
@@ -287,7 +287,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-highlight-line",
     keys: ["editor.highlightActiveLine"],
-    label: "Highlight Current Line",
+    label: "Highlight current line",
     description: "Tint the line the cursor is on",
     keywords: "highlight current active line editor",
     category: "editor",
@@ -297,7 +297,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-scroll-past-end",
     keys: ["editor.scrollPastEnd"],
-    label: "Scroll Past End",
+    label: "Scroll past end",
     description: "Scroll the last line up to the top of the editor",
     keywords: "scroll past end bottom editor",
     category: "editor",
@@ -307,7 +307,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-font-ligatures",
     keys: ["editor.fontLigatures"],
-    label: "Font Ligatures",
+    label: "Font ligatures",
     description: "Combine character sequences like => into ligatures",
     keywords: "font ligatures editor",
     category: "editor",
@@ -327,7 +327,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-overview-markers",
     keys: ["editor.overviewMarkers"],
-    label: "Overview Markers",
+    label: "Overview markers",
     description: "Mark diagnostics, search matches and git changes next to the scrollbar",
     keywords: "overview ruler scrollbar markers minimap editor",
     category: "editor",
@@ -338,8 +338,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-shell",
     keys: ["terminal.shell"],
-    label: "Default Shell",
-    searchLabel: "Terminal Shell",
+    label: "Default shell",
+    searchLabel: "Terminal shell",
     description: "Path to the shell executable",
     keywords: "shell zsh bash powershell terminal",
     category: "terminal",
@@ -349,8 +349,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-font-size",
     keys: ["terminal.fontSize"],
-    label: "Font Size",
-    searchLabel: "Terminal Font Size",
+    label: "Font size",
+    searchLabel: "Terminal font size",
     description: "Terminal font size in pixels",
     keywords: "font size terminal",
     category: "terminal",
@@ -360,8 +360,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-font-family",
     keys: ["terminal.fontFamily", "terminal.fontId"],
-    label: "Font Family",
-    searchLabel: "Terminal Font Family",
+    label: "Font family",
+    searchLabel: "Terminal font family",
     description: "Monospace font for terminals",
     keywords: "font family terminal mono",
     category: "terminal",
@@ -372,7 +372,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "terminal-scrollback",
     keys: ["terminal.scrollback"],
     label: "Scrollback",
-    searchLabel: "Terminal Scrollback",
+    searchLabel: "Terminal scrollback",
     description: "Lines a terminal keeps in its history",
     keywords: "scrollback buffer terminal history",
     category: "terminal",
@@ -382,8 +382,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-line-height",
     keys: ["terminal.lineHeight"],
-    label: "Line Height",
-    searchLabel: "Terminal Line Height",
+    label: "Line height",
+    searchLabel: "Terminal line height",
     description: "Line height of terminal text",
     keywords: "line height spacing terminal",
     category: "terminal",
@@ -393,8 +393,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-cursor-style",
     keys: ["terminal.cursorStyle"],
-    label: "Cursor Style",
-    searchLabel: "Terminal Cursor Style",
+    label: "Cursor style",
+    searchLabel: "Terminal cursor style",
     description: "Block, underline or bar cursor in terminals",
     keywords: "cursor style block bar underline terminal",
     category: "terminal",
@@ -404,7 +404,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-cursor-blink",
     keys: ["terminal.cursorBlink"],
-    label: "Cursor Blink",
+    label: "Cursor blink",
     description: "Let the terminal cursor blink",
     keywords: "cursor blink terminal",
     category: "terminal",
@@ -414,7 +414,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-copy-on-select",
     keys: ["terminal.copyOnSelect"],
-    label: "Copy on Select",
+    label: "Copy on select",
     description: "Copy selected terminal text to the clipboard automatically",
     keywords: "copy select clipboard terminal",
     category: "terminal",
@@ -424,7 +424,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-restore-scrollback",
     keys: ["terminal.restoreScrollback"],
-    label: "Restore Scrollback",
+    label: "Restore scrollback",
     description: "Also restore terminal output after a restart",
     keywords: "restore scrollback restart history terminal",
     category: "terminal",
@@ -434,7 +434,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-ai-suggestions",
     keys: ["terminal.aiSuggestions"],
-    label: "Command Suggestions",
+    label: "Command suggestions",
     searchLabel: "Terminal AI Suggestions",
     description: "Show AI-powered command suggestions while typing",
     keywords: "ai suggestions terminal command",
@@ -446,7 +446,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "terminal-environment",
     keys: ["terminal.envByWorkspace"],
     label: "Terminal environment",
-    searchLabel: "Terminal Environment Variables",
+    searchLabel: "Terminal environment variables",
     description: "Environment variables for terminals started in this space",
     keywords: "environment variables env path terminal space",
     category: "spaces",
@@ -457,8 +457,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "ai-provider",
     keys: ["ai.defaultProvider", "ai.providers", "ai.cliProvider"],
-    label: "Default Provider",
-    searchLabel: "AI Provider",
+    label: "Default provider",
+    searchLabel: "AI provider",
     description: "AI provider used for chat and inline completion",
     keywords: "ai provider model openai anthropic ollama api key base url",
     category: "editor",
@@ -469,7 +469,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "ai-model",
     keys: ["ai.defaultModel"],
     label: "Model",
-    searchLabel: "AI Model",
+    searchLabel: "AI model",
     description: "Used for chat and agent runs",
     keywords: "ai model chat agent",
     category: "editor",
@@ -489,7 +489,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "ai-inline-completion",
     keys: ["ai.inlineCompletion"],
-    label: "Inline Completion",
+    label: "Inline completion",
     description: "Show AI ghost-text suggestions in the editor",
     keywords: "inline completion ghost text ai",
     category: "editor",
@@ -582,7 +582,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "agent-allowed-commands",
     keys: ["agent.allowedCommands"],
-    label: "Allowed Commands",
+    label: "Allowed commands",
     description: "Shell commands agents may run without asking",
     keywords: "agent allowed commands shell allowlist",
     category: "agents",
@@ -613,7 +613,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "agent-remove-worktrees",
     keys: ["agent.removeWorktrees"],
     label: "Remove worktrees automatically when a session is finished",
-    searchLabel: "Remove Worktrees",
+    searchLabel: "Remove worktrees",
     description: "Delete a session's worktree after a merge or when it is archived",
     keywords: "worktree remove cleanup session",
     category: "git",
@@ -746,7 +746,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "voice-engine",
     keys: ["ai.voiceEngine"],
     label: "Engine",
-    searchLabel: "Voice Engine",
+    searchLabel: "Voice engine",
     description: "Transcription backend used by the composer microphone",
     keywords: "voice engine whisper parakeet web speech transcription",
     category: "agents",
@@ -757,7 +757,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "voice-model",
     keys: ["ai.parakeetModel", "ai.whisperModel"],
     label: "Model",
-    searchLabel: "Voice Model",
+    searchLabel: "Voice model",
     description: "Local speech model of the selected engine",
     keywords: "voice model parakeet whisper download",
     category: "agents",
@@ -798,7 +798,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "ui-scale",
     keys: ["appearance.uiScale"],
-    label: "UI Scale",
+    label: "UI scale",
     description: "Size of the whole interface",
     keywords: "ui scale zoom size bigger smaller",
     category: "appearance",
@@ -808,7 +808,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "ui-font",
     keys: ["appearance.uiFontId", "appearance.uiFontFamily"],
-    label: "UI Font",
+    label: "UI font",
     description: "Font for the interface",
     keywords: "ui font interface typeface",
     category: "appearance",
@@ -818,7 +818,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-theme",
     keys: ["editor.colorTheme"],
-    label: "Editor Theme",
+    label: "Editor theme",
     description: "Editor, gutter and diff colors",
     keywords: "editor theme syntax colors background",
     category: "appearance",
@@ -828,7 +828,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "terminal-theme",
     keys: ["terminal.colorTheme"],
-    label: "Terminal Theme",
+    label: "Terminal theme",
     description: "Colors of the terminals",
     keywords: "terminal theme colors ansi",
     category: "appearance",
@@ -838,7 +838,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "editor-colors",
     keys: ["editor.colorOverrides"],
-    label: "Editor Colors",
+    label: "Editor colors",
     description: "Change single editor and syntax colors",
     keywords: "editor colors override syntax custom",
     category: "appearance",
@@ -848,7 +848,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "reduce-motion",
     keys: ["appearance.reduceMotion"],
-    label: "Reduce Motion",
+    label: "Reduce motion",
     description: "Removes transitions and animations of panels, dialogs and lists",
     keywords: "accessibility reduce motion animation",
     category: "appearance",
@@ -858,7 +858,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "focus-outlines",
     keys: ["appearance.alwaysShowFocus"],
-    label: "Always Show Focus Outlines",
+    label: "Always show focus outlines",
     description: "Keeps a thick outline on the focused control",
     keywords: "accessibility focus outline keyboard",
     category: "appearance",
@@ -868,7 +868,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "color-blind-status",
     keys: ["appearance.colorBlindStatus"],
-    label: "Color Blind Friendly Status Colors",
+    label: "Color blind friendly status colors",
     description: "Git, diff and status colors that stay apart with red-green color vision",
     keywords: "accessibility color blind high contrast status",
     category: "appearance",
@@ -880,7 +880,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "lsp-enabled",
     keys: ["experimental.lsp"],
     label: "Enable language servers",
-    searchLabel: "Language Servers",
+    searchLabel: "Language servers",
     description: "Language server support for completion, navigation and diagnostics",
     keywords: "lsp language server typescript rust python go java",
     category: "editor",
@@ -890,7 +890,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "lsp-languages",
     keys: ["lsp.enabled"],
-    label: "Language Servers",
+    label: "Language servers",
     searchLabel: "Language Server per Language",
     description: "Turn single language servers on or off",
     keywords: "lsp language server per language enable",
@@ -912,7 +912,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "mcp-servers",
     keys: ["mcp.servers"],
     label: "MCP servers",
-    searchLabel: "MCP Servers",
+    searchLabel: "MCP servers",
     description: "Model Context Protocol servers agents can use as tools",
     keywords: "mcp servers model context protocol tools",
     category: "extensions",
@@ -922,7 +922,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
   {
     id: "keyboard-shortcuts",
     keys: ["shortcuts"],
-    label: "Keyboard Shortcuts",
+    label: "Keyboard shortcuts",
     description: "Every shortcut in one place",
     keywords: "keyboard shortcuts keymap hotkey bindings",
     category: "keys",

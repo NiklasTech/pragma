@@ -66,7 +66,7 @@ export function EditorDisplaySettings() {
   return (
     <SettingSection title="Display" collapsible>
       <SettingRow
-        label="Render Whitespace"
+        label="Render whitespace"
         description="Show spaces and tabs. Boundary skips single spaces between words."
         control={
           <Select
@@ -92,7 +92,7 @@ export function EditorDisplaySettings() {
         control={<RulersInput />}
       />
       <SettingRow
-        label="Indent Guides"
+        label="Indent guides"
         description="Show vertical lines at each indentation level"
         control={
           <Switch
@@ -102,7 +102,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Bracket Pair Colorization"
+        label="Bracket pair colorization"
         description="Color matching brackets by nesting depth"
         control={
           <Switch
@@ -112,7 +112,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Cursor Style"
+        label="Cursor style"
         control={
           <Select
             value={editor.cursorStyle}
@@ -132,7 +132,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Cursor Blinking"
+        label="Cursor blinking"
         control={
           <Switch
             checked={editor.cursorBlinking}
@@ -141,7 +141,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Line Height"
+        label="Line height"
         description="Line height as a multiple of the font size"
         control={
           <Input
@@ -159,7 +159,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Font Weight"
+        label="Font weight"
         control={
           <Select
             value={String(clampEditorFontWeight(editor.fontWeight))}
@@ -181,7 +181,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Letter Spacing"
+        label="Letter spacing"
         description="Extra space between characters in pixels, from -2 to 4"
         control={
           <Input
@@ -198,7 +198,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Editor Padding"
+        label="Editor padding"
         description="Space above and below the text in pixels, from 0 to 48"
         control={
           <Input
@@ -215,7 +215,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Highlight Current Line"
+        label="Highlight current line"
         control={
           <Switch
             checked={editor.highlightActiveLine}
@@ -224,7 +224,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Scroll Past End"
+        label="Scroll past end"
         description="Scroll the last line up to the top of the editor"
         control={
           <Switch
@@ -234,7 +234,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Font Ligatures"
+        label="Font ligatures"
         description="Combine character sequences like => into ligatures if the font has them"
         control={
           <Switch
@@ -244,7 +244,7 @@ export function EditorDisplaySettings() {
         }
       />
       <SettingRow
-        label="Overview Markers"
+        label="Overview markers"
         description="Mark diagnostics, search matches, git changes and the cursor next to the scrollbar"
         control={
           <Switch

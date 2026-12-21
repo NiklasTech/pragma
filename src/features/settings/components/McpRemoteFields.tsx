@@ -114,7 +114,7 @@ export function McpRemoteFields({ value, savedKeys, missingKeys, onChange }: Mcp
               stored in plain text.
             </p>
             <Button size="xs" variant="outline" onClick={moveToSecrets} className="shrink-0">
-              Move to Secrets
+              Move to secrets
             </Button>
           </div>
         )}
@@ -132,7 +132,7 @@ export function McpRemoteFields({ value, savedKeys, missingKeys, onChange }: Mcp
             className="gap-1"
           >
             <Plus size={12} />
-            Add Secret
+            Add secret
           </Button>
         </div>
         {secretHeaders.map((entry, index) => (

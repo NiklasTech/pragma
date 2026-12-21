@@ -17,7 +17,7 @@ export function CallStackSection({ isRunning }: { isRunning: boolean }) {
 
   return (
     <div className="space-y-1.5">
-      <SectionLabel title="Call Stack" count={frames.length} />
+      <SectionLabel title="Call stack" count={frames.length} />
       {isStopped && exception && (
         <div role="alert" className="space-y-0.5 rounded-md bg-status-error/10 px-2 py-1.5">
           <div className="text-ui-xs font-semibold text-status-error">

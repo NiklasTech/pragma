@@ -120,7 +120,7 @@ export function ProjectBlock() {
       <InputDialog
         open={creating}
         onOpenChange={setCreating}
-        title="Create Project"
+        title="Create project"
         description="Choose a name for your new project. It will be created inside the folder you select next."
         label="Project name"
         confirmLabel="Create"

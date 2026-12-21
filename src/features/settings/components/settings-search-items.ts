@@ -35,10 +35,10 @@ const PAGE_ITEMS: SearchItem[] = [
   },
   {
     id: "layout-reset",
-    label: "Reset Panel Sizes",
+    label: "Reset panel sizes",
     keywords: "layout reset panels size",
     category: "spaces",
-    target: "Reset Layout",
+    target: "Reset layout",
   },
   {
     id: "about-version",
