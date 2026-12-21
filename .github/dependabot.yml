@@ -10,9 +10,15 @@ updates:
     # vite-plus version in the catalog have to move in lockstep. Dependabot
     # cannot express that and used to bump only vite-plus, which broke the
     # frontend build. Update both by hand instead.
+    # @tauri-apps/api and the plugins have to be on the same minor version as
+    # their crates in src-tauri, or `tauri build` refuses them. Raise both by hand.
     ignore:
       - dependency-name: "vite"
       - dependency-name: "vite-plus"
+      - dependency-name: "@tauri-apps/api"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@tauri-apps/plugin-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       npm-dependencies:
         patterns:

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T21:01:47.994Z",
+  "generatedAt": "2026-12-21T23:18:43.691Z",
   "total": 108,
   "entries": [
     {
@@ -32,9 +32,9 @@
     },
     {
       "name": "@types/react",
-      "version": "19.3.3",
+      "version": "19.3.4",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/@types/react/v/19.3.3",
+      "url": "https://www.npmjs.com/package/@types/react/v/19.3.4",
       "source": "npm"
     },
     {
@@ -60,9 +60,9 @@
     },
     {
       "name": "ai",
-      "version": "7.1.4",
+      "version": "7.1.15",
       "license": "Apache-2.0",
-      "url": "https://www.npmjs.com/package/ai/v/7.1.4",
+      "url": "https://www.npmjs.com/package/ai/v/7.1.15",
       "source": "npm"
     },
     {
@@ -403,9 +403,9 @@
     },
     {
       "name": "react-resizable-panels",
-      "version": "4.27.2",
+      "version": "4.27.6",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/react-resizable-panels/v/4.27.2",
+      "url": "https://www.npmjs.com/package/react-resizable-panels/v/4.27.6",
       "source": "npm"
     },
     {
@@ -494,9 +494,9 @@
     },
     {
       "name": "streamdown",
-      "version": "2.8.2",
+      "version": "2.8.3",
       "license": "Apache-2.0",
-      "url": "https://www.npmjs.com/package/streamdown/v/2.8.2",
+      "url": "https://www.npmjs.com/package/streamdown/v/2.8.3",
       "source": "npm"
     },
     {
@@ -655,23 +655,23 @@
     },
     {
       "name": "toml_edit",
-      "version": "0.25.21+spec-1.1.0",
+      "version": "0.25.22+spec-1.1.0",
       "license": "MIT OR Apache-2.0",
-      "url": "https://crates.io/crates/toml_edit/0.25.21+spec-1.1.0",
+      "url": "https://crates.io/crates/toml_edit/0.25.22+spec-1.1.0",
       "source": "rust"
     },
     {
       "name": "tw-animate-css",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "license": "MIT",
-      "url": "https://www.npmjs.com/package/tw-animate-css/v/1.4.0",
+      "url": "https://www.npmjs.com/package/tw-animate-css/v/1.5.0",
       "source": "npm"
     },
     {
       "name": "typescript",
-      "version": "7.0.2",
+      "version": "7.1.2",
       "license": "Apache-2.0",
-      "url": "https://www.npmjs.com/package/typescript/v/7.0.2",
+      "url": "https://www.npmjs.com/package/typescript/v/7.1.2",
       "source": "npm"
     },
     {
@@ -746,9 +746,9 @@
     },
     {
       "name": "zip",
-      "version": "9.9.0",
+      "version": "9.10.0",
       "license": "MIT",
-      "url": "https://crates.io/crates/zip/9.9.0",
+      "url": "https://crates.io/crates/zip/9.10.0",
       "source": "rust"
     },
     {
