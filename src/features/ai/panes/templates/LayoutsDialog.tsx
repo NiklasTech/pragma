@@ -207,7 +207,7 @@ function LayoutsEditor({ rootPath, initialId }: { rootPath: string; initialId: s
       <span className="truncate text-ui-xs text-fg-default">{name}</span>
     </Button>
   );
-  const heading = "px-2 pt-2 text-ui-2xs font-medium text-fg-subtle";
+  const heading = "section-label px-2 pt-2";
 
   return (
     <div className="flex min-h-0 flex-1">

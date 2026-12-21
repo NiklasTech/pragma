@@ -73,7 +73,7 @@ export function EmptyLeafView({ leafId }: { leafId: string }) {
 
         {candidates.length > 0 && (
           <div className="flex w-full flex-col gap-1.5">
-            <p className="px-1 text-ui-2xs font-medium text-fg-subtle">Recent threads</p>
+            <p className="section-label px-1">Recent threads</p>
             {candidates.length > RECENT_LIMIT && (
               <Input
                 value={query}

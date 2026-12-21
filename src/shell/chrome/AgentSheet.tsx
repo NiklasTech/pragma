@@ -6,6 +6,7 @@ import { openInRepository } from "@/features/ai/sessions/openInRepository";
 import { useAgentStatesStore } from "@/features/ai/state/agentStates";
 import { useAgentsUiStore } from "@/features/ai/store/agentsUi";
 import { sessionEnvironment } from "@/features/ai/worktree/cwd";
+import { FolderName } from "@/shared/components/FolderName";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Kbd } from "@/shared/components/ui/kbd";
@@ -15,9 +16,11 @@ import { usePresence } from "@/shared/hooks/usePresence";
 import { formatShortcut, getIsMac, TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
 import { cn } from "@/shared/lib/utils";
 import { repositorySessions, useAIStore, type ChatSession } from "@/shared/stores/ai";
+import { useFolderLabel } from "@/shared/stores/folderStates";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useSettingsStore } from "@/shared/stores/settings";
+import { primaryFolder } from "@/shared/stores/spaces/model";
 import { useUiMode } from "@/shared/mode";
 
 import { earlierSessions, sheetGroups } from "./agentSheetGroups";
@@ -164,6 +167,8 @@ export function AgentSheet() {
     [chatSessions, rootPath, entries, filter],
   );
 
+  const { name } = useFolderLabel(space ? primaryFolder(space) : null);
+
   if (!mounted || !space) return null;
 
   const focusedLeafId = inAgents ? (trees[space.activeTabId]?.focusedLeafId ?? null) : null;
@@ -181,7 +186,7 @@ export function AgentSheet() {
   return (
     <aside
       ref={ref}
-      aria-label={`Agents in ${space.name}`}
+      aria-label={`Agents in ${name}`}
       inert={!shown}
       className={cn(
         "absolute top-0 bottom-1.5 left-11 z-40 flex w-[300px] max-w-[calc(100%-3.5rem)] flex-col overflow-hidden rounded-well bg-bg-sheet shadow-[var(--shadow-md)] ring-1 ring-border",
@@ -192,7 +197,9 @@ export function AgentSheet() {
       <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 font-mono text-ui-xs">
         <span className="font-semibold text-fg-default">agents</span>
         <span className="text-fg-subtle">in</span>
-        <span className="min-w-0 truncate text-fg-muted">{space.name}</span>
+        <span className="flex min-w-0 items-baseline gap-1.5 text-fg-muted">
+          <FolderName path={primaryFolder(space)} />
+        </span>
         <Kbd className="ml-auto">esc</Kbd>
       </header>
 

@@ -257,7 +257,7 @@ function ReviewBody({
           aria-label="Changed files"
           className="flex w-75 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border-subtle p-2.5"
         >
-          <span className="px-2.5 pt-1 pb-1.5 text-ui-xs font-medium text-fg-subtle">Changed</span>
+          <span className="section-label px-2.5 pt-1 pb-1.5">Changed</span>
           {navPaths.length === 0 && (
             <p className="px-2.5 py-2 text-ui-sm text-fg-muted">Nothing changed yet.</p>
           )}

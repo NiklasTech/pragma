@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { FolderName } from "@/shared/components/FolderName";
+import { FolderInitial, FolderName } from "@/shared/components/FolderName";
 import { Button } from "@/shared/components/ui/button";
 import {
   OverlaySheet,
@@ -54,7 +54,7 @@ export function SpacesOverlay() {
           aria-label="Spaces"
           className="flex w-[240px] shrink-0 flex-col gap-0.5 border-r border-border-subtle bg-bg-ground/40 p-2.5"
         >
-          <span className="px-2.5 pt-0.5 pb-2 text-ui-xs font-medium text-fg-subtle">Spaces</span>
+          <span className="section-label px-2.5 pt-0.5 pb-2">Spaces</span>
           {spaces.map((space) => {
             const count = sessions.filter(
               (session) => space.folders.includes(session.rootPath) && !session.archived,
@@ -73,7 +73,7 @@ export function SpacesOverlay() {
                 )}
               >
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-bg-active text-ui-xs font-semibold text-fg-muted">
-                  {space.name.charAt(0).toUpperCase()}
+                  <FolderInitial path={primaryFolder(space)} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex min-w-0 items-baseline gap-1.5 text-ui-sm font-medium">

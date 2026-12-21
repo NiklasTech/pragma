@@ -14,3 +14,8 @@ export function FolderName({ path }: { path: string }) {
     </>
   );
 }
+
+/** The first letter of a folder's name, for the small square mark of a space. */
+export function FolderInitial({ path }: { path: string }) {
+  return useFolderLabel(path).name.charAt(0).toUpperCase();
+}

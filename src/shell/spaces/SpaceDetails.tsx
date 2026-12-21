@@ -18,7 +18,7 @@ import { useAgentsPanesStore } from "@/features/ai/panes/store";
 
 import { worktreeRows } from "./spaceSummary";
 
-const LABEL = "text-ui-xs font-medium text-fg-subtle";
+const LABEL = "section-label";
 
 interface SpaceDetailsProps {
   space: Space;

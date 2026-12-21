@@ -2,7 +2,7 @@ import { Circle, Stop, Terminal } from "@phosphor-icons/react";
 
 import { Button } from "@/shared/components/ui/button";
 import { SectionLabel } from "@/shared/components/SectionLabel";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { FolderName } from "@/shared/components/FolderName";
 import type { RunProcess } from "@/shared/stores/runConfig";
 
 interface OtherRepositoryProcessesProps {
@@ -33,8 +33,11 @@ export function OtherRepositoryProcesses({
               <span className="truncate text-ui-sm font-medium text-fg-default">
                 {process.configName}
               </span>
-              <span className="truncate text-ui-xs text-fg-muted" title={process.rootPath}>
-                {getWorkspaceName(process.rootPath)}
+              <span
+                className="flex min-w-0 gap-1.5 text-ui-xs text-fg-muted"
+                title={process.rootPath}
+              >
+                <FolderName path={process.rootPath} />
               </span>
             </span>
             <Button

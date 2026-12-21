@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { folderLabel, useFolderStates } from "@/shared/stores/folderStates";
 import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores/commandPalette";
 import { useOverlayStore } from "@/shared/stores/overlays";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
@@ -9,7 +9,11 @@ import { openAllRunning } from "@/shell/chrome/openAllRunning";
 import { useRegisterPaletteCommands } from "./useRegisterPaletteCommands";
 
 function repositoryItems(paths: string[]) {
-  return paths.map((path) => ({ id: path, label: getWorkspaceName(path), detail: path }));
+  const { states } = useFolderStates.getState();
+  return paths.map((path) => {
+    const { name, detail } = folderLabel(path, states[path]);
+    return { id: path, label: detail ? `${name} (${detail})` : name, detail: path };
+  });
 }
 
 export function useRepositoryPaletteCommands(): void {
