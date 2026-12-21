@@ -35,7 +35,7 @@ export function InlineEditPanel({ view, id }: { view: EditorView; id: number }) 
     <div
       role="group"
       aria-label="Edit with AI"
-      className="flex max-w-[680px] flex-col gap-2 rounded-[11px] bg-bg-sheet py-2 pr-2 pl-3 font-sans shadow-[var(--shadow-md)] ring-1 ring-border ring-inset"
+      className="flex max-w-[680px] flex-col gap-2 rounded-lg bg-bg-sheet py-2 pr-2 pl-3 font-sans shadow-[var(--shadow-md)] ring-1 ring-border ring-inset"
     >
       <div className="flex items-center gap-2">
         <Sparkle size={14} aria-hidden="true" className="shrink-0 text-fg-muted" />
@@ -62,7 +62,7 @@ export function InlineEditPanel({ view, id }: { view: EditorView; id: number }) 
         />
         {model && (
           <span
-            className="flex h-6 max-w-[200px] shrink-0 items-center rounded-[6px] bg-bg-hover px-2 text-ui-xs text-fg-muted"
+            className="flex h-6 max-w-[200px] shrink-0 items-center rounded-sm bg-bg-hover px-2 text-ui-xs text-fg-muted"
             title={`${model.provider} · ${model.model}`}
           >
             <span className="truncate">{model.model}</span>

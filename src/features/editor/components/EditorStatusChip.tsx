@@ -67,7 +67,7 @@ export function EditorStatusChip({ panelId }: EditorStatusChipProps) {
           variant="ghost"
           onClick={() => useLayoutStore.getState().addFloatingPanel("problems")}
           aria-label={`${errors} errors and ${warnings} warnings, open problems`}
-          className="h-auto gap-1 rounded-[4px] p-0 text-[length:inherit] font-normal text-inherit hover:bg-transparent hover:text-fg-default px-0.5"
+          className="h-auto gap-1 rounded-xs p-0 text-[length:inherit] font-normal text-inherit hover:bg-transparent hover:text-fg-default px-0.5"
         >
           {errors > 0 && <XCircle size={11} className="text-status-error" aria-hidden="true" />}
           {errors > 0 && errors}

@@ -11,9 +11,9 @@ const COLOR_CLASSES: Record<AgentColor, string> = {
 };
 
 const SIZE_CLASSES = {
-  sm: "size-3.75 rounded-[4px] text-[8.5px]",
-  md: "size-4.5 rounded-[5px] text-[10px]",
-  lg: "size-6.5 rounded-[7px] text-[13px]",
+  sm: "size-3.75 rounded-xs text-ui-3xs",
+  md: "size-4.5 rounded-sm text-ui-2xs",
+  lg: "size-6.5 rounded-sm text-ui-sm",
 } as const;
 
 interface AgentMarkProps {

@@ -49,7 +49,7 @@ import { TaskAssignments } from "./TaskAssignments";
 const VIEW_HINT = "How the agent shows. The default is in Settings › Agents";
 
 const CARD =
-  "h-auto flex-col items-stretch gap-1.5 rounded-[12px] px-3.5 py-3 text-left text-ui-sm font-normal text-fg-default ring-1 ring-border-subtle ring-inset hover:bg-transparent hover:ring-border";
+  "h-auto flex-col items-stretch gap-1.5 rounded-lg px-3.5 py-3 text-left text-ui-sm font-normal text-fg-default ring-1 ring-border-subtle ring-inset hover:bg-transparent hover:ring-border";
 
 function homePath(path: string): string {
   return path.replace(/^\/(Users|home)\/[^/]+/, "~");
@@ -209,7 +209,7 @@ export function AgentsHome() {
           {name ? (
             <span
               aria-hidden="true"
-              className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-bg-active text-[19px] font-semibold text-fg-muted"
+              className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-bg-active text-ui-lg font-semibold text-fg-muted"
             >
               {name.charAt(0).toUpperCase()}
             </span>
@@ -217,7 +217,7 @@ export function AgentsHome() {
             <PragmaMark animation="intro" className="size-9 text-fg-default" />
           )}
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 className="truncate text-[22px] font-semibold tracking-tight text-fg-default">
+            <h1 className="truncate text-ui-xl font-semibold tracking-tight text-fg-default">
               {name || "Open a folder"}
             </h1>
             {facts.length > 0 && (
@@ -233,7 +233,7 @@ export function AgentsHome() {
             event.preventDefault();
             void start();
           }}
-          className="flex flex-col gap-2.5 rounded-[14px] bg-bg-sheet py-3 pr-3.5 pl-4 shadow-[var(--shadow-sm)] ring-1 ring-border ring-inset transition-shadow duration-(--motion-fast) focus-within:ring-border-focus"
+          className="flex flex-col gap-2.5 rounded-xl bg-bg-sheet py-3 pr-3.5 pl-4 shadow-[var(--shadow-sm)] ring-1 ring-border ring-inset transition-shadow duration-(--motion-fast) focus-within:ring-border-focus"
         >
           <Textarea
             autoFocus

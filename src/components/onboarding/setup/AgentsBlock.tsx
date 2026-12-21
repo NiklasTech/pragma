@@ -99,7 +99,7 @@ export function AgentsBlock() {
       <div className="flex flex-col">{installed.map(tile)}</div>
       {missing.length > 0 && (
         <Collapsible defaultOpen={installed.length === 0}>
-          <CollapsibleTrigger className="group flex w-full min-w-0 items-center gap-2 rounded-[4px] py-1 text-left font-mono text-ui-2xs text-fg-subtle hover:text-fg-default">
+          <CollapsibleTrigger className="group flex w-full min-w-0 items-center gap-2 rounded-xs py-1 text-left font-mono text-ui-2xs text-fg-subtle hover:text-fg-default">
             <CaretRight
               size={10}
               aria-hidden="true"

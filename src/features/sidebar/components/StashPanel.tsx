@@ -40,10 +40,10 @@ export function StashPanel() {
         ) : (
           <CaretRight size={11} className="text-fg-subtle" />
         )}
-        <span className="font-mono text-[10.5px] tracking-[0.08em] text-fg-subtle uppercase">
+        <span className="font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
           Stashes
         </span>
-        <span className="rounded-[3px] px-1.5 font-mono text-[10.5px] text-fg-muted tabular-nums ring-1 ring-fg-default/15 ring-inset">
+        <span className="rounded-xs px-1.5 font-mono text-ui-2xs text-fg-muted tabular-nums ring-1 ring-fg-default/15 ring-inset">
           {stashes.length}
         </span>
       </Button>

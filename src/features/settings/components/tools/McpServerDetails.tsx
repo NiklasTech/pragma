@@ -15,7 +15,7 @@ const LOG_TAIL = 6;
 
 function Label({ children }: { children: string }) {
   return (
-    <span className="font-mono text-[10px] tracking-[0.06em] text-fg-subtle uppercase">
+    <span className="font-mono text-ui-2xs tracking-[0.06em] text-fg-subtle uppercase">
       {children}
     </span>
   );
@@ -72,7 +72,7 @@ export function McpServerDetails({
   const tail = logs.slice(-LOG_TAIL);
 
   return (
-    <div id={id} className="flex flex-col gap-2.5 pt-0.5 pb-3.5 pl-[22px] text-[12.5px]">
+    <div id={id} className="flex flex-col gap-2.5 pt-0.5 pb-3.5 pl-[22px] text-ui-sm">
       {state.kind === "sign-in" && (missingSecrets?.length ?? 0) === 0 && (
         <p className="leading-relaxed text-fg-muted">
           <span className="font-medium text-fg-default">{server.name} wants you to sign in.</span>{" "}
@@ -92,7 +92,7 @@ export function McpServerDetails({
       )}
 
       {state.kind === "failed" && tail.length > 0 && (
-        <div className="rounded-[5px] bg-bg-well px-3 py-2 font-mono text-[11px] leading-[1.75] ring-1 ring-border-subtle ring-inset">
+        <div className="rounded-sm bg-bg-well px-3 py-2 font-mono text-ui-2xs leading-[1.75] ring-1 ring-border-subtle ring-inset">
           {tail.map((entry, index) => (
             <div key={`${entry.timestamp}-${index}`} className="flex min-w-0 gap-2.5">
               <span className="shrink-0 text-fg-subtle tabular-nums">{time(entry.timestamp)}</span>
@@ -115,7 +115,7 @@ export function McpServerDetails({
       {tools.length > 0 ? (
         <div className="flex flex-wrap gap-1.5">
           {tools.map((tool) => (
-            <Chip key={tool.name} title={tool.description} className="font-mono text-[10.5px]">
+            <Chip key={tool.name} title={tool.description} className="font-mono text-ui-2xs">
               {tool.name}
             </Chip>
           ))}
@@ -146,22 +146,22 @@ export function McpServerDetails({
                 <span
                   key={cli.cli}
                   title={source}
-                  className="inline-flex h-7 max-w-full min-w-0 items-center gap-2 rounded-[5px] pr-2.5 pl-1.5 font-mono text-[11px] text-fg-default ring-1 ring-fg-default/15 ring-inset"
+                  className="inline-flex h-7 max-w-full min-w-0 items-center gap-2 rounded-sm pr-2.5 pl-1.5 font-mono text-ui-2xs text-fg-default ring-1 ring-fg-default/15 ring-inset"
                 >
                   {mark}
                   <span className="shrink-0">{cli.name}</span>
-                  <span className="max-w-64 truncate text-[10.5px] text-fg-subtle">{source}</span>
+                  <span className="max-w-64 truncate text-ui-2xs text-fg-subtle">{source}</span>
                 </span>
               ) : (
                 <Button
                   key={cli.cli}
                   variant="ghost"
                   onClick={() => onShare(cli.cli)}
-                  className="h-7 gap-2 pr-2.5 pl-1.5 text-[11px] font-normal text-fg-muted ring-1 ring-border-subtle ring-inset"
+                  className="h-7 gap-2 pr-2.5 pl-1.5 text-ui-2xs font-normal text-fg-muted ring-1 ring-border-subtle ring-inset"
                 >
                   {mark}
                   {cli.name}
-                  <span className="text-[10.5px] text-state-needs-you">+ share</span>
+                  <span className="text-ui-2xs text-state-needs-you">+ share</span>
                 </Button>
               );
             })}

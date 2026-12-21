@@ -56,7 +56,7 @@ export function AgentViewChoice({
             };
           })}
         />
-        <span className="flex h-8.5 min-w-0 flex-1 items-center gap-2 rounded-[9px] bg-bg-well pr-1 pl-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
+        <span className="flex h-8.5 min-w-0 flex-1 items-center gap-2 rounded-md bg-bg-well pr-1 pl-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
           <span className="truncate">{HINTS[view]}</span>
           <span className="ml-auto shrink-0 pr-1.5 text-ui-2xs text-fg-subtle">
             {view !== preferred && supports(preferred) ? (

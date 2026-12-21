@@ -153,7 +153,7 @@ function PeekBody({ session, onClose }: { session: ChatSession; onClose: () => v
           <PragmaMark variant="compact" className="size-6.5 shrink-0 text-fg-default" />
         )}
         <div className="flex min-w-0 flex-col gap-0.5">
-          <OverlaySheetTitle className="truncate text-[15px]">{title}</OverlaySheetTitle>
+          <OverlaySheetTitle className="truncate text-ui-md">{title}</OverlaySheetTitle>
           <span className="flex min-w-0 items-center gap-1.5 truncate text-ui-sm text-fg-muted">
             {agentName}
             {spaceName && <span>· {spaceName}</span>}
@@ -161,7 +161,7 @@ function PeekBody({ session, onClose }: { session: ChatSession; onClose: () => v
           </span>
         </div>
         <span className="ml-auto flex shrink-0 items-center gap-1">
-          <span className="mr-1.5 flex h-6 items-center gap-1.5 rounded-[6px] bg-bg-hover px-2 text-ui-xs text-fg-muted">
+          <span className="mr-1.5 flex h-6 items-center gap-1.5 rounded-sm bg-bg-hover px-2 text-ui-xs text-fg-muted">
             <StatusDot state={state} decorative />
             {ended ? terminalPaneLabel(endedLook) : AGENT_STATE_LABELS[state]}
           </span>

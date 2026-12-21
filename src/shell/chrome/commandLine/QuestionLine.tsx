@@ -44,7 +44,7 @@ export function QuestionLine({ question, identity, elsewhere, onGo, onType }: Qu
       onKeyDown={handleKeyDown}
       className="flex min-w-0 flex-1 items-center gap-2.5"
     >
-      <span className="flex h-5.5 max-w-[220px] min-w-0 shrink-0 items-center gap-1.5 rounded-[4px] pr-2 pl-1 text-fg-default ring-1 ring-fg-default/15 ring-inset">
+      <span className="flex h-5.5 max-w-[220px] min-w-0 shrink-0 items-center gap-1.5 rounded-xs pr-2 pl-1 text-fg-default ring-1 ring-fg-default/15 ring-inset">
         <SessionMark identity={identity} surface="chrome" />
         <span className="truncate">
           {elsewhere ? `tab ${question.entry.tabNumber} · ${identity.name}` : identity.name}
@@ -52,7 +52,7 @@ export function QuestionLine({ question, identity, elsewhere, onGo, onType }: Qu
       </span>
       <span className="shrink-0 text-ui-xs text-fg-default">{text}</span>
       {request && (
-        <code className="min-w-0 truncate rounded-[4px] bg-bg-well px-1.75 py-0.5 text-ui-xs text-fg-default ring-1 ring-fg-default/15 ring-inset">
+        <code className="min-w-0 truncate rounded-xs bg-bg-well px-1.75 py-0.5 text-ui-xs text-fg-default ring-1 ring-fg-default/15 ring-inset">
           {request}
         </code>
       )}

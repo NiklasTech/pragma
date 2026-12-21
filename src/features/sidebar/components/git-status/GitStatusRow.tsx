@@ -22,11 +22,11 @@ export function GitStatusRow({ row, ...actions }: { row: GitRow } & GitStatusRow
       <div className="flex h-7 items-end gap-2 px-3 pb-1">
         <span
           title="Conflicts to resolve"
-          className="inline-flex size-4 items-center justify-center rounded-[3px] bg-status-error/15 font-mono text-[10px] font-bold text-status-error"
+          className="inline-flex size-4 items-center justify-center rounded-xs bg-status-error/15 font-mono text-ui-2xs font-bold text-status-error"
         >
           !
         </span>
-        <span className="font-mono text-[10.5px] text-fg-subtle tabular-nums">{row.count}</span>
+        <span className="font-mono text-ui-2xs text-fg-subtle tabular-nums">{row.count}</span>
       </div>
     );
   }

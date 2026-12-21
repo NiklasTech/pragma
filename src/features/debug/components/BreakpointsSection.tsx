@@ -70,7 +70,7 @@ export function BreakpointsSection({ breakpointCount }: { breakpointCount: numbe
                   <span
                     className={cn(
                       "size-2 shrink-0 bg-[#e51400]",
-                      kind === "logpoint" ? "rotate-45 rounded-[1px]" : "rounded-full",
+                      kind === "logpoint" ? "rotate-45 rounded-2xs" : "rounded-full",
                     )}
                   />
                   <span className="truncate text-ui-xs text-fg-default">

@@ -25,8 +25,8 @@ export function ThemePreview({ theme, right }: { theme: Theme; right?: Theme }) 
       }}
     >
       <span className="flex h-2 gap-[3px]">
-        <span className="w-[30px] rounded-[3px] opacity-15" style={{ background: left.ink }} />
-        <span className="ml-auto w-[18px] rounded-[3px]" style={{ background: other.accent }} />
+        <span className="w-7.5 rounded-xs opacity-15" style={{ background: left.ink }} />
+        <span className="ml-auto w-4.5 rounded-xs" style={{ background: other.accent }} />
       </span>
       <span className="flex flex-1 gap-1">
         <span className="flex-1 rounded" style={{ background: left.well }} />

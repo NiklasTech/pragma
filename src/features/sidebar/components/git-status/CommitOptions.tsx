@@ -69,7 +69,7 @@ export function CommitOptions({ stagedCount }: { stagedCount: number }) {
 
   return (
     <div className="flex h-6 items-center gap-1">
-      <label className="flex items-center gap-1.5 font-mono text-[11px] text-fg-subtle">
+      <label className="flex items-center gap-1.5 font-mono text-ui-2xs text-fg-subtle">
         <Switch
           size="sm"
           checked={commitAmend}

@@ -22,12 +22,15 @@ export const FIXED_TOKENS = {
   },
   typography: {
     ui: {
+      "3xs": "9px",
       "2xs": "11px",
       xs: "12px",
       sm: "13px",
       base: "13px",
       md: "14px",
       lg: "17px",
+      xl: "22px",
+      "2xl": "36px",
     },
     editor: "14px",
     lineHeight: {

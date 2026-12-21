@@ -21,7 +21,7 @@ export function OnboardingWelcome({ onSetUp, onSkip }: OnboardingWelcomeProps) {
         <span className="text-primary">›</span>pragma setup
       </div>
       <PragmaMark animation="intro" className="size-16 text-fg-default" />
-      <h1 className="text-[36px] leading-[1.15] font-semibold tracking-[-0.02em] text-fg-default">
+      <h1 className="text-ui-2xl leading-[1.15] font-semibold tracking-[-0.02em] text-fg-default">
         Agents and code in one window.
       </h1>
       <p className="text-ui-md leading-relaxed text-fg-muted">
@@ -34,7 +34,7 @@ export function OnboardingWelcome({ onSetUp, onSkip }: OnboardingWelcomeProps) {
             key={fact.name}
             className="flex items-center gap-3.5 border-t border-border-subtle px-4 py-3 first:border-t-0"
           >
-            <span aria-hidden="true" className={`size-[9px] shrink-0 rounded-[2px] ${fact.cell}`} />
+            <span aria-hidden="true" className={`size-2.25 shrink-0 rounded-2xs ${fact.cell}`} />
             <span className="w-[70px] text-fg-default">{fact.name}</span>
             <span className="text-fg-muted">{fact.text}</span>
           </div>

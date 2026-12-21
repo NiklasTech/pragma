@@ -5,9 +5,20 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["ui-2xs", "ui-xs", "ui-sm", "ui-base", "ui-md", "ui-lg", "editor"],
+      text: [
+        "ui-3xs",
+        "ui-2xs",
+        "ui-xs",
+        "ui-sm",
+        "ui-base",
+        "ui-md",
+        "ui-lg",
+        "ui-xl",
+        "ui-2xl",
+        "editor",
+      ],
       leading: ["ui-2xs", "ui-xs", "ui-sm", "ui-base", "ui-md", "ui-lg", "editor"],
-      radius: ["pill", "tab", "control", "well", "sheet"],
+      radius: ["2xs", "pill", "tab", "control", "well", "sheet"],
     },
   },
 });

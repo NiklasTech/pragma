@@ -76,7 +76,7 @@ function Card({ card, more }: { card: AttentionCardItem; more: number }) {
       ref={ref}
       role="status"
       aria-label={`${name}: ${summary(card.kind)}`}
-      className="pointer-events-auto flex w-[340px] animate-in flex-col gap-2.5 rounded-[12px] bg-bg-sheet py-3 pr-3 pl-3.5 shadow-[var(--shadow-md)] ring-1 ring-border duration-200 ease-(--motion-ease-out) ring-inset fade-in-0 slide-in-from-bottom-3 motion-reduce:animate-none"
+      className="pointer-events-auto flex w-[340px] animate-in flex-col gap-2.5 rounded-lg bg-bg-sheet py-3 pr-3 pl-3.5 shadow-[var(--shadow-md)] ring-1 ring-border duration-200 ease-(--motion-ease-out) ring-inset fade-in-0 slide-in-from-bottom-3 motion-reduce:animate-none"
     >
       <div className="flex min-w-0 items-center gap-2">
         <StatusDot state={state} decorative />

@@ -214,7 +214,7 @@ function ReviewBody({
           <PragmaMark variant="compact" className="size-6.5 shrink-0" />
         )}
         <div className="flex min-w-0 flex-col gap-0.5">
-          <OverlaySheetTitle className="truncate text-[17px]">{title}</OverlaySheetTitle>
+          <OverlaySheetTitle className="truncate text-ui-lg">{title}</OverlaySheetTitle>
           <span className="truncate text-ui-sm text-fg-muted">
             {name}
             {isWorktree && environment && (
@@ -231,7 +231,7 @@ function ReviewBody({
             )}
           </span>
         </div>
-        <span className="ml-3 flex h-5.5 shrink-0 items-center gap-1.5 rounded-[6px] bg-bg-hover px-2 text-ui-xs text-fg-muted">
+        <span className="ml-3 flex h-5.5 shrink-0 items-center gap-1.5 rounded-sm bg-bg-hover px-2 text-ui-xs text-fg-muted">
           {files.length} {files.length === 1 ? "file" : "files"}
           <span className="font-mono text-git-added">+{totals.added}</span>
           <span className="font-mono text-git-deleted">−{totals.removed}</span>
@@ -289,12 +289,12 @@ function ReviewBody({
             );
           })}
           {summary && (
-            <section className="mt-3 flex flex-col gap-1.5 rounded-[10px] bg-bg-well p-3 text-ui-sm leading-relaxed text-fg-muted">
+            <section className="mt-3 flex flex-col gap-1.5 rounded-md bg-bg-well p-3 text-ui-sm leading-relaxed text-fg-muted">
               <span className="text-ui-xs font-medium text-fg-subtle">{name}'s summary</span>
               <p className="line-clamp-8 whitespace-pre-wrap">{summary}</p>
             </section>
           )}
-          <section className="mt-2 flex flex-col gap-1 rounded-[10px] bg-bg-well p-3 text-ui-sm text-fg-muted">
+          <section className="mt-2 flex flex-col gap-1 rounded-md bg-bg-well p-3 text-ui-sm text-fg-muted">
             <span className="text-ui-xs font-medium text-fg-subtle">Your review</span>
             <span>
               <span className="text-fg-default">{tally.kept}</span> of {tally.total}{" "}

@@ -29,7 +29,7 @@ export function SpaceButton() {
       {workspaceName ? (
         <span
           aria-hidden="true"
-          className="flex size-5 shrink-0 items-center justify-center rounded-[6px] bg-bg-active text-[11px] text-fg-muted"
+          className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-bg-active text-ui-2xs text-fg-muted"
         >
           {workspaceName.charAt(0).toUpperCase()}
         </span>

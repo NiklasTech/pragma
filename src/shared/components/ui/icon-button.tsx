@@ -37,10 +37,7 @@ export function IconButton({
           <Button
             variant="ghost"
             aria-label={label}
-            className={cn(
-              size === "md" ? "size-7 rounded-[7px]" : "size-6 rounded-[6px]",
-              className,
-            )}
+            className={cn(size === "md" ? "size-7" : "size-6", className)}
             {...props}
           />
         }

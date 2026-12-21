@@ -138,7 +138,7 @@ export function ChangesHeader({
         {canPushPull && (
           <span
             title={`${ahead} to push, ${behind} to pull`}
-            className="mr-1 font-mono text-[11px] text-fg-subtle tabular-nums"
+            className="mr-1 font-mono text-ui-2xs text-fg-subtle tabular-nums"
           >
             <span className={ahead > 0 ? "text-primary" : undefined}>↑{ahead}</span>{" "}
             <span className={behind > 0 ? "text-primary" : undefined}>↓{behind}</span>

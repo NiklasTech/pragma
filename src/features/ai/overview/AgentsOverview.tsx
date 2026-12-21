@@ -95,7 +95,7 @@ function SpaceMark({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-4.5 shrink-0 items-center justify-center rounded-[5px] bg-bg-active text-[10px] font-semibold text-fg-muted"
+      className="flex size-4.5 shrink-0 items-center justify-center rounded-sm bg-bg-active text-ui-2xs font-semibold text-fg-muted"
     >
       {name.charAt(0).toUpperCase()}
     </span>
@@ -115,7 +115,7 @@ function Column({ header, children }: { header: ReactNode; children: ReactNode }
 
 function EmptyNote({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2.5 rounded-[12px] px-3.5 py-4.5 text-ui-sm text-fg-muted ring-1 ring-border-subtle ring-inset">
+    <div className="flex flex-col items-start gap-2.5 rounded-lg px-3.5 py-4.5 text-ui-sm text-fg-muted ring-1 ring-border-subtle ring-inset">
       {children}
     </div>
   );

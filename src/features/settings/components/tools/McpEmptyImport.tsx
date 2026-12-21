@@ -24,12 +24,12 @@ export function McpEmptyImport({ candidates, loaded, onImported }: McpEmptyImpor
   React.useEffect(() => setSelected(new Set(found)), [found]);
 
   if (!loaded) {
-    return <p className="py-3 text-[12.5px] text-fg-subtle">Looking at your coding CLIs...</p>;
+    return <p className="py-3 text-ui-sm text-fg-subtle">Looking at your coding CLIs...</p>;
   }
 
   if (found.length === 0) {
     return (
-      <p className="py-3 text-[12.5px] leading-relaxed text-fg-muted">
+      <p className="py-3 text-ui-sm leading-relaxed text-fg-muted">
         No MCP servers yet. Pragma looked in this folder and in the configs of Claude Code, Codex,
         Gemini CLI, Cursor and Claude Desktop. Add one by hand to give agents more tools.
       </p>
@@ -47,13 +47,13 @@ export function McpEmptyImport({ candidates, loaded, onImported }: McpEmptyImpor
 
   return (
     <div className="flex flex-col gap-3 py-2">
-      <p className="text-[12.5px] leading-relaxed text-fg-muted">
+      <p className="text-ui-sm leading-relaxed text-fg-muted">
         <span className="font-medium text-fg-default">
           Your coding CLIs already know {found.length} {found.length === 1 ? "server" : "servers"}.
         </span>{" "}
         Import them to see whether they work and which tools they bring.
       </p>
-      <div className="rounded-[6px] px-3 ring-1 ring-border-subtle ring-inset">
+      <div className="rounded-sm px-3 ring-1 ring-border-subtle ring-inset">
         <McpImportList candidates={found} selected={selected} onChange={setSelected} />
       </div>
       <div>

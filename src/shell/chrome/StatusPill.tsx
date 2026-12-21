@@ -37,7 +37,7 @@ export function StatusPill() {
       variant="ghost"
       onClick={() => openOverlay("overview")}
       title={first ? "Show every agent" : "No agent is running"}
-      className="h-6.5 gap-2.25 rounded-[5px] px-2.5 text-ui-2xs font-normal text-fg-subtle ring-1 ring-fg-default/15 ring-inset hover:bg-transparent hover:text-fg-muted hover:ring-fg-default/35"
+      className="h-6.5 gap-2.25 rounded-sm px-2.5 text-ui-2xs font-normal text-fg-subtle ring-1 ring-fg-default/15 ring-inset hover:bg-transparent hover:text-fg-muted hover:ring-fg-default/35"
     >
       <span className="flex items-center gap-[3px]" aria-hidden="true">
         {cells.length > 0 ? (
@@ -45,13 +45,13 @@ export function StatusPill() {
             <span
               key={`${state}-${index}`}
               className={cn(
-                "size-[7px] rounded-[1.5px] animate-in duration-200 zoom-in-50 fade-in-0 motion-reduce:animate-none",
+                "size-1.75 rounded-2xs animate-in duration-200 zoom-in-50 fade-in-0 motion-reduce:animate-none",
                 STATE_CELL_CLASSES[state],
               )}
             />
           ))
         ) : (
-          <span className={cn("size-[7px] rounded-[1.5px]", STATE_CELL_CLASSES.idle)} />
+          <span className={cn("size-1.75 rounded-2xs", STATE_CELL_CLASSES.idle)} />
         )}
       </span>
       <span className="flex items-center gap-1.5">

@@ -77,7 +77,7 @@ export function ReviewHunkCard({
   return (
     <article
       className={cn(
-        "shrink-0 overflow-hidden rounded-[11px] bg-bg-well ring-1 ring-border-subtle ring-inset",
+        "shrink-0 overflow-hidden rounded-lg bg-bg-well ring-1 ring-border-subtle ring-inset",
         state === "kept" && "ring-git-added/40",
       )}
     >
@@ -128,7 +128,7 @@ export function ReviewHunkCard({
       </div>
       <div
         className={cn(
-          "overflow-x-auto py-1.5 font-mono text-[12px] leading-5 [tab-size:4]",
+          "overflow-x-auto py-1.5 font-mono text-ui-xs leading-5 [tab-size:4]",
           state === "undone" && "line-through decoration-fg-subtle/40 opacity-40",
         )}
       >
@@ -145,7 +145,7 @@ export function ReviewHunkCard({
                   title="Comment on this line"
                   onClick={() => setDraft(key === draft ? null : key)}
                   className={cn(
-                    "h-5 w-full justify-start gap-0 rounded-none px-0 pr-3.5 pl-1 text-left font-mono text-[12px] font-normal text-fg-default hover:bg-bg-hover",
+                    "h-5 w-full justify-start gap-0 rounded-none px-0 pr-3.5 pl-1 text-left font-mono text-ui-xs font-normal text-fg-default hover:bg-bg-hover",
                     LINE_CLASS[line.type],
                   )}
                 >

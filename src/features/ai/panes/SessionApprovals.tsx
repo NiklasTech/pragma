@@ -110,7 +110,7 @@ export function SessionApprovals({
             }
             details={
               approval.code !== undefined ? (
-                <pre className="rounded-[5px] bg-bg-well p-2 font-mono text-ui-xs break-words whitespace-pre-wrap text-fg-default select-text">
+                <pre className="rounded-sm bg-bg-well p-2 font-mono text-ui-xs break-words whitespace-pre-wrap text-fg-default select-text">
                   {approval.code}
                 </pre>
               ) : undefined

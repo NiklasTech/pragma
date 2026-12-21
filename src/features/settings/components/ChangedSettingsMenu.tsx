@@ -32,14 +32,14 @@ export function ChangedSettingsMenu({ onSelect }: { onSelect: (item: SearchItem)
             disabled={count === 0}
             title={count === 0 ? "Everything is at its default" : "Settings you changed"}
             className={cn(
-              "h-5.5 shrink-0 gap-1.5 px-2 text-[10.5px] ring-1 ring-inset",
+              "h-5.5 shrink-0 gap-1.5 px-2 text-ui-2xs ring-1 ring-inset",
               count > 0 ? "text-fg-default ring-primary/45" : "text-fg-subtle ring-fg-default/15",
             )}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "size-1.5 rounded-[1px]",
+                "size-1.5 rounded-2xs",
                 count > 0 ? "bg-primary shadow-[0_0_6px_var(--color-primary)]" : "bg-fg-default/20",
               )}
             />

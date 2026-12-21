@@ -84,7 +84,7 @@ export function useAgentMenu(
     if (question.kind !== "attention") {
       const { text, request } = questionSummary(question, identity.name);
       prelude = (
-        <div className="mx-0.5 mt-0.5 mb-1 flex flex-col gap-1 rounded-[5px] bg-state-needs-you/8 px-2 py-1.75 ring-1 ring-state-needs-you/35 ring-inset">
+        <div className="mx-0.5 mt-0.5 mb-1 flex flex-col gap-1 rounded-sm bg-state-needs-you/8 px-2 py-1.75 ring-1 ring-state-needs-you/35 ring-inset">
           <span className="text-ui-2xs font-semibold text-state-needs-you">{text}</span>
           {request && <code className="truncate text-ui-2xs text-fg-default">{request}</code>}
         </div>

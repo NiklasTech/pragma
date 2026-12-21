@@ -32,7 +32,7 @@ const BADGE_COLORS: Record<NonNullable<SettingSectionBadge["variant"]>, string> 
 const BODY = "flex flex-col divide-y divide-border-subtle";
 // A small mono label with a hairline running to the right, as in design D.
 const LABEL =
-  "flex min-h-7 items-center gap-2 font-mono text-[10.5px] tracking-[0.08em] text-fg-subtle uppercase after:h-px after:flex-1 after:bg-border-subtle after:content-['']";
+  "flex min-h-7 items-center gap-2 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase after:h-px after:flex-1 after:bg-border-subtle after:content-['']";
 
 export function SettingSection({
   title,
@@ -45,7 +45,7 @@ export function SettingSection({
     return (
       <Collapsible className="-ml-3 flex flex-col gap-1 pt-4">
         <CollapsibleTrigger
-          className={`group ${LABEL} w-full rounded-[4px] text-left hover:text-fg-default`}
+          className={`group ${LABEL} w-full rounded-xs text-left hover:text-fg-default`}
         >
           <CaretRight
             size={12}
@@ -71,7 +71,7 @@ export function SettingSection({
           <span className="shrink-0">{title}</span>
           {badge && (
             <span
-              className={`shrink-0 rounded-[4px] px-1.5 py-px tracking-normal normal-case ring-1 ring-inset ${BADGE_COLORS[badge.variant ?? "default"]}`}
+              className={`shrink-0 rounded-xs px-1.5 py-px tracking-normal normal-case ring-1 ring-inset ${BADGE_COLORS[badge.variant ?? "default"]}`}
             >
               {badge.label}
             </span>
@@ -79,7 +79,7 @@ export function SettingSection({
         </h3>
         {action && (
           // Header actions sit on the hairline, so they stay small whatever size their page asked for.
-          <div className="flex shrink-0 items-center gap-1 [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:px-2 [&_[data-slot=button]]:text-[11px]">
+          <div className="flex shrink-0 items-center gap-1 [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:px-2 [&_[data-slot=button]]:text-ui-2xs">
             {action}
           </div>
         )}

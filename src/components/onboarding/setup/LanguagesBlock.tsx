@@ -98,7 +98,7 @@ export function LanguagesBlock({ project }: { project: ProjectLanguages }) {
             <div className="flex items-center gap-2.5 text-ui-sm">
               <span
                 aria-hidden="true"
-                className={cn("size-[9px] shrink-0 rounded-[2px]", CELL[status])}
+                className={cn("size-2.25 shrink-0 rounded-2xs", CELL[status])}
               />
               <span className="w-24 shrink-0 font-medium text-fg-default">
                 {LANGUAGE_NAMES[language] ?? definition.displayName}

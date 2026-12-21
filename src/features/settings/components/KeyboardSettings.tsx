@@ -121,7 +121,7 @@ function RecorderDialog({
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-4 py-4">
-          <div className="flex min-h-[48px] items-center justify-center rounded-md border border-border/60 bg-bg-hover px-4 py-2 font-mono text-ui-base">
+          <div className="flex min-h-12 items-center justify-center rounded-md border border-border/60 bg-bg-hover px-4 py-2 font-mono text-ui-base">
             {displayBinding ? formatShortcut(displayBinding, isMac) : "Press a shortcut..."}
           </div>
 

@@ -35,7 +35,7 @@ export function CommitArea({
 
   return (
     <div className="shrink-0 border-t border-border-subtle p-2.5">
-      <div className="flex flex-col rounded-[6px] ring-1 ring-fg-default/15 ring-inset transition-[box-shadow] duration-(--motion-fast) focus-within:ring-primary/60">
+      <div className="flex flex-col rounded-sm ring-1 ring-fg-default/15 ring-inset transition-[box-shadow] duration-(--motion-fast) focus-within:ring-primary/60">
         <div className="flex gap-2 px-2.5 pt-2">
           <span
             aria-hidden="true"
@@ -53,11 +53,9 @@ export function CommitArea({
             className="max-h-[200px] min-h-10 resize-none rounded-none bg-transparent p-0 font-mono text-ui-sm leading-5 ring-0 hover:ring-0 focus-visible:ring-0"
           />
         </div>
-        <div className="flex items-center gap-2 px-2 pt-1.5 pb-2 @max-[18rem]:flex-col @max-[18rem]:items-stretch">
-          <div className="min-w-0 flex-1">
-            <CommitOptions stagedCount={stagedCount} />
-          </div>
-          <Button size="sm" disabled={!canCommit} onClick={onCommit}>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2 pt-1.5 pb-2">
+          <CommitOptions stagedCount={stagedCount} />
+          <Button size="sm" className="ml-auto" disabled={!canCommit} onClick={onCommit}>
             {commitLabel(commitAmend, actionBusy === "commit", stagedCount)}
             {showShortcut && <Kbd>{getIsMac() ? "⌘↵" : "Ctrl+↵"}</Kbd>}
           </Button>

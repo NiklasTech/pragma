@@ -59,7 +59,7 @@ export function SpaceDetails({ space, active, onOpen, onDone }: SpaceDetailsProp
       </div>
 
       <span className={LABEL}>Worktrees</span>
-      <div className="flex flex-col overflow-hidden rounded-[12px] ring-1 ring-border-subtle ring-inset">
+      <div className="flex flex-col overflow-hidden rounded-lg ring-1 ring-border-subtle ring-inset">
         {rows.map((row) => {
           const latest = row.sessions[0];
           const manifest = latest?.cliProviderId

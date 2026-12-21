@@ -50,7 +50,7 @@ export function CiHistory({
             <li key={`${event.at}-${event.text}`} className="flex items-baseline gap-2">
               <span className="shrink-0 text-fg-subtle tabular-nums">{clock(event.at)}</span>
               <span
-                className={cn("size-[7px] shrink-0 -translate-y-px", CELL_CLASSES[event.kind])}
+                className={cn("size-1.75 shrink-0 -translate-y-px", CELL_CLASSES[event.kind])}
                 aria-hidden="true"
               />
               <span className={TEXT_CLASSES[event.kind]}>{event.text}</span>

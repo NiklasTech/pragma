@@ -73,7 +73,7 @@ export function PendingBar({
               Save runs these in one transaction. If one fails, none of them is kept.
             </DialogDescription>
           </DialogHeader>
-          <div className="h-72 overflow-hidden rounded-[5px] ring-1 ring-border-subtle ring-inset">
+          <div className="h-72 overflow-hidden rounded-sm ring-1 ring-border-subtle ring-inset">
             <SqlText sql={sql ?? ""} dialect={dialect} />
           </div>
         </DialogContent>

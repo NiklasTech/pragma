@@ -231,7 +231,7 @@ export function McpSettings() {
         )}
 
         {mcp.servers.length > 0 && (
-          <div className={`${MCP_ROW_GRID} pb-1 font-mono text-[10px] text-fg-subtle`}>
+          <div className={`${MCP_ROW_GRID} pb-1 font-mono text-ui-2xs text-fg-subtle`}>
             <span />
             <span>server</span>
             <span>state</span>

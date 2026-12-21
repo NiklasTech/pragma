@@ -6,7 +6,7 @@ import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
 
 const FIELD =
-  "flex h-8 min-w-0 items-center gap-2 rounded-[6px] pr-1 pl-2.5 ring-1 ring-fg-default/15 ring-inset transition-[box-shadow] duration-(--motion-fast) hover:ring-fg-default/30 focus-within:ring-primary/60";
+  "flex h-8 min-w-0 items-center gap-2 rounded-sm pr-1 pl-2.5 ring-1 ring-fg-default/15 ring-inset transition-[box-shadow] duration-(--motion-fast) hover:ring-fg-default/30 focus-within:ring-primary/60";
 const BARE_INPUT =
   "h-auto min-w-0 flex-1 rounded-none bg-transparent p-0 font-mono text-ui-sm ring-0 hover:ring-0 focus-visible:ring-0";
 
@@ -31,7 +31,7 @@ function OptionKey({
       aria-label={title}
       aria-pressed={active}
       className={cn(
-        "h-5.5 min-w-6 px-1.5 font-mono text-[11px] ring-1 ring-inset",
+        "h-5.5 min-w-6 px-1.5 font-mono text-ui-2xs ring-1 ring-inset",
         active
           ? "bg-primary/12 text-fg-default ring-primary/50 hover:bg-primary/18"
           : "text-fg-subtle ring-transparent hover:ring-fg-default/20",
@@ -62,7 +62,7 @@ function ModeWord({
       aria-pressed={active}
       title={title}
       className={cn(
-        "h-6 rounded-none border-b-2 px-0.5 font-mono text-[11.5px] hover:bg-transparent",
+        "h-6 rounded-none border-b-2 px-0.5 font-mono text-ui-xs hover:bg-transparent",
         active ? "border-primary text-fg-default" : "border-transparent text-fg-subtle",
       )}
     >
@@ -182,7 +182,7 @@ export function SearchQueryBar(props: SearchQueryBarProps) {
       {props.showFilters && (
         <div className="flex flex-col gap-1.5">
           <label className={cn(FIELD, "h-7")}>
-            <span className="w-7 font-mono text-[11px] text-fg-subtle">in</span>
+            <span className="w-7 font-mono text-ui-2xs text-fg-subtle">in</span>
             <Input
               value={props.includePatterns}
               onChange={(event) => props.onIncludeChange(event.target.value)}
@@ -192,7 +192,7 @@ export function SearchQueryBar(props: SearchQueryBarProps) {
             />
           </label>
           <label className={cn(FIELD, "h-7")}>
-            <span className="w-7 font-mono text-[11px] text-fg-subtle">not</span>
+            <span className="w-7 font-mono text-ui-2xs text-fg-subtle">not</span>
             <Input
               value={props.excludePatterns}
               onChange={(event) => props.onExcludeChange(event.target.value)}
@@ -229,11 +229,11 @@ export function SearchQueryBar(props: SearchQueryBarProps) {
         >
           filter{filterCount > 0 ? ` ${filterCount}` : ""}
         </ModeWord>
-        <span className="ml-auto flex min-w-0 items-center gap-1.5 truncate font-mono text-[11px] text-fg-subtle tabular-nums">
+        <span className="ml-auto flex min-w-0 items-center gap-1.5 truncate font-mono text-ui-2xs text-fg-subtle tabular-nums">
           {summary.loading && (
             <span
               aria-hidden="true"
-              className="size-1.5 shrink-0 animate-pulse rounded-[1px] bg-primary"
+              className="size-1.5 shrink-0 animate-pulse rounded-2xs bg-primary"
             />
           )}
           {summary.matches > 0 && (

@@ -36,11 +36,11 @@ export function SettingRow({ label, description, control, disabled }: SettingRow
       {changed && (
         <span
           aria-hidden="true"
-          className="absolute top-[1.05rem] -left-3 size-1.5 rounded-[1px] bg-primary"
+          className="absolute top-[1.05rem] -left-3 size-1.5 rounded-2xs bg-primary"
         />
       )}
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span id={labelId} className="text-[13px] font-medium text-fg-default">
+        <span id={labelId} className="text-ui-sm font-medium text-fg-default">
           {label}
         </span>
         {description && (

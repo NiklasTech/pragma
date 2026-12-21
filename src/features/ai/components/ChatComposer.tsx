@@ -260,7 +260,7 @@ export function ChatComposer({
         ref={formRef}
         onSubmit={onSubmit}
         className={cn(
-          "flex flex-col gap-1 rounded-2xl border border-border bg-bg-surface shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] focus-within:border-primary/40 focus-within:shadow-[0_0_0_3px_var(--color-accent-subtle)]",
+          "flex flex-col gap-1 rounded-xl border border-border bg-bg-surface shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] focus-within:border-primary/40 focus-within:shadow-[0_0_0_3px_var(--color-accent-subtle)]",
           dropActive && "border-primary shadow-[0_0_0_3px_var(--color-accent-subtle)]",
         )}
       >

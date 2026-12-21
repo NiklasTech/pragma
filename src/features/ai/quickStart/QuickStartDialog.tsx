@@ -235,7 +235,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 aria-pressed={sameAgent(agent, choice.agent)}
                 onClick={() => setPicked(choice.agent)}
                 className={cn(
-                  "h-8.5 max-w-full min-w-0 gap-2 rounded-[9px] pr-2.5 pl-2 text-ui-sm text-fg-muted",
+                  "h-8.5 max-w-full min-w-0 gap-2 rounded-md pr-2.5 pl-2 text-ui-sm text-fg-muted",
                   CHOICE,
                 )}
               >
@@ -253,10 +253,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
               variant="ghost"
               aria-pressed={agent.kind === "terminal"}
               onClick={() => setPicked(TERMINAL_ONLY)}
-              className={cn(
-                "h-8.5 gap-2 rounded-[9px] pr-2.5 pl-2 text-ui-sm text-fg-muted",
-                CHOICE,
-              )}
+              className={cn("h-8.5 gap-2 rounded-md pr-2.5 pl-2 text-ui-sm text-fg-muted", CHOICE)}
             >
               <TerminalWindow size={15} aria-hidden="true" />
               Terminal only
@@ -267,7 +264,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 variant="ghost"
                 disabled
                 title={missing.map((item) => `${item.name}: ${item.install_cmd}`).join("\n")}
-                className="h-8.5 max-w-full min-w-0 gap-2 rounded-[9px] px-2.5 text-ui-sm ring-1 ring-border-subtle ring-inset disabled:opacity-60"
+                className="h-8.5 max-w-full min-w-0 gap-2 rounded-md px-2.5 text-ui-sm ring-1 ring-border-subtle ring-inset disabled:opacity-60"
               >
                 <span className="truncate">{missing.map((item) => item.name).join(", ")}</span>
                 <span className="text-ui-xs text-fg-subtle">not installed</span>
@@ -314,7 +311,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 aria-pressed={item.id === layout.id}
                 onClick={() => setLayoutId(item.id)}
                 className={cn(
-                  "h-auto flex-col items-stretch gap-2 rounded-[10px] p-2 pb-2.5 text-left text-ui-xs font-normal text-fg-muted",
+                  "h-auto flex-col items-stretch gap-2 rounded-md p-2 pb-2.5 text-left text-ui-xs font-normal text-fg-muted",
                   CHOICE,
                 )}
               >
@@ -328,7 +325,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 onDone();
                 useOverlayStore.getState().open("layouts");
               }}
-              className="h-auto min-h-20 flex-col gap-2 rounded-[10px] border border-dashed border-border p-2 text-ui-xs font-normal text-fg-muted"
+              className="h-auto min-h-20 flex-col gap-2 rounded-md border border-dashed border-border p-2 text-ui-xs font-normal text-fg-muted"
             >
               <SquaresFour size={16} aria-hidden="true" />
               Build a layout…
@@ -407,7 +404,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            <span className="flex h-8.5 min-w-0 flex-1 items-center rounded-[9px] bg-bg-well px-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
+            <span className="flex h-8.5 min-w-0 flex-1 items-center rounded-md bg-bg-well px-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
               <span className="truncate">
                 {inWorktree ? (
                   <>

@@ -21,7 +21,7 @@ export function StateSummary({
 }) {
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border-subtle px-3 pb-2.5">
-      <span className="mr-1.5 font-mono text-[11.5px] text-fg-default tabular-nums">
+      <span className="mr-1.5 font-mono text-ui-xs text-fg-default tabular-nums">
         {total} {total === 1 ? "file" : "files"}
       </span>
       {FILE_STATES.filter((state) => counts[state] > 0).map((state) => {
@@ -37,7 +37,7 @@ export function StateSummary({
             aria-pressed={active}
             onClick={() => onFilter(active ? null : state)}
             className={cn(
-              "h-5.5 gap-1.5 bg-current/12 px-1.5 text-[11px] tabular-nums hover:bg-current/20",
+              "h-5.5 gap-1.5 bg-current/12 px-1.5 text-ui-2xs tabular-nums hover:bg-current/20",
               info.color,
               active && "ring-1 ring-current/60 ring-inset",
               filter !== null && !active && "opacity-45",
@@ -53,7 +53,7 @@ export function StateSummary({
         size="xs"
         disabled={!canStageAll}
         onClick={onStageAll}
-        className="ml-auto h-5.5 px-1.5 text-[11px] text-fg-subtle"
+        className="ml-auto h-5.5 px-1.5 text-ui-2xs text-fg-subtle"
       >
         stage all
       </Button>

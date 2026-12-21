@@ -93,7 +93,7 @@ export function Onboarding() {
   return (
     <div className="fixed inset-0 z-[65] flex flex-col bg-bg-ground text-ui-base text-fg-default select-none">
       <div data-tauri-drag-region className="flex h-header shrink-0 items-center gap-3.5 px-4">
-        {isMac && <div data-tauri-drag-region className="w-[52px] shrink-0 self-stretch" />}
+        {isMac && <div data-tauri-drag-region className="w-13 shrink-0 self-stretch" />}
         <PragmaMark className="size-5 text-fg-default" />
         <span className="font-mono text-ui-sm font-semibold">pragma</span>
         <span className="font-mono text-ui-sm text-fg-subtle">setup</span>
@@ -106,8 +106,8 @@ export function Onboarding() {
                   key={section}
                   className={
                     sections[section].done
-                      ? "h-1.5 w-4 rounded-[2px] bg-status-success"
-                      : "h-1.5 w-4 rounded-[2px] bg-border"
+                      ? "h-1.5 w-4 rounded-2xs bg-status-success"
+                      : "h-1.5 w-4 rounded-2xs bg-border"
                   }
                 />
               ))}

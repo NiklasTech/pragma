@@ -14,6 +14,7 @@ import {
   SquareSplitHorizontal,
   X,
 } from "@phosphor-icons/react";
+import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
 import { useEditorStore } from "@/shared/stores/editor";
@@ -181,21 +182,25 @@ export default function PreviewPanel() {
 
   if (!file) {
     return (
-      <div className="relative flex h-full flex-col items-center justify-center gap-2 text-ui-sm text-fg-muted">
+      <div className="relative flex h-full flex-col">
         <div className="absolute top-1.5 right-3 flex gap-1">
           <PlacementButtons />
         </div>
-        <File size={32} className="text-fg-subtle" />
-        <span>Open a Markdown or HTML file to preview it.</span>
-        {rootPath && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => useProjectServers.getState().show({ folder: rootPath, page: null })}
-          >
-            Start the project…
-          </Button>
-        )}
+        <PanelEmptyState
+          icon={File}
+          title="Nothing to preview"
+          description="Open a Markdown or HTML file, or start the project."
+        >
+          {rootPath && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => useProjectServers.getState().show({ folder: rootPath, page: null })}
+            >
+              Start the project…
+            </Button>
+          )}
+        </PanelEmptyState>
       </div>
     );
   }

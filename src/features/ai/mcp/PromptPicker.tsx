@@ -160,7 +160,7 @@ export const PromptPicker = forwardRef<PromptPickerRef, PromptPickerProps>(funct
             }}
             onMouseEnter={() => setSelectedIndex(index)}
             className={cn(
-              "w-full items-start justify-start gap-2 rounded-[7px] px-2 py-1.5 text-left text-fg-default h-auto whitespace-normal font-normal hover:bg-transparent",
+              "w-full items-start justify-start gap-2 rounded-sm px-2 py-1.5 text-left text-fg-default h-auto whitespace-normal font-normal hover:bg-transparent",
               index === selectedIndex && "bg-bg-active text-fg-default",
             )}
           >

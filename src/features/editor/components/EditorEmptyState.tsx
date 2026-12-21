@@ -49,33 +49,35 @@ export function EditorEmptyState() {
   ];
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-7 p-6 select-none">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <PragmaMark className="size-9 text-fg-default opacity-80" />
-        <p className="text-ui-md font-semibold text-fg-default">Nothing open yet</p>
-        <p className="text-ui-sm text-fg-subtle">Pick a starting point.</p>
-      </div>
+    <div className="flex h-full w-full overflow-y-auto p-4 select-none">
+      <div className="m-auto flex w-full max-w-[360px] flex-col gap-5">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <PragmaMark className="size-9 text-fg-default opacity-80" />
+          <p className="text-ui-md font-semibold text-fg-default">Nothing open yet</p>
+          <p className="text-ui-sm text-fg-subtle">Pick a starting point.</p>
+        </div>
 
-      <div className="flex w-full max-w-[360px] flex-col gap-1.5">
-        {actions.map((action) => (
-          <Button
-            variant="secondary"
-            key={action.label}
-            onClick={action.run}
-            className="group justify-start gap-3 px-3 py-2.5 text-left h-auto whitespace-normal font-normal"
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent-subtle text-primary">
-              <action.icon size={16} />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-ui-sm font-medium text-fg-default">{action.label}</span>
-              <span className="truncate text-ui-xs text-fg-subtle">{action.hint}</span>
-            </span>
-            {action.shortcut && (
-              <Kbd className="shrink-0">{formatShortcut(shortcuts[action.shortcut], isMac)}</Kbd>
-            )}
-          </Button>
-        ))}
+        <div className="flex flex-col gap-1.5">
+          {actions.map((action) => (
+            <Button
+              variant="secondary"
+              key={action.label}
+              onClick={action.run}
+              className="group justify-start gap-3 px-3 py-2.5 text-left h-auto whitespace-normal font-normal"
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent-subtle text-primary">
+                <action.icon size={16} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-ui-sm font-medium text-fg-default">{action.label}</span>
+                <span className="truncate text-ui-xs text-fg-subtle">{action.hint}</span>
+              </span>
+              {action.shortcut && (
+                <Kbd className="shrink-0">{formatShortcut(shortcuts[action.shortcut], isMac)}</Kbd>
+              )}
+            </Button>
+          ))}
+        </div>
       </div>
     </div>
   );

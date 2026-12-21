@@ -39,7 +39,7 @@ export function SettingsSearch({ query, onQueryChange, onSelectResult }: Setting
       </label>
 
       {(filteredItems.length > 0 || query.trim()) && (
-        <div className="absolute top-full right-4 left-4 z-50 mt-1 max-h-80 overflow-y-auto rounded-[6px] bg-bg-elevated p-1 shadow-[var(--shadow-md)] ring-1 ring-border">
+        <div className="absolute top-full right-4 left-4 z-50 mt-1 max-h-80 overflow-y-auto rounded-sm bg-bg-elevated p-1 shadow-[var(--shadow-md)] ring-1 ring-border">
           {filteredItems.length > 0 ? (
             filteredItems.map((item) => (
               <Button

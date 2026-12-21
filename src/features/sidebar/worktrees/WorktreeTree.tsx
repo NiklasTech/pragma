@@ -65,7 +65,7 @@ export function WorktreeTree({
         changed={snapshot?.changed_files.length ?? 0}
         mainChanged={mainChanged}
       />
-      <p className="mx-2.5 mb-1.5 flex shrink-0 items-start gap-2 rounded-[8px] bg-bg-hover px-2.5 py-2 text-ui-xs leading-relaxed text-fg-muted">
+      <p className="mx-2.5 mb-1.5 flex shrink-0 items-start gap-2 rounded-md bg-bg-hover px-2.5 py-2 text-ui-xs leading-relaxed text-fg-muted">
         {owner && <AgentMark agentId={manifest?.id} name={owner} size="sm" className="mt-0.5" />}
         <span>
           {owner

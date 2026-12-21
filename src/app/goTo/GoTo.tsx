@@ -278,7 +278,7 @@ export function GoTo() {
             placeholder="Files, symbols, agents, commands"
             value={query}
             onValueChange={setQuery}
-            className="text-[15px]"
+            className="text-ui-md"
           />
           <div className="flex min-h-0 flex-1">
             <CommandList className="max-h-none w-[450px] shrink-0 border-r border-border-subtle">
