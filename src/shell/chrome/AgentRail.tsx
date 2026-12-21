@@ -20,10 +20,10 @@ import { useSettingsStore } from "@/shared/stores/settings";
 import { useLayoutStore } from "@/shared/layout/store";
 import { useUiMode } from "@/shared/mode";
 
-import { useAgentFilesStore, useAgentSheetStore } from "./agentSheetStore";
-import { useShellCliPolling } from "./shellClis";
-import { railGroups, type RailEntry } from "./railEntries";
-import { SessionMark, useSessionIdentity } from "./SessionMark";
+import { useAgentFilesStore, useAgentSheetStore } from "@/features/ai/store/agentSheetStore";
+import { useShellCliPolling } from "@/features/ai/terminal/shellClis";
+import { railGroups, type RailEntry } from "@/features/ai/panes/railEntries";
+import { SessionMark, useSessionIdentity } from "@/features/ai/sessions/SessionMark";
 
 interface RailCellProps {
   entry: RailEntry;

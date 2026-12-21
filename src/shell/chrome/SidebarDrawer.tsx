@@ -6,7 +6,7 @@ import { usePresence } from "@/shared/hooks/usePresence";
 import { cn } from "@/shared/lib/utils";
 import { useLayoutStore } from "@/shared/layout/store";
 
-import { useAgentFilesStore } from "./agentSheetStore";
+import { useAgentFilesStore } from "@/features/ai/store/agentSheetStore";
 import { SidebarContent } from "./Sidebar";
 import { useCodeTabForOpenedFiles } from "./useCodeTabForOpenedFiles";
 

@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
-import { useAI, getMessageText } from "@/shared/hooks/useAI";
+import { useAI, getMessageText } from "@/features/ai/chat/useAI";
 import { messageMenu } from "./messageMenu";
 import { useAIStore } from "@/shared/stores/ai";
 import { sessionAccountLabel, useCliAccountsStore } from "@/shared/stores/ai/cliAccounts";
@@ -58,7 +58,7 @@ import { Conversation, ConversationContent, ConversationScrollButton } from "./C
 import { Message, MessageContent } from "./Message";
 import { SourceBlock } from "./SourceBlock";
 import { WorkingIndicator } from "./WorkingIndicator";
-import { useCommandLineDelivery } from "@/shell/chrome/commandLine/delivery";
+import { useCommandLineDelivery } from "@/features/ai/sessions/delivery";
 
 export interface ChatPanelProps {
   hideHeader?: boolean;

@@ -33,7 +33,7 @@ import { primaryFolder, type Space } from "@/shared/stores/spaces/model";
 import { spaceState } from "@/shell/spaces/spaceSummary";
 
 import { MAX_SHOWN, splitRepositories } from "./shownRepositories";
-import { STATE_CELL_CLASSES } from "./SessionMark";
+import { STATE_CELL_CLASSES } from "@/features/ai/sessions/SessionMark";
 import { SpaceButton } from "./SpaceButton";
 
 const MAX_RECENT = 8;

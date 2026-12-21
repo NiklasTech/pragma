@@ -5,7 +5,7 @@ import { sessionCwd } from "@/features/ai/worktree/cwd";
 import { isAcpActive } from "@/shared/lib/ai/acp";
 import { pinnedSessionEngine, resolveEffectiveEngine } from "@/shared/lib/ai/sessionEngine";
 import { unlistenQuietly } from "@/shared/lib/unlisten";
-import { useActiveSessionMeta } from "@/shared/hooks/useActiveSessionMeta";
+import { useActiveSessionMeta } from "@/features/ai/chat/useActiveSessionMeta";
 import { useAIStore } from "@/shared/stores/ai";
 import { useSettingsStore } from "@/shared/stores/settings";
 

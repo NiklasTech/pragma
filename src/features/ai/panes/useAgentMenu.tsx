@@ -7,11 +7,11 @@ import { sessionAccountLabel, useCliAccountsStore } from "@/shared/stores/ai/cli
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayStore } from "@/shared/stores/overlays";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { questionChoices, questionSummary } from "@/shell/chrome/commandLine/questionChoices";
-import { useSessionQuestion } from "@/shell/chrome/commandLine/useSessionQuestion";
-import { useAgentSheetStore } from "@/shell/chrome/agentSheetStore";
-import { railGroups } from "@/shell/chrome/railEntries";
-import { useSessionIdentity } from "@/shell/chrome/SessionMark";
+import { questionChoices, questionSummary } from "@/features/ai/questions/questionChoices";
+import { useSessionQuestion } from "@/features/ai/questions/useSessionQuestion";
+import { useAgentSheetStore } from "@/features/ai/store/agentSheetStore";
+import { railGroups } from "@/features/ai/panes/railEntries";
+import { useSessionIdentity } from "@/features/ai/sessions/SessionMark";
 
 import { goToSession } from "../activity/page/goToSession";
 import { useRenameSessionStore } from "../sessions/RenameSessionDialog";

@@ -4,9 +4,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Kbd } from "@/shared/components/ui/kbd";
 import { cn } from "@/shared/lib/utils";
 
-import { SessionMark, type SessionIdentity } from "../SessionMark";
-import type { Question } from "./question";
-import { questionChoices, questionSummary } from "./questionChoices";
+import { SessionMark, type SessionIdentity } from "@/features/ai/sessions/SessionMark";
+import type { Question } from "@/features/ai/questions/question";
+import { questionChoices, questionSummary } from "@/features/ai/questions/questionChoices";
 
 interface QuestionLineProps {
   question: Question;

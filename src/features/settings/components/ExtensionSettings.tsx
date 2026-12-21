@@ -18,7 +18,7 @@ import {
 } from "@/features/extensions/host";
 import { useExtensionsStore, type ExtensionRuntimeState } from "@/features/extensions/store";
 import type { ExtensionSummary } from "@/features/extensions/types";
-import { STATE_CELL_CLASSES } from "@/shell/chrome/SessionMark";
+import { STATE_CELL_CLASSES } from "@/features/ai/sessions/SessionMark";
 import { SettingSection } from "./ui/SettingSection";
 import { errorText } from "@/shared/lib/errorText";
 

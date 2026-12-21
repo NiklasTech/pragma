@@ -1,4 +1,4 @@
-import { useActiveSessionMeta } from "@/shared/hooks/useActiveSessionMeta";
+import { useActiveSessionMeta } from "@/features/ai/chat/useActiveSessionMeta";
 import { useAIStore } from "@/shared/stores/ai";
 import { pinnedSessionEngine, resolveEffectiveEngine } from "@/shared/lib/ai/sessionEngine";
 

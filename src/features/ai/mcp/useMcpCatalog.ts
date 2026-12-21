@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import { unlistenQuietly } from "@/shared/lib/unlisten";
-import { useActiveSessionMeta } from "@/shared/hooks/useActiveSessionMeta";
+import { useActiveSessionMeta } from "@/features/ai/chat/useActiveSessionMeta";
 import { useNamedAgentsStore } from "@/features/ai/named-agents/store";
 
 import { isMcpServerAllowed, mcpSelectionKey, resolveMcpServerIds } from "./selection";

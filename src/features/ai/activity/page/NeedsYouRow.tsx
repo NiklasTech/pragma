@@ -1,9 +1,9 @@
 import { Button } from "@/shared/components/ui/button";
 import { Kbd } from "@/shared/components/ui/kbd";
 import { cn } from "@/shared/lib/utils";
-import { questionChoices, questionSummary } from "@/shell/chrome/commandLine/questionChoices";
-import { useSessionQuestion } from "@/shell/chrome/commandLine/useSessionQuestion";
-import { useSessionIdentity } from "@/shell/chrome/SessionMark";
+import { questionChoices, questionSummary } from "@/features/ai/questions/questionChoices";
+import { useSessionQuestion } from "@/features/ai/questions/useSessionQuestion";
+import { useSessionIdentity } from "@/features/ai/sessions/SessionMark";
 
 import type { DashboardItem } from "../dashboard";
 import { formatStateDuration } from "../dashboard";

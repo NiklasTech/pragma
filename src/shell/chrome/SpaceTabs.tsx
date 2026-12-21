@@ -30,7 +30,7 @@ import { openAllRunning } from "./openAllRunning";
 import { AllAgentsItem } from "./RepositoryBar";
 import { useLayoutPresetsStore } from "@/features/ai/panes/layoutPresets";
 import { requestCloseTabs } from "./closeSpaceTabs";
-import { saveTabAsLayout } from "./saveTabAsLayout";
+import { saveTabAsLayout } from "@/features/ai/panes/saveTabAsLayout";
 import { spaceTabMenu } from "./spaceTabMenu";
 import { TabNumber } from "./TabNumber";
 import { useTabStripScroll } from "./useTabStripScroll";

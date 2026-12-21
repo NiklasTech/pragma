@@ -3,7 +3,7 @@ import { findLeaf } from "@/features/ai/panes/operations";
 import type { CommandPaletteItem } from "@/shared/stores/commandPalette";
 import type { Space } from "@/shared/stores/spaces/model";
 
-import type { RailEntry } from "../railEntries";
+import type { RailEntry } from "@/features/ai/panes/railEntries";
 
 const MAX_COMMANDS = 8;
 

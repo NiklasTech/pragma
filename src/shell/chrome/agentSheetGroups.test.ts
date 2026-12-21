@@ -4,7 +4,7 @@ import type { AgentState } from "@/shared/components/ui/status-dot";
 import type { ChatSession } from "@/shared/stores/ai";
 
 import { earlierSessions, sheetGroups } from "./agentSheetGroups";
-import type { RailEntry } from "./railEntries";
+import type { RailEntry } from "@/features/ai/panes/railEntries";
 
 function session(id: string, title: string, updatedAt = 0, extra: Partial<ChatSession> = {}) {
   return { id, title, updatedAt, rootPath: "/test", createdAt: 0, ...extra } as ChatSession;

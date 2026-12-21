@@ -1,5 +1,5 @@
 import type { ChatSession } from "@/shared/stores/ai";
-import { deliverToSession } from "@/shell/chrome/commandLine/delivery";
+import { deliverToSession } from "@/features/ai/sessions/delivery";
 
 import { runningRepositorySessions } from "../sessions/runningSessions";
 import { isTerminalBracketedPaste, writeTerminal } from "../terminal/runner";

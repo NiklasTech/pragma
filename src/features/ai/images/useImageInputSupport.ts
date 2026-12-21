@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAcpSessionOptionsStore } from "@/features/ai/acp/sessionOptions";
 import { isAcpActive } from "@/shared/lib/ai/acp";
 import { pinnedSessionEngine, resolveEffectiveEngine } from "@/shared/lib/ai/sessionEngine";
-import { useActiveSessionMeta } from "@/shared/hooks/useActiveSessionMeta";
+import { useActiveSessionMeta } from "@/features/ai/chat/useActiveSessionMeta";
 import { useAIStore } from "@/shared/stores/ai";
 import { useSettingsStore } from "@/shared/stores/settings";
 

@@ -6,7 +6,7 @@ import type { AgentState } from "@/shared/components/ui/status-dot";
 import { cn } from "@/shared/lib/utils";
 import { useOverlayStore } from "@/shared/stores/overlays";
 
-import { STATE_CELL_CLASSES } from "./SessionMark";
+import { STATE_CELL_CLASSES } from "@/features/ai/sessions/SessionMark";
 
 const MAX_CELLS = 8;
 

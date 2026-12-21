@@ -7,7 +7,7 @@ import { AgentMark } from "@/shared/components/ui/agent-mark";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import type { McpServerConfig } from "@/shared/stores/settings";
-import { STATE_CELL_CLASSES } from "@/shell/chrome/SessionMark";
+import { STATE_CELL_CLASSES } from "@/features/ai/sessions/SessionMark";
 
 import type { McpLogEvent, McpServerStatus, McpTool } from "../hooks/useMcpServers";
 import { McpSignInButton } from "./McpSignInButton";
