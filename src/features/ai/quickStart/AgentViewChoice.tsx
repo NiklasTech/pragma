@@ -36,7 +36,7 @@ export function AgentViewChoice({
   const setAgentSettings = useSettingsStore((state) => state.setAgentSettings);
 
   return (
-    <section className="flex flex-col gap-2.5 px-5.5 pt-3 pb-1">
+    <section className="flex flex-col gap-2 px-5.5 pt-3 pb-1">
       <span className="text-ui-xs font-medium text-fg-muted">Show {agentName} as</span>
       <div className="flex items-center gap-2">
         <SegmentedControl<AgentView>
@@ -56,7 +56,7 @@ export function AgentViewChoice({
             };
           })}
         />
-        <span className="flex h-8.5 min-w-0 flex-1 items-center gap-2 rounded-md bg-bg-well pr-1 pl-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
+        <span className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-control bg-bg-well pr-1 pl-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
           <span className="truncate">{HINTS[view]}</span>
           <span className="ml-auto shrink-0 pr-1.5 text-ui-2xs text-fg-subtle">
             {view !== preferred && supports(preferred) ? (

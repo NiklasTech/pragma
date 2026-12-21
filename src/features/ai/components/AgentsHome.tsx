@@ -264,7 +264,7 @@ export function AgentsHome() {
               }
             />
           )}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2.5">
             <AgentTeamPicker
               choices={choices}
               pool={pool}
@@ -309,7 +309,7 @@ export function AgentsHome() {
                 ]}
               />
             )}
-            <span className="ml-auto text-ui-xs text-fg-muted">{where}</span>
+            <span className="ml-auto font-mono text-ui-xs text-fg-subtle">{where}</span>
             <Button type="submit" size="sm" disabled={!rootPath || creating}>
               {creating ? "Starting…" : several ? `Start ${total}` : "Start"}
               <Kbd className="border-0 bg-black/10 text-primary-foreground/70">
@@ -340,8 +340,10 @@ export function AgentsHome() {
           </div>
         )}
 
-        <p className={cn("text-center text-ui-sm text-fg-muted", !rootPath && "hidden")}>
-          Agents in other spaces keep running. The pill at the top right still shows them.
+        <p className={cn("text-center text-ui-xs text-fg-subtle", !rootPath && "hidden")}>
+          {!pragma && choices.length > 1
+            ? `${isMac ? "⌘" : "Ctrl"}-click a second agent to share the tasks between them.`
+            : "Agents in other spaces keep running."}
         </p>
       </div>
     </div>

@@ -8,8 +8,7 @@ import { getIsMac } from "@/shared/lib/shortcuts";
 import type { CliAgent } from "../home/agentTeam";
 import { sameAgent, type QuickChoice } from "../quickStart/quickChoices";
 
-const CHIP =
-  "h-7 max-w-full min-w-0 gap-1.75 pr-2.25 pl-1.5 text-ui-sm font-normal aria-pressed:bg-bg-hover aria-pressed:text-fg-default";
+const CHIP = "h-7 max-w-full min-w-0 gap-1.75 pr-2.25 pl-1.5 text-ui-sm";
 
 interface AgentTeamPickerProps {
   choices: readonly QuickChoice[];
@@ -37,7 +36,7 @@ export function AgentTeamPicker({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Agents">
+    <div className="flex w-full flex-wrap items-center gap-1.5" role="group" aria-label="Agents">
       {choices.map((choice) => {
         const name = choice.accountLabel
           ? `${choice.manifest.name} ${choice.accountLabel}`
@@ -47,7 +46,7 @@ export function AgentTeamPicker({
           <Button
             key={`${choice.manifest.id}:${choice.agent.accountDir ?? ""}`}
             type="button"
-            variant="ghost"
+            variant="choice"
             size="sm"
             aria-pressed={picked}
             title={`${isMac ? "⌘" : "Ctrl"}-click adds ${name}, so the tasks are shared`}
@@ -66,7 +65,7 @@ export function AgentTeamPicker({
       })}
       <Button
         type="button"
-        variant="ghost"
+        variant="choice"
         size="sm"
         aria-pressed={pragma}
         onClick={onPickPragma}
@@ -75,11 +74,6 @@ export function AgentTeamPicker({
         <PragmaMark variant="compact" className="size-3.75" />
         Pragma
       </Button>
-      {!pragma && choices.length > 1 && (
-        <span className="px-1 font-mono text-ui-2xs text-fg-subtle">
-          {isMac ? "⌘" : "Ctrl"} click shares the tasks
-        </span>
-      )}
     </div>
   );
 }
