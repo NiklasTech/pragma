@@ -1,4 +1,4 @@
-import { normalizePath } from "@/features/ai/named-agents/folders";
+import { normalizePath } from "@/shared/lib/paths";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 
 /** Agents tabs hold agent panes; the code tab holds the editor layout; activity shows all sessions. */

@@ -2,7 +2,8 @@ import { Document, parse as parseYaml, visit } from "yaml";
 
 import { FRONT_MATTER_PATTERN, isValidSkillId } from "@/features/ai/skills/parse";
 
-import { isPathInside, normalizePath, resolveAgentPath } from "./folders";
+import { isPathInside, normalizePath } from "@/shared/lib/paths";
+import { resolveAgentPath } from "./folders";
 import { isProvider } from "./transfer";
 import type { Agent, AgentEngine } from "./types";
 import { AGENT_BRIEF_MAX, AGENT_NAME_MAX } from "./validation";

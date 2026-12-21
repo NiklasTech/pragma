@@ -2,13 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { AGENT_TOOL_NAMES } from "@/features/agent/tools";
 
-import {
-  checkAgentToolPath,
-  isPathApproved,
-  isPathInside,
-  normalizePath,
-  resolveAgentPath,
-} from "./folders";
+import { checkAgentToolPath, isPathApproved, resolveAgentPath } from "./folders";
 
 const ROOT = "/workspace";
 const APPROVED = "/data/shared";
@@ -17,17 +11,6 @@ describe("agent path normalization", () => {
   it("resolves relative paths against the session cwd", () => {
     expect(resolveAgentPath(ROOT, "src/index.ts")).toBe("/workspace/src/index.ts");
     expect(resolveAgentPath(ROOT, "/etc/passwd")).toBe("/etc/passwd");
-  });
-
-  it("collapses parent traversal", () => {
-    expect(normalizePath("/workspace/../outside")).toBe("/outside");
-    expect(normalizePath("C:\\work\\..\\secret")).toBe("C:/secret");
-  });
-
-  it("treats the root itself as inside", () => {
-    expect(isPathInside(ROOT, ROOT)).toBe(true);
-    expect(isPathInside(ROOT, `${ROOT}/src/a.ts`)).toBe(true);
-    expect(isPathInside(ROOT, "/workspace-evil/a.ts")).toBe(false);
   });
 });
 

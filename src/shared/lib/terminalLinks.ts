@@ -1,4 +1,4 @@
-import { normalizePath } from "@/features/ai/named-agents/folders";
+import { normalizePath } from "@/shared/lib/paths";
 
 export interface PathLink {
   /** Offset of the first character in the text. */

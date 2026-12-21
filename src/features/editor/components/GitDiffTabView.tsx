@@ -11,7 +11,8 @@ import {
 import { useTheme } from "@/theme";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
-import { SplitDiffView, type DiffViewMode } from "./InlineDiff";
+import type { DiffViewMode } from "@/shared/stores/git/types";
+import { SplitDiffView } from "./InlineDiff";
 import { GitHunkDiffView } from "./GitHunkDiffView";
 
 interface DiffContent {

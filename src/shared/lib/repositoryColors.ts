@@ -1,4 +1,4 @@
-import { normalizePath } from "@/features/ai/named-agents/folders";
+import { normalizePath } from "@/shared/lib/paths";
 
 export const REPOSITORY_PALETTE = [
   "#2f9bff",

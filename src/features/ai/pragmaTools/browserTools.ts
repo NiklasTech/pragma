@@ -3,7 +3,7 @@ import {
   readStringInput,
   resolveWorkspacePath,
 } from "@/features/agent/toolInput";
-import { isPathInside } from "@/features/ai/named-agents/folders";
+import { isPathInside } from "@/shared/lib/paths";
 import { servePage } from "@/features/live-server/openLive";
 import { isHtmlPath } from "@/features/live-server/pageUrl";
 

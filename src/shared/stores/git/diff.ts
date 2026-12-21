@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { DiffViewMode } from "@/features/editor/components/InlineDiff";
-import type { GitActions, GitSlice } from "./types";
+import type { DiffViewMode, GitActions, GitSlice } from "./types";
 
 export const createDiffSlice: GitSlice<
   Pick<GitActions, "loadFileDiff" | "clearDiff" | "setCommitMessage" | "setDiffViewMode">

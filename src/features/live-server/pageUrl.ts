@@ -1,4 +1,4 @@
-import { isPathInside, normalizePath } from "@/features/ai/named-agents/folders";
+import { isPathInside, normalizePath } from "@/shared/lib/paths";
 
 import type { LiveServer } from "./store";
 

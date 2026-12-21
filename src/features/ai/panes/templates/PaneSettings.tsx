@@ -3,7 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { Columns, FolderOpen, Rows, Trash } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
-import { isPathInside, normalizePath } from "@/features/ai/named-agents/folders";
+import { isPathInside, normalizePath } from "@/shared/lib/paths";
 import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
 import { Input } from "@/shared/components/ui/input";

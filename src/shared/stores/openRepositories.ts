@@ -1,6 +1,6 @@
 import { create, type StateCreator } from "zustand";
 import { persist, type PersistOptions } from "zustand/middleware";
-import { isPathInside, normalizePath } from "@/features/ai/named-agents/folders";
+import { isPathInside, normalizePath } from "@/shared/lib/paths";
 import { getWindowScope } from "@/shared/lib/windowScope";
 import { UI_MODE_STORAGE_KEY } from "@/shared/mode/store";
 import {

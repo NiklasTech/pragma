@@ -1,6 +1,6 @@
 import { Broadcast } from "@phosphor-icons/react";
 
-import { isPathInside } from "@/features/ai/named-agents/folders";
+import { isPathInside } from "@/shared/lib/paths";
 import { Button } from "@/shared/components/ui/button";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 

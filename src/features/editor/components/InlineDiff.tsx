@@ -19,6 +19,7 @@ import {
   type PatchLine,
 } from "@/shared/lib/diffHunks";
 import { cn } from "@/shared/lib/utils";
+import type { DiffViewMode } from "@/shared/stores/git/types";
 import { Button } from "@/shared/components/ui/button";
 
 const READONLY_EXT = [EditorState.readOnly.of(true), EditorView.editable.of(false)];
@@ -75,8 +76,6 @@ const DIFF_THEME = EditorView.theme({
     color: "var(--fg-default) !important",
   },
 });
-
-export type DiffViewMode = "split" | "unified";
 
 interface InlineDiffProps {
   original: string;
