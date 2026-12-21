@@ -1,7 +1,6 @@
 use futures_util::StreamExt;
 
 use crate::ai::{
-    config::ProviderConfig,
     error::AIError,
     provider::{
         AIProvider, BoxFuture, CompletionChunk, CompletionRequest, CompletionResponse,
@@ -19,14 +18,6 @@ use super::stream::{
 };
 
 impl AIProvider for AnthropicProvider {
-    fn name(&self) -> &'static str {
-        "anthropic"
-    }
-
-    fn config(&self) -> &ProviderConfig {
-        &self.config
-    }
-
     fn models(&self) -> Vec<ModelInfo> {
         Vec::new()
     }
@@ -140,127 +131,6 @@ impl AIProvider for AnthropicProvider {
                 },
                 finish_reason: Some("stop".to_string()),
             })
-        })
-    }
-
-    fn stream(
-        &self,
-        req: CompletionRequest,
-    ) -> BoxFuture<'_, Result<Vec<CompletionChunk>, AIError>> {
-        Box::pin(async move {
-            self.validate_model()?;
-
-            let (system, messages, temperature, max_tokens) = self.split_messages(req.messages);
-            let mut body = AnthropicRequestBody::from_completion_request(
-                &self.config.model,
-                system,
-                messages,
-                temperature,
-                max_tokens,
-                req.tools.clone(),
-            );
-            body.stream = true;
-
-            let url = format!("{}{}", self.base_url(), MESSAGES_PATH);
-
-            let response = self
-                .client
-                .post(&url)
-                .json(&body)
-                .send()
-                .await
-                .map_err(map_reqwest_error)?;
-
-            let status = response.status();
-            if !status.is_success() {
-                let text = response.text().await.unwrap_or_default();
-                return Err(map_anthropic_error(status, &text));
-            }
-
-            let bytes = response
-                .bytes()
-                .await
-                .map_err(|e| AIError::Network(e.to_string()))?;
-            let text = String::from_utf8_lossy(&bytes);
-
-            let mut chunks = Vec::new();
-            let mut current_block: Option<AnthropicCurrentBlock> = None;
-            for line in text.lines() {
-                let line = line.trim();
-                if line.is_empty() {
-                    continue;
-                }
-
-                if let Some(data) = line.strip_prefix("data: ") {
-                    if data == "[DONE]" {
-                        continue;
-                    }
-
-                    let event: AnthropicStreamEvent = serde_json::from_str(data)
-                        .map_err(|e| AIError::Stream(format!("invalid sse event: {e}")))?;
-
-                    match event {
-                        AnthropicStreamEvent::ContentBlockStart { content_block } => {
-                            current_block = Some(match content_block {
-                                AnthropicContentBlock::Text => AnthropicCurrentBlock::Text,
-                                AnthropicContentBlock::ToolUse { id, name } => {
-                                    AnthropicCurrentBlock::ToolUse {
-                                        id,
-                                        name,
-                                        input: String::new(),
-                                    }
-                                }
-                            });
-                        }
-                        AnthropicStreamEvent::ContentBlockDelta { delta } => match delta {
-                            AnthropicDelta::TextDelta { text } => {
-                                if !text.is_empty() {
-                                    chunks.push(CompletionChunk {
-                                        content: text,
-                                        finish_reason: None,
-                                        tool_calls: None,
-                                        usage: None,
-                                    });
-                                }
-                            }
-                            AnthropicDelta::InputJsonDelta { partial_json } => {
-                                if let Some(AnthropicCurrentBlock::ToolUse { input, .. }) =
-                                    &mut current_block
-                                {
-                                    input.push_str(&partial_json);
-                                }
-                            }
-                        },
-                        AnthropicStreamEvent::ContentBlockStop => {
-                            if let Some(AnthropicCurrentBlock::ToolUse { id, name, input }) =
-                                current_block.take()
-                            {
-                                chunks.push(CompletionChunk {
-                                    content: String::new(),
-                                    finish_reason: Some("tool_calls".to_string()),
-                                    tool_calls: Some(vec![ToolCall {
-                                        id,
-                                        r#type: "function".to_string(),
-                                        function: FunctionCall {
-                                            name,
-                                            arguments: input,
-                                        },
-                                    }]),
-                                    usage: None,
-                                });
-                            }
-                        }
-                        AnthropicStreamEvent::MessageDelta { usage, .. } if usage.is_some() => {
-                            if let Some(last) = chunks.last_mut() {
-                                last.finish_reason = Some("stop".to_string());
-                            }
-                        }
-                        _ => {}
-                    }
-                }
-            }
-
-            Ok(chunks)
         })
     }
 

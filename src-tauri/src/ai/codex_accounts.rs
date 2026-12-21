@@ -15,7 +15,7 @@ fn codex_account(config_dir: Option<&Path>, home_dir: &Path) -> CliAccount {
         display_name: None,
         organization_name: None,
         signed_in: home_dir.join(CODEX_AUTH_FILE).is_file(),
-        available: config_dir.map_or(true, Path::is_dir),
+        available: config_dir.is_none_or(Path::is_dir),
     }
 }
 

@@ -17,8 +17,8 @@ pub use processes::DapProcessInfo;
 
 pub use manager::DapManager;
 pub use types::{
-    DapAdapterInfo, DapBreakpoint, DapEnsureResult, DapEvaluateResult, DapFileBreakpoints,
-    DapInstallResult, DapScope, DapSourceBreakpoint, DapStackFrame, DapStartRequest, DapVariable,
+    DapAdapterInfo, DapBreakpoint, DapEnsureResult, DapEvaluateResult, DapInstallResult, DapScope,
+    DapSourceBreakpoint, DapStackFrame, DapStartRequest, DapVariable,
 };
 
 const EVALUATE_CONTEXTS: &[&str] = &["watch", "repl", "hover", "clipboard"];

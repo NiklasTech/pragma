@@ -85,16 +85,6 @@ pub enum McpError {
     },
 }
 
-impl McpError {
-    pub fn rpc(code: i64, message: impl Into<String>, data: Option<Value>) -> Self {
-        McpError::Rpc {
-            code: code.into(),
-            message: message.into(),
-            data,
-        }
-    }
-}
-
 impl fmt::Display for McpError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

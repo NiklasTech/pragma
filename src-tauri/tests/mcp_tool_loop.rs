@@ -206,7 +206,9 @@ async fn stderr_lines(log: &Arc<Mutex<Vec<String>>>) -> Vec<String> {
 #[tokio::test]
 async fn openai_streaming_tool_call_and_mcp_echo() {
     let addr = spawn_mock_openai_server().await;
-    let provider = OpenAIProvider::new(provider_config(format!("http://{addr}"))).unwrap();
+    let provider =
+        OpenAIProvider::new_for_provider(provider_config(format!("http://{addr}")), "openai")
+            .unwrap();
 
     let rx = provider.stream_chunks(chat_request()).await.unwrap();
     let chunks = collect_chunks(rx).await;

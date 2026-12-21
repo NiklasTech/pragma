@@ -25,7 +25,7 @@ pub use branch::{
 };
 pub use branch_release::{release_branch, BranchRelease};
 pub use commit::{
-    checkout_commit, cherry_pick_commit, commit, commit_details, commit_file_diff, commit_files,
+    checkout_commit, cherry_pick_commit, commit, commit_details, commit_file_diff,
     create_branch_from_commit, reset_to_commit, revert_commit, show_commit_diff,
 };
 pub use compare::{compare_file_diff, compare_files};

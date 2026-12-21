@@ -3,7 +3,6 @@ use std::time::Duration;
 use futures_util::StreamExt;
 
 use crate::ai::{
-    config::ProviderConfig,
     error::AIError,
     provider::{
         AIProvider, BoxFuture, CompletionChunk, CompletionRequest, CompletionResponse,
@@ -21,14 +20,6 @@ use super::stream::{
 use super::tool_calls::{extract_tool_calls_from_content, send_tool_call_chunk, PartialToolCall};
 
 impl AIProvider for OpenAIProvider {
-    fn name(&self) -> &'static str {
-        "openai"
-    }
-
-    fn config(&self) -> &ProviderConfig {
-        &self.config
-    }
-
     fn models(&self) -> Vec<ModelInfo> {
         Vec::new()
     }
@@ -158,71 +149,6 @@ impl AIProvider for OpenAIProvider {
                 tool_calls,
                 finish_reason: choice.finish_reason,
             })
-        })
-    }
-
-    fn stream(
-        &self,
-        req: CompletionRequest,
-    ) -> BoxFuture<'_, Result<Vec<CompletionChunk>, AIError>> {
-        Box::pin(async move {
-            self.validate_model()?;
-
-            let mut body = OpenAIRequestBody::from_completion_request(&self.config.model, req);
-            body.stream = Some(true);
-
-            let url = format!("{}{}", self.base_url(), COMPLETIONS_PATH);
-
-            let response = self
-                .client
-                .post(&url)
-                .json(&body)
-                .send()
-                .await
-                .map_err(map_reqwest_error)?;
-
-            let status = response.status();
-            if !status.is_success() {
-                let text = response.text().await.unwrap_or_default();
-                return Err(map_openai_error(status, &text));
-            }
-
-            let bytes = response
-                .bytes()
-                .await
-                .map_err(|e| AIError::Network(e.to_string()))?;
-            let text = String::from_utf8_lossy(&bytes);
-
-            let mut chunks = Vec::new();
-            let mut in_reasoning = false;
-            for line in text.lines() {
-                let line = line.trim();
-                if line.is_empty() || line == DONE_EVENT {
-                    continue;
-                }
-                if let Some(data) = line.strip_prefix(DATA_PREFIX) {
-                    let event = match parse_stream_event(data)? {
-                        ParseOutcome::Event(event) => event,
-                        ParseOutcome::Skip => continue,
-                    };
-
-                    if let Some(mut choice) = event.choices.into_iter().next() {
-                        choice.delta.tool_calls = None;
-                        let (content, finish_reason) =
-                            build_stream_chunk(&mut choice, &mut in_reasoning);
-                        if !content.is_empty() {
-                            chunks.push(CompletionChunk {
-                                content,
-                                finish_reason,
-                                tool_calls: None,
-                                usage: None,
-                            });
-                        }
-                    }
-                }
-            }
-
-            Ok(chunks)
         })
     }
 

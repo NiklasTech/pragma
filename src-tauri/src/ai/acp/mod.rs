@@ -17,8 +17,6 @@ pub mod tools_bridge;
 pub mod types;
 pub mod usage;
 
-pub use approval_bridge::{ApprovalBridge, ApprovalDecision};
-pub use client::{AcpClient, AcpClientConfig, Notification, RequestOptions, ReverseRpcRequest};
-pub use error::{AcpError, Result};
-pub use manager::{AcpSessionHandle, AcpSessionManager, SessionStart};
+pub use approval_bridge::ApprovalDecision;
+pub use manager::{AcpSessionManager, SessionStart};
 pub use types::PromptContent;

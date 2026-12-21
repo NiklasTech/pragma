@@ -176,7 +176,7 @@ pub(crate) fn failure_excerpt(log: &str) -> String {
 
     let mut kept: Vec<&str> = Vec::new();
     for line in &lines[start..end] {
-        if line.is_empty() && kept.last().map_or(true, |last| last.is_empty()) {
+        if line.is_empty() && kept.last().is_none_or(|last| last.is_empty()) {
             continue;
         }
         kept.push(line);

@@ -5,7 +5,6 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
-use super::config::ProviderConfig;
 use super::error::AIError;
 use super::image::ImageContent;
 
@@ -76,38 +75,6 @@ pub struct CompletionRequest {
     pub stream: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tools: Option<Vec<ToolDefinition>>,
-}
-
-impl CompletionRequest {
-    pub fn new(messages: Vec<Message>) -> Self {
-        Self {
-            messages,
-            temperature: None,
-            max_tokens: None,
-            stream: false,
-            tools: None,
-        }
-    }
-
-    pub fn with_temperature(mut self, temp: f32) -> Self {
-        self.temperature = Some(temp);
-        self
-    }
-
-    pub fn with_max_tokens(mut self, tokens: u32) -> Self {
-        self.max_tokens = Some(tokens);
-        self
-    }
-
-    pub fn with_stream(mut self, stream: bool) -> Self {
-        self.stream = stream;
-        self
-    }
-
-    pub fn with_tools(mut self, tools: Vec<ToolDefinition>) -> Self {
-        self.tools = Some(tools);
-        self
-    }
 }
 
 /// Fold every system message into one leading system message (Qwen chat templates).
@@ -187,10 +154,6 @@ impl Usage {
 }
 
 pub trait AIProvider: Send + Sync {
-    fn name(&self) -> &'static str;
-
-    fn config(&self) -> &ProviderConfig;
-
     fn models(&self) -> Vec<ModelInfo>;
 
     fn list_models(&self) -> BoxFuture<'_, Result<Vec<ModelInfo>, AIError>>;
@@ -199,11 +162,6 @@ pub trait AIProvider: Send + Sync {
         &self,
         req: CompletionRequest,
     ) -> BoxFuture<'_, Result<CompletionResponse, AIError>>;
-
-    fn stream(
-        &self,
-        req: CompletionRequest,
-    ) -> BoxFuture<'_, Result<Vec<CompletionChunk>, AIError>>;
 
     /// Stream completion chunks in real-time. The returned receiver yields
     /// either a chunk or an error. It closes once the stream is finished.

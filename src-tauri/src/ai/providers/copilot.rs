@@ -102,14 +102,6 @@ impl CopilotProvider {
 }
 
 impl AIProvider for CopilotProvider {
-    fn name(&self) -> &'static str {
-        "copilot"
-    }
-
-    fn config(&self) -> &ProviderConfig {
-        &self.config
-    }
-
     fn models(&self) -> Vec<ModelInfo> {
         MODELS
             .iter()
@@ -177,67 +169,6 @@ impl AIProvider for CopilotProvider {
                 tool_calls: None,
                 finish_reason: None,
             })
-        })
-    }
-
-    fn stream(
-        &self,
-        req: CompletionRequest,
-    ) -> BoxFuture<'_, Result<Vec<CompletionChunk>, AIError>> {
-        Box::pin(async move {
-            self.validate_model()?;
-
-            let copilot_token = self.fetch_copilot_token().await?;
-            let mut body = CopilotRequestBody::from_completion_request(&self.config.model, req);
-            body.stream = Some(true);
-
-            let url = format!("{}{}", self.base_url(), COMPLETIONS_PATH);
-
-            let response = self
-                .client
-                .post(&url)
-                .header("Authorization", format!("Bearer {}", copilot_token.token))
-                .json(&body)
-                .send()
-                .await
-                .map_err(map_reqwest_error)?;
-
-            let status = response.status();
-            if !status.is_success() {
-                let text = response.text().await.unwrap_or_default();
-                return Err(map_copilot_error(status, &text));
-            }
-
-            let bytes = response
-                .bytes()
-                .await
-                .map_err(|e| AIError::Network(e.to_string()))?;
-            let text = String::from_utf8_lossy(&bytes);
-
-            let mut chunks = Vec::new();
-            for line in text.lines() {
-                let line = line.trim();
-                if line.is_empty() || line == "data: [DONE]" {
-                    continue;
-                }
-                if let Some(data) = line.strip_prefix("data: ") {
-                    let event: CopilotStreamEvent = serde_json::from_str(data)
-                        .map_err(|e| AIError::Stream(format!("invalid sse event: {e}")))?;
-
-                    if let Some(choice) = event.choices.into_iter().next() {
-                        if let Some(content) = choice.delta.content {
-                            chunks.push(CompletionChunk {
-                                content,
-                                finish_reason: choice.finish_reason,
-                                tool_calls: None,
-                                usage: None,
-                            });
-                        }
-                    }
-                }
-            }
-
-            Ok(chunks)
         })
     }
 

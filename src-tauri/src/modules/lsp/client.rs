@@ -132,22 +132,9 @@ struct ClientInner {
     outgoing_tx: mpsc::Sender<String>,
 }
 
+#[derive(Clone)]
 pub struct LspClient {
     inner: Arc<ClientInner>,
-    #[allow(dead_code)]
-    reader_handle: Option<tokio::task::JoinHandle<()>>,
-    #[allow(dead_code)]
-    writer_handle: Option<tokio::task::JoinHandle<()>>,
-}
-
-impl Clone for LspClient {
-    fn clone(&self) -> Self {
-        Self {
-            inner: Arc::clone(&self.inner),
-            reader_handle: None,
-            writer_handle: None,
-        }
-    }
 }
 
 impl LspClient {
@@ -203,17 +190,10 @@ impl LspClient {
             outgoing_tx,
         });
 
-        let writer_handle = spawn_writer(writer, outgoing_rx);
-        let reader_handle = spawn_reader(reader, Arc::clone(&inner), notification_tx);
+        spawn_writer(writer, outgoing_rx);
+        spawn_reader(reader, Arc::clone(&inner), notification_tx);
 
-        Ok((
-            LspClient {
-                inner,
-                reader_handle: Some(reader_handle),
-                writer_handle: Some(writer_handle),
-            },
-            notification_rx,
-        ))
+        Ok((LspClient { inner }, notification_rx))
     }
 
     pub async fn initialize(&self, params: InitializeParams) -> Result<InitializeResult> {
@@ -307,10 +287,7 @@ impl LspClient {
     }
 }
 
-fn spawn_writer<W>(
-    mut writer: W,
-    mut outgoing_rx: mpsc::Receiver<String>,
-) -> tokio::task::JoinHandle<()>
+fn spawn_writer<W>(mut writer: W, mut outgoing_rx: mpsc::Receiver<String>)
 where
     W: AsyncWrite + Unpin + Send + 'static,
 {
@@ -320,7 +297,7 @@ where
                 break;
             }
         }
-    })
+    });
 }
 
 async fn write_message<W>(writer: &mut W, message: &str) -> std::io::Result<()>
@@ -352,8 +329,7 @@ fn spawn_reader<R>(
     reader: R,
     inner: Arc<ClientInner>,
     notification_tx: mpsc::UnboundedSender<Notification>,
-) -> tokio::task::JoinHandle<()>
-where
+) where
     R: AsyncRead + Unpin + Send + 'static,
 {
     tokio::spawn(async move {
@@ -372,7 +348,7 @@ where
         for (_, sender) in pending.drain() {
             let _ = sender.send(Err(LspError::ConnectionClosed));
         }
-    })
+    });
 }
 
 async fn read_message<R>(reader: &mut BufReader<R>) -> Result<Option<String>>

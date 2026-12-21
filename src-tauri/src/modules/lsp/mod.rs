@@ -8,10 +8,9 @@ pub mod uris;
 use crate::modules::workspace_trust::require_trusted;
 pub use manager::{resolve_project_root, servers_dir, LspManager};
 pub use types::{
-    DefinitionTarget, LspCodeAction, LspCompletionItem, LspDiagnostic, LspDiagnosticsEvent,
-    LspDocumentSymbolItem, LspFeatureFlags, LspFileEdit, LspHover, LspInlayHint, LspLocation,
-    LspPosition, LspRange, LspServerStatus, LspSignatureHelp, LspStatusEvent, LspTextEdit,
-    LspWorkspaceSymbolItem, ProjectLanguage,
+    DefinitionTarget, LspCodeAction, LspCompletionItem, LspDiagnostic, LspDocumentSymbolItem,
+    LspFeatureFlags, LspFileEdit, LspHover, LspInlayHint, LspLocation, LspRange, LspSignatureHelp,
+    LspTextEdit, LspWorkspaceSymbolItem, ProjectLanguage,
 };
 
 /// Loose files may have no resolvable project root. Language servers are

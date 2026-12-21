@@ -248,8 +248,10 @@ mod tests {
             if id == b"data" {
                 let end = (body + size).min(bytes.len());
                 return bytes[body..end]
-                    .chunks_exact(2)
-                    .map(|pair| f32::from(i16::from_le_bytes([pair[0], pair[1]])) / 32768.0)
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|pair| f32::from(i16::from_le_bytes(*pair)) / 32768.0)
                     .collect();
             }
             offset = body + size + (size & 1);

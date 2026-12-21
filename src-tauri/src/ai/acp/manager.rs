@@ -53,8 +53,6 @@ struct ConfigOptionsEvent {
 pub struct AcpSession {
     client: AcpClient,
     child: Child,
-    #[allow(dead_code)]
-    cwd: String,
     acp_session_id: String,
     accepts_images: bool,
     /// Whether the agent has not seen the chat yet, so the next prompt carries its history.
@@ -293,7 +291,6 @@ impl AcpSessionManager {
             }
         };
 
-        let cwd = cwd.to_string();
         let current_chunk_tx: Arc<Mutex<Option<mpsc::Sender<StreamChunk>>>> =
             Arc::new(Mutex::new(None));
         let config_options: SharedConfigOptions = Arc::new(Mutex::new(with_modes(
@@ -334,7 +331,7 @@ impl AcpSessionManager {
             ReverseContext {
                 approval_bridge: self.approval_bridge.clone(),
                 terminals: Arc::clone(&self.terminals),
-                cwd: cwd.clone(),
+                cwd: cwd.to_string(),
                 chat_session_id: chat_session_id.to_string(),
                 acp_session_id: acp_session_id.clone(),
             },
@@ -344,7 +341,6 @@ impl AcpSessionManager {
         let session = AcpSession {
             client,
             child,
-            cwd,
             acp_session_id: acp_session_id.clone(),
             accepts_images,
             needs_history,
@@ -899,11 +895,6 @@ fn spawn_reverse_rpc_handler(
             });
         }
     })
-}
-
-#[derive(Debug, Clone)]
-pub struct AcpSessionHandle {
-    pub acp_session_id: String,
 }
 
 #[cfg(test)]
