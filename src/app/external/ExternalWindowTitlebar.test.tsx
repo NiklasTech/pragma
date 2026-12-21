@@ -17,7 +17,7 @@ describe("ExternalWindowTitlebar", () => {
       userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
     });
 
-    const html = renderToStaticMarkup(<ExternalWindowTitlebar title="Terminal" />);
+    const html = renderToStaticMarkup(<ExternalWindowTitlebar title="Terminal" onDock={vi.fn()} />);
 
     expect(html).toContain("Dock into main window");
     expect(html).not.toContain('aria-label="Minimize"');
@@ -29,7 +29,7 @@ describe("ExternalWindowTitlebar", () => {
       userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
     });
 
-    const html = renderToStaticMarkup(<ExternalWindowTitlebar title="Terminal" />);
+    const html = renderToStaticMarkup(<ExternalWindowTitlebar title="Terminal" onDock={vi.fn()} />);
 
     expect(html).toContain('aria-label="Minimize"');
     expect(html).toContain('aria-label="Close"');

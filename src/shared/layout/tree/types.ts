@@ -138,7 +138,7 @@ interface LayoutTreeActions {
   splitPanel: (panelId: string, direction: "horizontal" | "vertical", kind?: PanelKind) => void;
   closePanel: (panelId: string) => void;
   floatPanel: (panelId: string) => void;
-  dockFloatingPanel: (floatingId: string, target?: DropTarget) => void;
+  closeFloatingPanel: (floatingId: string) => void;
   addFloatingPanel: (kind: PanelKind) => void;
   moveFloatingToExternal: (floatingId: string, label: string) => void;
   dockExternalWindow: (label: string, bounds?: Partial<FloatingState>) => void;
