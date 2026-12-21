@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import type { PanelKind } from "../tree/types";
+import type { PanelKind } from "@/shared/layout/tree/types";
 
 const EditorPanel = lazy(() => import("./panels/EditorPanel"));
 const TerminalPanel = lazy(() => import("./panels/TerminalPanel"));

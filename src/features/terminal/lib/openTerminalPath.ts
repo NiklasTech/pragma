@@ -2,7 +2,7 @@ import { homeDir } from "@tauri-apps/api/path";
 import { openWorkspaceFile } from "@/features/ai/components/openWorkspaceFile";
 import { resolveTerminalPath, type PathLink } from "@/shared/lib/terminalLinks";
 import { useEditorStore } from "@/shared/stores/editor";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 
 let home: Promise<string | null> | null = null;
 

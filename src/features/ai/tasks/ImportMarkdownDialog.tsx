@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
-import type { DirEntry } from "@/shared/hooks/useFileExplorer";
+import type { DirEntry } from "@/shared/lib/rootFolder";
 import { relativePath } from "@/features/ai/context/autoContext";
 
 import { importableMarkdownPaths, isMarkdownPath, markdownToTask } from "./markdownImport";

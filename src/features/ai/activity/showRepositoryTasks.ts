@@ -1,4 +1,4 @@
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 
 import { useNamedAgentsUiStore } from "../named-agents/ui";
 import { useTasksUiStore } from "../tasks/ui";

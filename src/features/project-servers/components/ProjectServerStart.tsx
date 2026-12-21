@@ -11,7 +11,7 @@ import { StatusDot } from "@/shared/components/ui/status-dot";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useRunConfigStore, type RunConfig } from "@/shared/stores/runConfig";
 import { useTerminalStore } from "@/shared/stores/terminal";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 import { findPageAddress } from "../address";
 import { commandKey, findServerCommands, firstPick, typedCommand, withChoice } from "../commands";

@@ -7,7 +7,7 @@ import { parseDiffToSides } from "@/shared/lib/diff";
 import { useAIStore } from "@/shared/stores/ai";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useOverlayStore } from "@/shared/stores/overlays";
-import { useUiModeStore } from "@/shell/mode/store";
+import { useUiModeStore } from "@/shared/mode/store";
 
 import { openWorkspaceFile } from "../components/openWorkspaceFile";
 import type { PragmaToolContext, PragmaToolHandler } from "./types";

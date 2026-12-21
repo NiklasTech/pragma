@@ -11,7 +11,7 @@ import { cn } from "@/shared/lib/utils";
 import { matchShortcut } from "@/shared/lib/shortcuts";
 import { useAIEditStore } from "@/shared/stores/aiEdit";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { useActiveSessionMeta } from "@/shared/hooks/useActiveSessionMeta";
+import { useActiveSessionMeta } from "@/features/ai/chat/useActiveSessionMeta";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { DictationStatus } from "@/features/ai/dictation/DictationStatus";
 import { insertAtCursor } from "@/features/ai/dictation/insertAtCursor";

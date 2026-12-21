@@ -1,4 +1,4 @@
-import type { Question } from "./question";
+import type { Question } from "@/features/ai/questions/question";
 
 /** The code a question is about, whole, above the command line that has room for one line only. */
 export function QuestionCode({ question }: { question: Question }) {

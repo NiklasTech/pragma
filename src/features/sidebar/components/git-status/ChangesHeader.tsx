@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { IconButton } from "@/shared/components/ui/icon-button";
-import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
+import { selectRootFolder } from "@/shared/lib/rootFolder";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useGitStore } from "@/shared/stores/git";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";

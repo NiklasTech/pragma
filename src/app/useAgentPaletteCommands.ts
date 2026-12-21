@@ -3,7 +3,7 @@ import { repositorySessions, useAIStore } from "@/shared/stores/ai";
 import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores/commandPalette";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useGitStore } from "@/shared/stores/git";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 import { revealChatSession } from "@/features/ai/revealChatSession";
 import { useNamedAgentsStore } from "@/features/ai/named-agents/store";
 import { useNamedAgentsUiStore } from "@/features/ai/named-agents/ui";

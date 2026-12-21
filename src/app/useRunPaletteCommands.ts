@@ -4,7 +4,7 @@ import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores
 import { useRunConfigStore, type RunProcess } from "@/shared/stores/runConfig";
 import { processLabel, repositoryProcesses } from "@/shared/stores/runProcesses";
 import { useTerminalStore } from "@/shared/stores/terminal";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { useRegisterPaletteCommands } from "./useRegisterPaletteCommands";
 import { errorText } from "@/shared/lib/errorText";
 

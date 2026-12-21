@@ -10,7 +10,7 @@ import {
 import { ICON_SIZE, IconButton } from "@/shared/components/ui/icon-button";
 import { cn } from "@/shared/lib/utils";
 import { openGitHistory } from "@/features/gitHistory/openGitHistory";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 import { primarySidebarViews, secondarySidebarViews } from "./sidebarViews";
 

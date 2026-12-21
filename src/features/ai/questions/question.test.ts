@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { AcpApproval } from "@/features/ai/acp/acpApprovals";
 import type { AgentApproval } from "@/features/agent/store";
 
-import type { RailEntry } from "../railEntries";
+import type { RailEntry } from "../panes/railEntries";
 import { pickQuestion, requestText } from "./question";
 
 const entry = (sessionId: string): RailEntry => ({

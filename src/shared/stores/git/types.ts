@@ -1,5 +1,6 @@
 import type { StateCreator } from "zustand";
-import type { DiffViewMode } from "@/features/editor/components/InlineDiff";
+
+export type DiffViewMode = "split" | "unified";
 
 export interface GitStatusEntry {
   path: string;

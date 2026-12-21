@@ -3,7 +3,7 @@ import { CaretRight } from "@phosphor-icons/react";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { useOverlayStore } from "@/shared/stores/overlays";
-import { SessionMark, useSessionIdentity } from "@/shell/chrome/SessionMark";
+import { SessionMark, useSessionIdentity } from "@/features/ai/sessions/SessionMark";
 
 import { sessionTokens } from "../../subscription/summary";
 import { useDiffStat } from "../../overview/useDiffStat";

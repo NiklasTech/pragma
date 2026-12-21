@@ -1,5 +1,5 @@
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { resolveUiMode, useUiModeStore } from "@/shell/mode";
+import { resolveUiMode, useUiModeStore } from "@/shared/mode";
 
 import { paneTreeKey, selectFocusedSessionId, useAgentsPanesStore } from "../panes/store";
 import { useTasksUiStore } from "../tasks/ui";

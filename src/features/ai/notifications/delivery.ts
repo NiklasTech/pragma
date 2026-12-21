@@ -1,4 +1,4 @@
-import type { UiMode } from "@/shell/mode";
+import type { UiMode } from "@/shared/mode";
 
 export type AttentionDelivery = "none" | "card" | "system";
 

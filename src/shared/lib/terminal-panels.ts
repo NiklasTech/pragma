@@ -1,5 +1,5 @@
-import { useLayoutStore } from "@/shell/layout";
-import { findPanelByKind } from "@/shell/layout/tree/operations";
+import { useLayoutStore } from "@/shared/layout";
+import { findPanelByKind } from "@/shared/layout/tree/operations";
 
 /** First docked terminal panel in the layout tree, if any. */
 export function resolveDefaultTerminalPanelId(): string | undefined {

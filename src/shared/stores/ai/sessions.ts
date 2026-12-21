@@ -5,8 +5,14 @@ import {
   saveSession as saveStoredSession,
   saveSessionMessages as saveStoredSessionMessages,
 } from "@/shared/lib/chat-storage";
-import { disposeTerminal } from "@/features/ai/terminal/runner";
 import type { AIActions, AISlice, ChatSession } from "./types";
+
+let disposeSession: (sessionId: string) => void = () => {};
+
+/** Set by the agent terminals when they load; ends what still runs for a deleted session. */
+export function setSessionDisposer(dispose: (sessionId: string) => void): void {
+  disposeSession = dispose;
+}
 
 export function repositorySessions(
   sessions: readonly ChatSession[],
@@ -233,7 +239,7 @@ export const createSessionsSlice: AISlice<
     },
 
     deleteSession: async (sessionId) => {
-      disposeTerminal(sessionId);
+      disposeSession(sessionId);
       const session = findSession(sessionId);
       if (session) await deleteStoredSession(session.rootPath, sessionId);
       get().removeChatSession(sessionId);

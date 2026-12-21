@@ -1,12 +1,13 @@
 import { useCallback, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { selectRootFolder, useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { selectRootFolder } from "@/shared/lib/rootFolder";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { unlistenQuietly } from "@/shared/lib/unlisten";
 import { isWorkspaceWindow } from "@/shared/lib/windowScope";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { findRepository, useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 import {
   runningRepositorySessions,
   useCloseRepositoryRequestStore,

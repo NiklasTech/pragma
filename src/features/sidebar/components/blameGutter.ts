@@ -2,7 +2,7 @@ import { EditorView, gutter, GutterMarker } from "@codemirror/view";
 import type { Extension } from "@codemirror/state";
 import { useGitStore, type GitBlameLine } from "@/shared/stores/git";
 import { useCommandPaletteStore } from "@/shared/stores/commandPalette";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 import { blameGroupByLine, groupBlameLines, type GitBlameGroup } from "./blameGroups";
 import { formatStashDate } from "./stashFormat";
 

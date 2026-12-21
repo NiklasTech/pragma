@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
-import { useCloseRepository } from "@/shared/hooks/useOpenRepositories";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
+import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores/commandPalette";
 import { useOverlayStore } from "@/shared/stores/overlays";

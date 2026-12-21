@@ -1,7 +1,7 @@
 import type { AgentState } from "@/shared/components/ui/status-dot";
 import type { ChatSession } from "@/shared/stores/ai";
 
-import type { RailEntry } from "./railEntries";
+import type { RailEntry } from "@/features/ai/panes/railEntries";
 
 const SHEET_STATE_ORDER: readonly AgentState[] = ["needs-you", "working", "done", "idle"];
 

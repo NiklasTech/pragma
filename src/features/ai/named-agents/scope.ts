@@ -1,6 +1,6 @@
 import { cliFolderLabel } from "@/features/ai/cli-folders/sources";
 
-import { isPathInside } from "./folders";
+import { isPathInside } from "@/shared/lib/paths";
 import { newProjectFileId, projectAgentFileId, projectAgentId } from "./projectFile";
 import { uniqueAgentName } from "./transfer";
 import type { Agent, AgentEngine, AgentScope } from "./types";

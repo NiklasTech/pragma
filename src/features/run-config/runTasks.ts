@@ -2,7 +2,7 @@ import { repositoryProcesses } from "@/shared/stores/runProcesses";
 import { useRunConfigStore, type RunConfig } from "@/shared/stores/runConfig";
 import { resolveDefaultTerminalPanelId } from "@/shared/lib/terminal-panels";
 import { useTerminalStore } from "@/shared/stores/terminal";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 function showTerminal(): void {
   const layout = useLayoutStore.getState();

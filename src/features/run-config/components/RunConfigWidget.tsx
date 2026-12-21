@@ -16,7 +16,7 @@ import { useRunConfigStore, type RunConfig, type RunStatus } from "@/shared/stor
 import { processLabel, repositoryProcesses } from "@/shared/stores/runProcesses";
 import { useDebugStore } from "@/features/debug/store";
 import { useTerminalStore } from "@/shared/stores/terminal";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 import { resolveDefaultTerminalPanelId } from "@/shared/lib/terminal-panels";
 import { startRunConfig } from "../runTasks";
 

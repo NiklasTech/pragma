@@ -18,12 +18,16 @@ import { repositorySessions, useAIStore, type ChatSession } from "@/shared/store
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useUiMode } from "@/shell/mode";
+import { useUiMode } from "@/shared/mode";
 
 import { earlierSessions, sheetGroups } from "./agentSheetGroups";
-import { useAgentSheetStore } from "./agentSheetStore";
-import { railGroups, type RailEntry } from "./railEntries";
-import { SessionMark, STATE_CELL_CLASSES, useSessionIdentity } from "./SessionMark";
+import { useAgentSheetStore } from "@/features/ai/store/agentSheetStore";
+import { railGroups, type RailEntry } from "@/features/ai/panes/railEntries";
+import {
+  SessionMark,
+  STATE_CELL_CLASSES,
+  useSessionIdentity,
+} from "@/features/ai/sessions/SessionMark";
 
 // Matches --motion-slow, so the sheet unmounts once it has slid out.
 const SLIDE_MS = 250;

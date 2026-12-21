@@ -11,7 +11,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
-import { useCloseRepositoryNow } from "@/shared/hooks/useOpenRepositories";
+import { useCloseRepositoryNow } from "@/shell/workspace/useOpenRepositories";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import {
   stopSessions,

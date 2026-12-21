@@ -13,14 +13,14 @@ import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayStore } from "@/shared/stores/overlays";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useUiMode } from "@/shell/mode";
+import { useUiMode } from "@/shared/mode";
 
-import { railGroups } from "../railEntries";
-import { SessionMark, useSessionIdentity } from "../SessionMark";
+import { railGroups } from "@/features/ai/panes/railEntries";
+import { SessionMark, useSessionIdentity } from "@/features/ai/sessions/SessionMark";
 import { commandTarget, matchCommands } from "./commandLineLogic";
 import { CommandList } from "./CommandList";
-import { deliverToSession } from "./delivery";
-import { pickQuestion } from "./question";
+import { deliverToSession } from "@/features/ai/sessions/delivery";
+import { pickQuestion } from "@/features/ai/questions/question";
 import { QuestionCode } from "./QuestionCode";
 import { QuestionLine } from "./QuestionLine";
 

@@ -5,7 +5,7 @@ import { cn } from "@/shared/lib/utils";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useLastCommandStore } from "@/features/terminal/shellIntegration/lastCommand";
 import { LiveServerChips } from "@/features/live-server/LiveServerChips";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 import { EditorStatusChip } from "./EditorStatusChip";
 

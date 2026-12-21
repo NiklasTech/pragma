@@ -139,7 +139,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     keywords: "auto save editor",
     category: "editor",
     scope: "global",
-    effect: "src/shared/hooks/useAutoSave.ts",
+    effect: "src/features/editor/hooks/useAutoSave.ts",
   },
   {
     id: "editor-auto-save-delay",
@@ -149,7 +149,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     keywords: "auto save delay milliseconds editor",
     category: "editor",
     scope: "global",
-    effect: "src/shared/hooks/useAutoSave.ts",
+    effect: "src/features/editor/hooks/useAutoSave.ts",
   },
   {
     id: "editor-format-on-save",
@@ -159,7 +159,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     keywords: "format save editor prettier",
     category: "editor",
     scope: "project",
-    effect: "src/shared/hooks/useSaveFile.ts",
+    effect: "src/features/editor/hooks/useSaveFile.ts",
   },
   {
     id: "editor-trim-whitespace",
@@ -556,7 +556,7 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     keywords: "project rules pragma.md agents.md instructions",
     category: "agents",
     scope: "global",
-    effect: "src/shared/hooks/useChatPrompt.ts",
+    effect: "src/features/ai/chat/useChatPrompt.ts",
   },
   {
     id: "agent-mode",

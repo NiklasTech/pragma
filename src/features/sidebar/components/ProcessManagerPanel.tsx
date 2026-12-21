@@ -20,7 +20,7 @@ import { Switch } from "@/shared/components/ui/switch";
 import { PanelHeader } from "@/shared/components/PanelHeader";
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { cn } from "@/shared/lib/utils";
-import { useLayoutStore } from "@/shell/layout/store";
+import { useLayoutStore } from "@/shared/layout/store";
 import { useTerminalStore } from "@/shared/stores/terminal";
 import { resolveDefaultTerminalPanelId } from "@/shared/lib/terminal-panels";
 import {

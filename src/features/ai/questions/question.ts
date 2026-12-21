@@ -2,7 +2,7 @@ import type { AcpApproval } from "@/features/ai/acp/acpApprovals";
 import type { AgentApproval } from "@/features/agent/store";
 import type { AgentState } from "@/shared/components/ui/status-dot";
 
-import type { RailEntry } from "../railEntries";
+import type { RailEntry } from "../panes/railEntries";
 
 export type Question =
   | { kind: "acp"; entry: RailEntry; approval: AcpApproval }

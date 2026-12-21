@@ -1,4 +1,4 @@
-import { normalizePath } from "@/features/ai/named-agents/folders";
+import { normalizePath } from "@/shared/lib/paths";
 import type { ChatSession, WorkEnvironment } from "@/shared/stores/ai";
 
 import { sessionCwd } from "./cwd";

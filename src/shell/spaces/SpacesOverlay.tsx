@@ -8,7 +8,7 @@ import {
   OverlaySheetTitle,
 } from "@/shared/components/ui/overlay-sheet";
 import { StatusDot } from "@/shared/components/ui/status-dot";
-import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
+import { selectRootFolder } from "@/shared/lib/rootFolder";
 import { cn } from "@/shared/lib/utils";
 import { useAIStore } from "@/shared/stores/ai";
 import { useFolderStates } from "@/shared/stores/folderStates";

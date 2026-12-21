@@ -1,9 +1,9 @@
-import type { LayoutNode, SplitNode, TabsNode } from "../tree/types";
+import type { LayoutNode, SplitNode, TabsNode } from "@/shared/layout/tree/types";
 import { ResizableHandle, ResizablePanel } from "@/shared/components/ui/resizable";
 import * as ResizablePrimitive from "react-resizable-panels";
 import { PanelHost } from "./PanelHost";
 import { TabsContainer } from "./TabsContainer";
-import { useLayoutStore } from "../store";
+import { useLayoutStore } from "@/shared/layout/store";
 
 interface LayoutTreeRendererProps {
   node: LayoutNode;

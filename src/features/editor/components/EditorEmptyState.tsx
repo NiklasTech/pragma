@@ -5,10 +5,10 @@ import { Button } from "@/shared/components/ui/button";
 import { PragmaMark } from "@/shared/components/PragmaMark";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { useOverlayStore } from "@/shared/stores/overlays";
-import { useOpenFile } from "@/shared/hooks/useOpenFile";
+import { useOpenFile } from "@/features/editor/hooks/useOpenFile";
 import { formatShortcut, getIsMac, type ShortcutActionId } from "@/shared/lib/shortcuts";
 import { Kbd } from "@/shared/components/ui/kbd";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 
 interface StartAction {
   label: string;

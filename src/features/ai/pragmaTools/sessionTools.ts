@@ -5,7 +5,7 @@ import { AGENT_STATE_LABELS } from "@/shared/components/ui/status-dot";
 import { useAIStore, type ChatSession } from "@/shared/stores/ai";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { getAgentSettings } from "@/shared/stores/workspaceSettings/effective";
-import { deliverToSession } from "@/shell/chrome/commandLine/delivery";
+import { deliverToSession } from "@/features/ai/sessions/delivery";
 
 import { requestSpawnApproval } from "../children/acpSpawn";
 import { sessionAgentManifest } from "../sessions/sessionAgent";

@@ -1,4 +1,4 @@
-import { normalizePath } from "@/features/ai/named-agents/folders";
+import { normalizePath } from "@/shared/lib/paths";
 import { projectAgentFileId } from "@/features/ai/named-agents/projectFile";
 import type { Agent } from "@/features/ai/named-agents/types";
 import { SKILL_FILE_NAME } from "@/features/ai/skills/paths";

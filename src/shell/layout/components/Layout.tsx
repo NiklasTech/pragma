@@ -7,7 +7,7 @@ import {
 } from "@/shared/components/ui/resizable";
 import { cn } from "@/shared/lib/utils";
 import { CARD_CLASS } from "@/shared/lib/surfaces";
-import { useLayoutStore } from "../store";
+import { useLayoutStore } from "@/shared/layout/store";
 import { SidebarContent } from "@/shell/chrome/Sidebar";
 import { SidebarDrawer } from "@/shell/chrome/SidebarDrawer";
 import { EditorBottomLine } from "@/features/editor/components/EditorBottomLine";
@@ -20,7 +20,7 @@ import { AgentRail } from "@/shell/chrome/AgentRail";
 import { AgentSheet } from "@/shell/chrome/AgentSheet";
 import { useOneDrawer } from "@/shell/chrome/useOneDrawer";
 import { CommandLine } from "@/shell/chrome/commandLine/CommandLine";
-import { useUiMode } from "@/shell/mode";
+import { useUiMode } from "@/shared/mode";
 import { KeptAgentsTab } from "@/features/ai/panes/store";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";

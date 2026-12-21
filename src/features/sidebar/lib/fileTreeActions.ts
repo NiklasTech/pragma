@@ -5,7 +5,7 @@ import { resolveDefaultTerminalPanelId } from "@/shared/lib/terminal-panels";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { owningRepository, useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useTerminalStore } from "@/shared/stores/terminal";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { relativePath } from "@/features/ai/context/autoContext";
 import { useComposerInsertStore } from "@/features/ai/mentions/composerInsert";
 import { activeChatSession, revealChatSession } from "@/features/ai/revealChatSession";

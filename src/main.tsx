@@ -8,12 +8,14 @@ import App from "./app/App";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import { ThemeProvider } from "./theme";
 import { Toaster } from "@/shared/components/ui/sonner";
-import { ExternalPanelApp } from "@/shell/external/ExternalPanelApp";
+import { ExternalPanelApp } from "@/app/external/ExternalPanelApp";
 import { getFloatingContext } from "@/shared/lib/windowScope";
 import { initRunConfigListeners } from "@/shared/stores/runConfig";
 import { initRunAutostart } from "@/shared/stores/runAutostart";
 import { initRunCrashNotices } from "@/features/run-config/crashNotice";
 import { initDebugListeners } from "@/features/debug/client";
+import { liveSessionIn } from "@/features/ai/worktree/liveSessionIn";
+import { setLiveSessionCheck } from "@/shared/stores/git/branchWorktree";
 import { useFontStore } from "@/shared/stores/fonts";
 
 function isTauri(): boolean {
@@ -24,6 +26,7 @@ initRunConfigListeners();
 initRunAutostart();
 initRunCrashNotices();
 initDebugListeners();
+setLiveSessionCheck(liveSessionIn);
 void useFontStore.getState().loadFonts();
 
 if (import.meta.env.DEV) {

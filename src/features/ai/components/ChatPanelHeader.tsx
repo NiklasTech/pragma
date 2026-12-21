@@ -6,7 +6,7 @@ import { IconButton } from "@/shared/components/ui/icon-button";
 import { formatShortcut, getIsMac } from "@/shared/lib/shortcuts";
 import { cn } from "@/shared/lib/utils";
 import { useAIStore } from "@/shared/stores/ai";
-import { useLayoutStore } from "@/shell/layout";
+import { useLayoutStore } from "@/shared/layout";
 import { useSettingsStore } from "@/shared/stores/settings";
 
 export function ChatPanelHeader() {

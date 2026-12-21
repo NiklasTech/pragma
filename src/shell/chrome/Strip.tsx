@@ -1,7 +1,7 @@
 import { SidebarSimple } from "@phosphor-icons/react";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useLayoutStore } from "@/shell/layout";
-import { useUiMode } from "@/shell/mode";
+import { useLayoutStore } from "@/shared/layout";
+import { useUiMode } from "@/shared/mode";
 import { formatShortcut, getIsMac, getIsWindows } from "@/shared/lib/shortcuts";
 import { IconButton } from "@/shared/components/ui/icon-button";
 import { RunConfigWidget } from "@/features/run-config/components";

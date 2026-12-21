@@ -3,7 +3,7 @@ import { ArrowSquareOut, Globe } from "@phosphor-icons/react";
 
 import { Button } from "@/shared/components/ui/button";
 import { serverUrlLabel } from "@/shared/stores/serverUrl";
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 import { openUrlInBrowser } from "@/features/ai/browser/open";
 import { showAddress } from "@/features/live-server/openLive";
 

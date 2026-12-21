@@ -4,7 +4,7 @@ import { AgentMark } from "@/shared/components/ui/agent-mark";
 import { Button } from "@/shared/components/ui/button";
 import { Switch } from "@/shared/components/ui/switch";
 import { cn } from "@/shared/lib/utils";
-import { STATE_CELL_CLASSES } from "@/shell/chrome/SessionMark";
+import { STATE_CELL_CLASSES } from "@/features/ai/sessions/SessionMark";
 
 import { skillFormat } from "./paths";
 import { skillFolder, type SkillUser } from "./skillUsers";

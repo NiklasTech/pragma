@@ -7,7 +7,7 @@ import { SegmentedControl } from "@/shared/components/ui/segmented-control";
 import { ActionContextMenu, type ActionMenuSpec } from "@/shared/components/ui/action-menu";
 import { InputDialog } from "@/shared/components/ui/input-dialog";
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useDelayedLoading } from "@/shared/hooks/useDelayedLoading";
 import { getVisibleNodes, useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useGitStore } from "@/shared/stores/git";

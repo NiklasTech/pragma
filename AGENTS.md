@@ -13,11 +13,17 @@ Pragma is an AI-native desktop IDE built on Tauri 2, Rust, React 19, TypeScript 
 
 | Path                                                   | Content                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `src/app/`                                             | App root, external panel windows, palette and shortcut wiring                 |
+| `src/shell/`                                           | Window chrome, panel layout UI, spaces, mode switch                           |
 | `src/features/`                                        | Agent, AI, Debug, Editor, Extensions, Run Config, Settings, Sidebar, Terminal |
+| `src/shared/`                                          | UI components, hooks, stores (also `layout/`, `mode/`) and helpers            |
+| `src/theme/`                                           | Themes, tokens and accessibility settings                                     |
 | `src-tauri/src/`                                       | Rust backend (`lib.rs` = Tauri setup)                                         |
 | `src-tauri/tauri.conf.json`, `src-tauri/capabilities/` | Tauri config and capabilities                                                 |
 | `docs/GIT_WORKFLOW.md`, `CONTRIBUTING.md`              | Git workflow and contribution rules                                           |
 | `.github/workflows/`                                   | CI, release, Release Drafter                                                  |
+
+The frontend has one-way layers: `app` imports `shell`, `shell` imports `features`, and `features` import `shared` and `theme`, never the other way round. Features may import each other. When a shared module needs something from a feature, move it next to that feature or let the feature pass the function in (see `setLiveSessionCheck`). `src/layers.test.ts` enforces this.
 
 ## Authorship and Attribution — NEVER BREAK
 

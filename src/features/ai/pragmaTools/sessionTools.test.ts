@@ -50,7 +50,7 @@ vi.mock("@/shared/stores/settings", () => ({
 vi.mock("@/shared/stores/workspaceSettings/effective", () => ({
   getAgentSettings: () => ({ autoApprove: mocks.autoApprove }),
 }));
-vi.mock("@/shell/chrome/commandLine/delivery", () => ({ deliverToSession: mocks.deliver }));
+vi.mock("@/features/ai/sessions/delivery", () => ({ deliverToSession: mocks.deliver }));
 vi.mock("../children/acpSpawn", () => ({ requestSpawnApproval: mocks.approve }));
 vi.mock("../sessions/sessionAgent", () => ({
   sessionAgentManifest: (_state: unknown, id: string) =>

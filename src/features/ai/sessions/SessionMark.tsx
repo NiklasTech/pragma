@@ -5,7 +5,7 @@ import type { AgentState } from "@/shared/components/ui/status-dot";
 import { cn } from "@/shared/lib/utils";
 import { useAIStore, type ChatSession, type CLIManifest } from "@/shared/stores/ai";
 
-import { useShellClisStore } from "./shellClis";
+import { useShellClisStore } from "../terminal/shellClis";
 
 export interface SessionIdentity {
   session: ChatSession | undefined;

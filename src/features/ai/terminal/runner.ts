@@ -14,6 +14,7 @@ import { nextPasteMode, PASTE_MODE_OFF, type PasteModeState } from "./pasteMode"
 import { withPragmaMcp } from "./pragmaMcp";
 import { markSize, outputBySize, shiftMarks, type SizeMark } from "./sizeMarks";
 import { redrawSizes, type TerminalSize } from "@/shared/lib/terminalRedraw";
+import { setSessionDisposer } from "@/shared/stores/ai/sessions";
 
 interface PtyOutputEvent {
   id: string;
@@ -482,3 +483,5 @@ export function disposeTerminal(sessionId: string): void {
   outputListeners.delete(sessionId);
   statusListeners.delete(sessionId);
 }
+
+setSessionDisposer(disposeTerminal);

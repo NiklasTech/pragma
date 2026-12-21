@@ -5,8 +5,8 @@ import { openUrlInBrowser } from "@/features/ai/browser/open";
 import { useBrowserHistoryStore } from "@/features/ai/browser/history";
 import { errorText } from "@/shared/lib/errorText";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { openPreviewPanel } from "@/shell/layout/previewPlacement";
-import { resolveUiMode, useUiModeStore } from "@/shell/mode/store";
+import { openPreviewPanel } from "@/shared/layout/previewPlacement";
+import { resolveUiMode, useUiModeStore } from "@/shared/mode/store";
 
 import { offerProjectServers } from "@/features/project-servers/offer";
 import { needsOwnServer } from "@/features/project-servers/ownServer";

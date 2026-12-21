@@ -20,25 +20,11 @@ type BranchRelease =
   | { outcome: "detached"; worktreePath: string }
   | { outcome: "dirty"; worktreePath: string };
 
-async function liveSessionIn(worktreePath: string): Promise<boolean> {
-  // Loaded on demand: the git store must not pull the agent stores in when it loads.
-  const [
-    { useAIStore },
-    { useAgentStatesStore },
-    { getTerminalEntryStatus },
-    { folderHasLiveSession },
-  ] = await Promise.all([
-    import("@/shared/stores/ai"),
-    import("@/features/ai/state/agentStates"),
-    import("@/features/ai/terminal/runner"),
-    import("@/features/ai/worktree/liveSessions"),
-  ]);
-  const { chatSessions, workEnvironments } = useAIStore.getState();
-  const states = useAgentStatesStore.getState().entries;
-  return folderHasLiveSession(worktreePath, chatSessions, workEnvironments, (id) => {
-    const state = states[id]?.state;
-    return getTerminalEntryStatus(id) === "running" || state === "working" || state === "needs-you";
-  });
+let hasLiveSession: (worktreePath: string) => boolean = () => false;
+
+/** Set at startup by the agents, which know what runs in a worktree. */
+export function setLiveSessionCheck(check: (worktreePath: string) => boolean): void {
+  hasLiveSession = check;
 }
 
 /** Opens the worktree that keeps the branch, and says why the branch stayed there. */
@@ -46,7 +32,7 @@ function openBranchWorktree(branchName: string, worktreePath: string, reason: st
   toast.info(`Opened the worktree that has ${branchName}`, {
     description: `${reason}: ${worktreePath}`,
   });
-  void import("@/shared/hooks/useFileExplorer").then(({ selectRootFolder }) =>
+  void import("@/shared/lib/rootFolder").then(({ selectRootFolder }) =>
     selectRootFolder(worktreePath),
   );
 }
@@ -60,7 +46,7 @@ export async function takeOverBranch(
   branchName: string,
   worktreePath: string,
 ): Promise<boolean> {
-  if (await liveSessionIn(worktreePath)) {
+  if (hasLiveSession(worktreePath)) {
     openBranchWorktree(branchName, worktreePath, "An agent is running there");
     return false;
   }

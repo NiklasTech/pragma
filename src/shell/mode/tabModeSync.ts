@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { activeTab, type SpaceTabKind } from "@/shared/stores/spaces/model";
-import { useUiModeStore, type UiMode } from "./store";
+import { useUiModeStore, type UiMode } from "@/shared/mode/store";
 
 function modeOf(kind: SpaceTabKind): UiMode {
   return kind === "code" ? "editor" : "agents";

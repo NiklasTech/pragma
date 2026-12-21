@@ -17,7 +17,7 @@ import {
 import { InputDialog } from "@/shared/components/ui/input-dialog";
 import { useRepositorySessions } from "@/features/ai/sessions/repositorySessions";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { saveTabAsLayout } from "@/shell/chrome/saveTabAsLayout";
+import { saveTabAsLayout } from "@/features/ai/panes/saveTabAsLayout";
 
 import { openBrowserPane } from "../browser/open";
 import { LaunchCliDialog } from "./LaunchCliDialog";

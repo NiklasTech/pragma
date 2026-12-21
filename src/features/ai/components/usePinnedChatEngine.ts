@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useActiveSessionMeta } from "@/shared/hooks/useActiveSessionMeta";
+import { useActiveSessionMeta } from "@/features/ai/chat/useActiveSessionMeta";
 import { useAIStore, type AgentEngine, type AIProvider } from "@/shared/stores/ai";
 
 export interface PinnedChatEngine {

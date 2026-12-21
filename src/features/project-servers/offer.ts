@@ -1,5 +1,5 @@
-import { openPreviewPanel } from "@/shell/layout/previewPlacement";
-import { useUiModeStore } from "@/shell/mode/store";
+import { openPreviewPanel } from "@/shared/layout/previewPlacement";
+import { useUiModeStore } from "@/shared/mode/store";
 
 import { useProjectServers, type ServerTarget } from "./store";
 

@@ -1,4 +1,4 @@
-import { useUiModeStore } from "@/shell/mode";
+import { useUiModeStore } from "@/shared/mode";
 
 import { showSessionInRepository } from "../sessions/openInRepository";
 import { useTasksUiStore } from "../tasks/ui";

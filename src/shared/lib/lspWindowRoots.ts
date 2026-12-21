@@ -1,4 +1,4 @@
-import { isPathInside } from "@/features/ai/named-agents/folders";
+import { isPathInside } from "@/shared/lib/paths";
 import { useAIStore } from "@/shared/stores/ai";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 
