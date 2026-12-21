@@ -327,7 +327,7 @@ export function GitStatus() {
           variant="ghost"
           size="xs"
           onClick={() => useGitCompareDialog.getState().show(currentBranch, "")}
-          className="h-6 px-1.5 text-[11px] text-fg-subtle"
+          className="h-6 px-1.5 text-ui-2xs text-fg-subtle"
         >
           compare
         </Button>
@@ -335,7 +335,7 @@ export function GitStatus() {
           variant="ghost"
           size="xs"
           onClick={() => setTagsOpen(true)}
-          className="h-6 px-1.5 text-[11px] text-fg-subtle"
+          className="h-6 px-1.5 text-ui-2xs text-fg-subtle"
         >
           tags
         </Button>

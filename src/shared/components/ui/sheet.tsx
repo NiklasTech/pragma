@@ -79,7 +79,7 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-heading text-sm font-semibold text-fg-default", className)}
+      className={cn("font-heading text-ui-md font-semibold text-fg-default", className)}
       {...props}
     />
   );

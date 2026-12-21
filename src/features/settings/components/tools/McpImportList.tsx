@@ -42,7 +42,7 @@ export function McpImportList({ candidates, selected, onChange }: McpImportListP
             <span className="truncate text-fg-default">{candidate.server.name}</span>
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-fg-muted">{candidate.source}</span>
-              <span className="truncate text-[10.5px] text-fg-subtle">{describe(candidate)}</span>
+              <span className="truncate text-ui-2xs text-fg-subtle">{describe(candidate)}</span>
             </span>
             <span className="flex min-w-0 items-center gap-1.5 text-fg-muted">
               {cli ? (

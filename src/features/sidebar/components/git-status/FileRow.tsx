@@ -46,7 +46,7 @@ function StageMark({ state }: { state: StageState }) {
       title={label}
       aria-label={label}
       className={cn(
-        "size-1.5 shrink-0 rounded-[1px]",
+        "size-1.5 shrink-0 rounded-2xs",
         state === "staged"
           ? "bg-primary shadow-[0_0_5px_var(--color-primary)]"
           : "bg-[linear-gradient(90deg,var(--color-primary)_50%,transparent_50%)] ring-1 ring-primary/60",
@@ -94,7 +94,7 @@ export function FileRow({
   const row = (
     <div
       className={cn(
-        "group relative mx-1.5 flex h-8 items-center gap-2 rounded-[5px] pr-2 pl-2 transition-colors duration-100",
+        "group relative mx-1.5 flex h-8 items-center gap-2 rounded-sm pr-2 pl-2 transition-colors duration-100",
         isSelected
           ? "bg-primary/10 text-fg-default ring-1 ring-primary/40 ring-inset"
           : "hover:bg-bg-hover",
@@ -114,9 +114,9 @@ export function FileRow({
           {fileName}
         </span>
         {moved ? (
-          <span className="truncate font-mono text-[11px] text-fg-subtle">{moved}</span>
+          <span className="truncate font-mono text-ui-2xs text-fg-subtle">{moved}</span>
         ) : (
-          dir && <span className="truncate font-mono text-[11px] text-fg-subtle">{dir}</span>
+          dir && <span className="truncate font-mono text-ui-2xs text-fg-subtle">{dir}</span>
         )}
       </div>
       <div className="hidden shrink-0 items-center group-hover:flex">
@@ -151,7 +151,7 @@ export function FileRow({
         title={STATE_INFO[state].title}
         aria-label={STATE_INFO[state].title}
         className={cn(
-          "inline-flex size-4.5 shrink-0 items-center justify-center rounded-[3px] bg-current/15 font-mono text-[10px] font-bold",
+          "inline-flex size-4.5 shrink-0 items-center justify-center rounded-xs bg-current/15 font-mono text-ui-2xs font-bold",
           STATE_INFO[state].color,
         )}
       >

@@ -20,7 +20,7 @@ export function SettingsOverlay() {
     <OverlaySheet open={open} onOpenChange={(next) => !next && close("settings")}>
       <OverlaySheetContent
         placement="right"
-        className="w-[min(560px,calc(100%-1rem))] rounded-[9px] transition-[opacity,translate,scale,width] has-[[data-settings-wide]]:w-[min(820px,calc(100%-1rem))]"
+        className="w-[min(560px,calc(100%-1rem))] rounded-md transition-[opacity,translate,scale,width] has-[[data-settings-wide]]:w-[min(820px,calc(100%-1rem))]"
       >
         <OverlaySheetTitle className="sr-only">Settings</OverlaySheetTitle>
         {open && (

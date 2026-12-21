@@ -61,7 +61,7 @@ export function LookBlock() {
             aria-pressed={mode === choice.value}
             onClick={() => chooseMode(choice.value)}
             className={cn(
-              "h-[30px] font-medium",
+              "h-7.5 font-medium",
               mode === choice.value &&
                 "bg-bg-sheet text-fg-default shadow-sm ring-1 ring-border ring-inset",
             )}
@@ -89,16 +89,16 @@ export function LookBlock() {
             >
               <span
                 aria-hidden="true"
-                className="flex h-20 flex-col gap-[3px] rounded-[5px] p-1"
+                className="flex h-20 flex-col gap-[3px] rounded-sm p-1"
                 style={{ background: colors.chrome }}
               >
                 <span className="flex h-[5px] gap-[3px]">
-                  <span className="w-4 rounded-[2px]" style={{ background: colors.line }} />
-                  <span className="w-2 rounded-[2px]" style={{ background: colors.accent }} />
+                  <span className="w-4 rounded-2xs" style={{ background: colors.line }} />
+                  <span className="w-2 rounded-2xs" style={{ background: colors.accent }} />
                 </span>
                 <span className="flex flex-1 gap-[3px]">
-                  <span className="flex-1 rounded-[3px]" style={{ background: colors.well }} />
-                  <span className="flex-[1.4] rounded-[3px]" style={{ background: colors.well }} />
+                  <span className="flex-1 rounded-xs" style={{ background: colors.well }} />
+                  <span className="flex-[1.4] rounded-xs" style={{ background: colors.well }} />
                 </span>
               </span>
               <span className="px-0.5 text-ui-xs leading-tight font-medium text-fg-default">

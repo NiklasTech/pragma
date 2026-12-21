@@ -36,7 +36,7 @@ function Cell({
       aria-pressed={active}
       onClick={() => onSelect(path)}
       className={cn(
-        "flex h-full w-full min-w-0 flex-col gap-1.5 rounded-[8px] bg-bg-well p-2 font-normal ring-1 ring-inset",
+        "flex h-full w-full min-w-0 flex-col gap-1.5 rounded-md bg-bg-well p-2 font-normal ring-1 ring-inset",
         active ? "ring-2 ring-primary" : "ring-border-subtle hover:ring-border",
         pane.start === "empty" && "border-dashed opacity-70",
       )}
@@ -97,7 +97,7 @@ function Node({ path, ...props }: CanvasProps & { path: NodePath }) {
 /** The layout as it will look: click a pane to set it up, drag the edges to size it. */
 export function TemplateCanvas(props: CanvasProps) {
   return (
-    <div className="h-full min-h-0 rounded-[10px] bg-bg-ground p-1.5">
+    <div className="h-full min-h-0 rounded-md bg-bg-ground p-1.5">
       <Node {...props} path={[]} />
     </div>
   );

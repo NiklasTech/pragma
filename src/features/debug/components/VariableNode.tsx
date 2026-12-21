@@ -23,7 +23,7 @@ export function VariableNode({
       <Button
         variant="ghost"
         onClick={() => hasChildren && onToggle(variable.variablesReference)}
-        className="w-full justify-start gap-1 rounded-[5px] px-1 py-0.5 text-left text-fg-default h-auto whitespace-normal font-normal"
+        className="w-full justify-start gap-1 rounded-sm px-1 py-0.5 text-left text-fg-default h-auto whitespace-normal font-normal"
         style={{ paddingLeft: `${depth * 12 + 4}px` }}
       >
         {hasChildren ? (

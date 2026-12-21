@@ -93,7 +93,7 @@ export function ActionMenuPopup({ spec, onClose }: ActionMenuPopupProps) {
         <ContextMenuPrimitive.Popup
           data-slot="action-menu"
           onKeyDown={handleKeyDown}
-          className="flex max-h-(--available-height) w-72 origin-(--transform-origin) flex-col overflow-y-auto rounded-[7px] bg-bg-sheet p-1 font-mono text-ui-xs text-fg-default shadow-[var(--shadow-md)] ring-1 ring-border outline-none duration-100 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0"
+          className="flex max-h-(--available-height) w-72 origin-(--transform-origin) flex-col overflow-y-auto rounded-sm bg-bg-sheet p-1 font-mono text-ui-xs text-fg-default shadow-[var(--shadow-md)] ring-1 ring-border outline-none duration-100 data-closed:animate-out data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0"
         >
           <div className="mb-0.75 flex min-w-0 items-center gap-2 border-b border-border-subtle px-2 pt-1.75 pb-2 text-ui-2xs text-fg-muted">
             <span
@@ -109,7 +109,7 @@ export function ActionMenuPopup({ spec, onClose }: ActionMenuPopupProps) {
               className={cn("flex flex-col py-0.5", index > 0 && "border-t border-border-subtle")}
             >
               {group.label && (
-                <ContextMenuPrimitive.GroupLabel className="px-2 pt-1.25 pb-0.75 text-[10px] tracking-[0.08em] text-fg-subtle uppercase">
+                <ContextMenuPrimitive.GroupLabel className="px-2 pt-1.25 pb-0.75 text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
                   {group.label}
                 </ContextMenuPrimitive.GroupLabel>
               )}
@@ -120,7 +120,7 @@ export function ActionMenuPopup({ spec, onClose }: ActionMenuPopupProps) {
                   onClick={item.onSelect}
                   data-variant={item.danger ? "destructive" : "default"}
                   className={cn(
-                    "group/action grid h-6.75 cursor-default grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.25 rounded-[4px] pr-2 pl-1.5 outline-hidden select-none",
+                    "group/action grid h-6.75 cursor-default grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.25 rounded-xs pr-2 pl-1.5 outline-hidden select-none",
                     "data-highlighted:bg-bg-hover data-disabled:text-fg-subtle data-disabled:opacity-60",
                     item.danger && "text-status-error data-highlighted:bg-status-error/10",
                   )}
@@ -128,7 +128,7 @@ export function ActionMenuPopup({ spec, onClose }: ActionMenuPopupProps) {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "inline-flex size-4.5 items-center justify-center rounded-[3px] text-[10.5px] text-fg-subtle ring-1 ring-border ring-inset",
+                      "inline-flex size-4.5 items-center justify-center rounded-xs text-ui-2xs text-fg-subtle ring-1 ring-border ring-inset",
                       "group-data-highlighted/action:bg-bg-hover group-data-highlighted/action:text-fg-default group-data-highlighted/action:ring-fg-muted",
                       item.danger &&
                         "text-status-error ring-status-error group-data-highlighted/action:text-status-error group-data-highlighted/action:ring-status-error",
@@ -146,7 +146,7 @@ export function ActionMenuPopup({ spec, onClose }: ActionMenuPopupProps) {
               ))}
             </ContextMenuPrimitive.Group>
           ))}
-          <div className="mt-0.75 flex justify-between border-t border-border-subtle px-2 pt-1.5 pb-1 text-[10.5px] text-fg-subtle">
+          <div className="mt-0.75 flex justify-between border-t border-border-subtle px-2 pt-1.5 pb-1 text-ui-2xs text-fg-subtle">
             <span>a letter runs its action</span>
             <span>esc</span>
           </div>

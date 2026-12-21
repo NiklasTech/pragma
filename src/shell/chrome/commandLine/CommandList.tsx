@@ -20,7 +20,7 @@ export function CommandList({ id, commands, selected, onHover, onRun }: CommandL
 
   return (
     <div className="absolute bottom-full left-3 z-50 mb-1.5 w-[min(560px,calc(100%-1.5rem))] overflow-hidden rounded-well bg-bg-sheet font-mono shadow-[var(--shadow-md)] ring-1 ring-border animate-in duration-150 fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none">
-      <div className="flex h-8 items-center border-b border-border px-3 text-[10px] tracking-[0.08em] text-fg-subtle uppercase">
+      <div className="flex h-8 items-center border-b border-border px-3 text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
         commands
       </div>
       {commands.length === 0 ? (

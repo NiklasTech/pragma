@@ -24,7 +24,7 @@ export function EncodingMenu({ tab }: { tab: FileTab }) {
           <Button
             variant="ghost"
             title="Change file encoding"
-            className="h-auto gap-1 rounded-[4px] p-0 text-[length:inherit] font-normal text-inherit hover:bg-transparent hover:text-fg-default"
+            className="h-auto gap-1 rounded-xs p-0 text-[length:inherit] font-normal text-inherit hover:bg-transparent hover:text-fg-default"
           />
         }
       >

@@ -445,7 +445,7 @@ export function ChatPanel({ hideHeader = false, focused = true }: ChatPanelProps
 
         {/* Status Banner */}
         {isCLIActive && cliStatus && (
-          <div className="mb-2 flex w-fit max-w-full items-center gap-2 rounded-[5px] px-1 py-0.5 font-mono text-ui-2xs text-fg-subtle">
+          <div className="mb-2 flex w-fit max-w-full items-center gap-2 rounded-sm px-1 py-0.5 font-mono text-ui-2xs text-fg-subtle">
             <Terminal size={12} className="shrink-0 text-fg-subtle" />
             <span className="min-w-0 flex-1 truncate" title={cliStatusText}>
               {cliStatusText}
@@ -454,14 +454,14 @@ export function ChatPanel({ hideHeader = false, focused = true }: ChatPanelProps
         )}
 
         {!mcpLoaded && (
-          <div className="mb-2 flex w-fit items-center gap-2 rounded-[5px] px-1 py-0.5 font-mono text-ui-2xs text-fg-subtle">
+          <div className="mb-2 flex w-fit items-center gap-2 rounded-sm px-1 py-0.5 font-mono text-ui-2xs text-fg-subtle">
             <Robot size={12} className="animate-pulse" />
             <span>Loading MCP tools...</span>
           </div>
         )}
 
         {compacting && (
-          <div className="mb-2 flex w-fit items-center gap-2 rounded-[5px] px-1 py-0.5 font-mono text-ui-2xs text-fg-subtle">
+          <div className="mb-2 flex w-fit items-center gap-2 rounded-sm px-1 py-0.5 font-mono text-ui-2xs text-fg-subtle">
             <ArrowsInLineVertical size={12} className="animate-pulse" />
             <span>Compacting the conversation...</span>
           </div>

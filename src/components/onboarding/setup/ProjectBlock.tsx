@@ -65,7 +65,7 @@ export function ProjectBlock() {
       {rootPath ? (
         <>
           <div className="flex items-center gap-3.5 rounded-well bg-bg-sheet p-3.5 shadow-[0_0_0_3px_var(--color-accent-glow)] ring-1 ring-primary ring-inset">
-            <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[8px] bg-bg-active font-mono font-semibold text-fg-default">
+            <span className="flex size-8.5 shrink-0 items-center justify-center rounded-md bg-bg-active font-mono font-semibold text-fg-default">
               {getWorkspaceName(rootPath).charAt(0).toUpperCase()}
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

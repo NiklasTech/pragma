@@ -87,7 +87,7 @@ export function Settings({
         className="flex h-full min-h-0 flex-col"
         data-settings-wide={activeCategoryDef?.wide || undefined}
       >
-        <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border-subtle pr-2 pl-4 font-mono text-[12.5px]">
+        <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border-subtle pr-2 pl-4 font-mono text-ui-sm">
           <span className="font-semibold text-fg-default">settings</span>
           <span aria-hidden="true" className="text-fg-subtle">
             ›

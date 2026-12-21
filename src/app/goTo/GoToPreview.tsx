@@ -60,7 +60,7 @@ export function FilePreview({ path, label, line }: { path: string; label: string
         <span className="min-w-0 truncate font-mono">{label}</span>
         {line && <span className="ml-auto shrink-0">line {line}</span>}
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden pb-2 font-mono text-[12px] leading-[19px]">
+      <div className="min-h-0 flex-1 overflow-hidden pb-2 font-mono text-ui-xs leading-[19px]">
         {lines?.length === 0 && (
           <p className="px-4 font-sans text-ui-xs text-fg-subtle">No preview for this file.</p>
         )}
@@ -91,7 +91,7 @@ export function FilePreview({ path, label, line }: { path: string; label: string
 function AgentSnippet({ session }: { session: ChatSession }) {
   const lines = useTileSnippet(session);
   return (
-    <div className="min-h-0 flex-1 overflow-hidden px-4 font-mono text-[12px] leading-[19px] whitespace-pre-wrap text-fg-muted">
+    <div className="min-h-0 flex-1 overflow-hidden px-4 font-mono text-ui-xs leading-[19px] whitespace-pre-wrap text-fg-muted">
       {lines.length > 0 ? lines.join("\n") : "Nothing yet."}
     </div>
   );
@@ -172,7 +172,7 @@ export function CommandPreview({ command }: { command: CommandPaletteItem }) {
         Command
       </div>
       <div className="flex flex-col gap-2.5 px-4 py-1 text-ui-sm text-fg-muted">
-        <span className="text-[14px] font-semibold text-fg-default">{command.label}</span>
+        <span className="text-ui-md font-semibold text-fg-default">{command.label}</span>
         <span className="text-ui-xs text-fg-subtle">
           {binding
             ? `Shortcut ${formatShortcut(binding, getIsMac())} · change it in Settings › Keys`

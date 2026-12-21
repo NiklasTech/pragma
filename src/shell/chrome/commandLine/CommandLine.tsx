@@ -180,7 +180,7 @@ export function CommandLine() {
           {session && target && (
             <span
               title={identity.title}
-              className="flex h-5.5 max-w-[240px] min-w-0 shrink-0 items-center gap-1.5 rounded-[4px] pr-2 pl-1 text-fg-default ring-1 ring-fg-default/15 ring-inset"
+              className="flex h-5.5 max-w-[240px] min-w-0 shrink-0 items-center gap-1.5 rounded-xs pr-2 pl-1 text-fg-default ring-1 ring-fg-default/15 ring-inset"
             >
               <SessionMark identity={identity} surface="chrome" />
               <span className="truncate">

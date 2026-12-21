@@ -126,12 +126,15 @@ const TOKEN_TO_CSS_VAR: Record<string, string> = {
   "layout-inputbar-height": "--chrome-inputbar-h",
 
   // Typography
+  "typography-ui-3xs": "--text-ui-3xs",
   "typography-ui-2xs": "--text-ui-2xs",
   "typography-ui-xs": "--text-ui-xs",
   "typography-ui-sm": "--text-ui-sm",
   "typography-ui-base": "--text-ui-base",
   "typography-ui-md": "--text-ui-md",
   "typography-ui-lg": "--text-ui-lg",
+  "typography-ui-xl": "--text-ui-xl",
+  "typography-ui-2xl": "--text-ui-2xl",
   "typography-editor": "--text-editor",
   "typography-line-height-ui-2xs": "--leading-ui-2xs",
   "typography-line-height-ui-xs": "--leading-ui-xs",

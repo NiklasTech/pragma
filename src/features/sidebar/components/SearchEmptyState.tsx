@@ -27,7 +27,7 @@ export function SearchIdle({ recent, onPick, findShortcut, goToShortcut }: IdleP
     <div className="flex flex-col gap-5 px-3 py-3">
       {recent.length > 0 && (
         <section className="flex flex-col gap-1">
-          <span className="px-1 font-mono text-[10.5px] tracking-[0.08em] text-fg-subtle uppercase">
+          <span className="px-1 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
             recent
           </span>
           {recent.map((query) => (
@@ -45,7 +45,7 @@ export function SearchIdle({ recent, onPick, findShortcut, goToShortcut }: IdleP
         </section>
       )}
       <section className="flex flex-col gap-1">
-        <span className="px-1 font-mono text-[10.5px] tracking-[0.08em] text-fg-subtle uppercase">
+        <span className="px-1 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
           keys
         </span>
         <ul className="flex flex-col px-1">
@@ -85,9 +85,7 @@ export function SearchNoMatches(props: NoMatchesProps) {
     <div className="flex flex-col gap-3 px-3 py-3">
       <p className="text-ui-xs text-fg-muted">
         No match for{" "}
-        <span className="rounded-[3px] bg-bg-hover px-1 font-mono text-fg-default">
-          {props.query}
-        </span>
+        <span className="rounded-xs bg-bg-hover px-1 font-mono text-fg-default">{props.query}</span>
         {ways.length === 0 ? " in this space." : "."}
       </p>
       {ways.length > 0 && (

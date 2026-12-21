@@ -66,7 +66,7 @@ export function ValuePanel({
       aria-label="Value"
       className="flex w-80 max-w-[45%] shrink-0 flex-col border-l border-border-subtle bg-bg-ground"
     >
-      <div className="flex h-[30px] shrink-0 items-center gap-1 border-b border-border-subtle pr-1 pl-3">
+      <div className="flex h-7.5 shrink-0 items-center gap-1 border-b border-border-subtle pr-1 pl-3">
         <span className="min-w-0 flex-1 truncate font-mono text-ui-xs">{column ?? "Value"}</span>
         {canEdit && draft === null && (
           <IconButton

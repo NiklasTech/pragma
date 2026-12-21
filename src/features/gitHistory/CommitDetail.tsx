@@ -34,7 +34,7 @@ const STATE_HEADLINE = {
 
 function Avatar({ author }: { author: string }) {
   return (
-    <span className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-bg-active text-[9.5px] font-semibold text-fg-default">
+    <span className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-bg-active text-ui-3xs font-semibold text-fg-default">
       {authorInitial(author)}
     </span>
   );
@@ -47,7 +47,7 @@ function AgentHeadline({ worktree, count }: { worktree: RepositoryWorktree; coun
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <AgentMark agentId={manifest?.id} name={name} />
-        <span className="text-[14px] font-semibold text-fg-default">
+        <span className="text-ui-md font-semibold text-fg-default">
           {name} {STATE_HEADLINE[state]}
         </span>
       </div>
@@ -169,7 +169,7 @@ export function CommitDetail({ sha, stat, agent, onDone }: CommitDetailProps) {
           </span>
           <span className="font-mono text-ui-xs text-fg-subtle">{shown.short_sha}</span>
           {pr !== null && (
-            <span className="flex h-5.5 items-center gap-1.5 rounded-[6px] bg-bg-hover px-2 text-ui-xs">
+            <span className="flex h-5.5 items-center gap-1.5 rounded-sm bg-bg-hover px-2 text-ui-xs">
               <GitPullRequest size={11} aria-hidden="true" />#{pr}
             </span>
           )}

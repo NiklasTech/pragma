@@ -85,7 +85,7 @@ export function ExtensionSettings() {
   if (!rootPath) {
     return (
       <SettingSection title="Extensions">
-        <p className="py-3 text-[12.5px] text-fg-subtle">
+        <p className="py-3 text-ui-sm text-fg-subtle">
           Open a folder to see the extensions in its .pragma/extensions.
         </p>
       </SettingSection>
@@ -115,7 +115,7 @@ export function ExtensionSettings() {
         }
       >
         {summaries.length === 0 && (
-          <p className="py-3 text-[12.5px] leading-relaxed text-fg-muted">
+          <p className="py-3 text-ui-sm leading-relaxed text-fg-muted">
             No extensions in .pragma/extensions yet. An extension adds commands and views to Pragma,
             and agents get the tools it registers. Extensions are experimental: the manifest and API
             may change in any release. docs/EXTENSIONS.md has the format and API.
@@ -164,34 +164,34 @@ function ExtensionRow({
       <span
         aria-hidden="true"
         className={cn(
-          "size-2 justify-self-center rounded-[1.5px]",
+          "size-2 justify-self-center rounded-2xs",
           isError ? "bg-status-error" : STATE_CELL_CLASSES[running ? "done" : "idle"],
         )}
       />
       <span className="flex min-w-0 flex-col gap-0.5 font-mono">
         <span className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-[12.5px] font-medium text-fg-default">{summary.name}</span>
+          <span className="truncate text-ui-sm font-medium text-fg-default">{summary.name}</span>
           {summary.version && (
-            <span className="shrink-0 text-[11px] text-fg-subtle">{summary.version}</span>
+            <span className="shrink-0 text-ui-2xs text-fg-subtle">{summary.version}</span>
           )}
         </span>
         {isError && error ? (
-          <span className="text-[11px] break-words text-status-error">{error}</span>
+          <span className="text-ui-2xs break-words text-status-error">{error}</span>
         ) : (
           summary.description && (
-            <span className="truncate text-[11px] text-fg-subtle">{summary.description}</span>
+            <span className="truncate text-ui-2xs text-fg-subtle">{summary.description}</span>
           )
         )}
       </span>
       <span
         className={cn(
-          "font-mono text-[11.5px]",
+          "font-mono text-ui-xs",
           isError ? "text-status-error" : running ? "text-fg-muted" : "text-fg-subtle",
         )}
       >
         {isError ? "failed" : running ? "running" : "off"}
       </span>
-      <span className="font-mono text-[11px] text-fg-subtle">
+      <span className="font-mono text-ui-2xs text-fg-subtle">
         {hasAgentTools ? "agent tools" : "pragma only"}
       </span>
       <span className="flex items-center justify-end gap-1">

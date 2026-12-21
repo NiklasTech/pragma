@@ -49,7 +49,7 @@ function Title({ subject, tags }: { subject: string; tags: readonly string[] }) 
       {tags.map((tag) => (
         <span
           key={tag}
-          className="flex h-5 shrink-0 items-center rounded-[4px] px-1.75 font-mono text-ui-2xs text-fg-default ring-1 ring-fg-default/20 ring-inset"
+          className="flex h-5 shrink-0 items-center rounded-xs px-1.75 font-mono text-ui-2xs text-fg-default ring-1 ring-fg-default/20 ring-inset"
         >
           {tag}
         </span>
@@ -72,7 +72,7 @@ function AgentRow({ row, now }: { row: Extract<Row, { kind: "agent" }>; now: num
         {row.tip && (
           <span
             title={row.worktree.environment.branch}
-            className="h-5 max-w-[45%] min-w-0 shrink truncate rounded-[5px] bg-bg-active px-1.75 font-mono text-ui-2xs leading-5 text-fg-default"
+            className="h-5 max-w-[45%] min-w-0 shrink truncate rounded-sm bg-bg-active px-1.75 font-mono text-ui-2xs leading-5 text-fg-default"
           >
             {row.worktree.environment.branch}
           </span>
@@ -162,13 +162,13 @@ export function GitHistoryView() {
       className="@container flex h-full min-w-0 flex-col bg-bg-root"
     >
       <header className="flex shrink-0 items-center gap-2 py-2 pr-2.5 pl-3.5">
-        <span className="font-mono text-[10.5px] tracking-[0.08em] text-fg-subtle uppercase">
+        <span className="font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
           history
         </span>
         <span className="truncate font-mono text-ui-xs text-fg-muted">
           {getWorkspaceName(repoPath)}
         </span>
-        <span className="flex h-6 min-w-0 items-center gap-1.5 rounded-[5px] px-2 font-mono text-ui-xs text-fg-default ring-1 ring-fg-default/15 ring-inset">
+        <span className="flex h-6 min-w-0 items-center gap-1.5 rounded-sm px-2 font-mono text-ui-xs text-fg-default ring-1 ring-fg-default/15 ring-inset">
           <GitBranch size={12} aria-hidden="true" className="shrink-0 text-primary" />
           <span className="truncate">{branch ?? "HEAD"}</span>
         </span>
@@ -178,7 +178,7 @@ export function GitHistoryView() {
           </span>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          <label className="flex h-7 w-36 items-center gap-2 rounded-[5px] px-2.5 text-fg-subtle ring-1 ring-fg-default/15 ring-inset focus-within:ring-primary/60 @min-[720px]:w-56">
+          <label className="flex h-7 w-36 items-center gap-2 rounded-sm px-2.5 text-fg-subtle ring-1 ring-fg-default/15 ring-inset focus-within:ring-primary/60 @min-[720px]:w-56">
             <MagnifyingGlass size={13} aria-hidden="true" />
             <Input
               value={query}
@@ -228,7 +228,7 @@ export function GitHistoryView() {
                 return (
                   <div
                     key={item.key}
-                    className="absolute top-0 left-0 flex w-full items-end px-2.5 pb-1.5 font-mono text-[10.5px] tracking-[0.08em] text-fg-subtle uppercase"
+                    className="absolute top-0 left-0 flex w-full items-end px-2.5 pb-1.5 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase"
                     style={style}
                   >
                     {row.label}
@@ -278,7 +278,7 @@ export function GitHistoryView() {
                     aria-selected={active}
                     onClick={() => setSelected(row.key)}
                     className={cn(
-                      "absolute top-0 left-0 flex w-full items-center justify-start gap-3 rounded-[5px] px-1 pr-2.5 text-left text-ui-sm font-normal text-fg-default",
+                      "absolute top-0 left-0 flex w-full items-center justify-start gap-3 rounded-sm px-1 pr-2.5 text-left text-ui-sm font-normal text-fg-default",
                       active &&
                         "bg-primary/10 ring-1 ring-primary/40 ring-inset hover:bg-primary/10",
                     )}
@@ -302,7 +302,7 @@ export function GitHistoryView() {
                           <Title subject={row.commit.subject} tags={row.commit.tags} />
                         </span>
                         <span className="hidden w-36 shrink-0 items-center gap-1.75 truncate text-ui-xs text-fg-muted @min-[620px]:flex">
-                          <span className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-bg-active text-[9.5px] font-semibold text-fg-default">
+                          <span className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-bg-active text-ui-3xs font-semibold text-fg-default">
                             {authorInitial(row.commit.author)}
                           </span>
                           <span className="truncate">{row.commit.author}</span>

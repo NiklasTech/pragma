@@ -165,7 +165,7 @@ export function DatabaseTree({
                 aria-selected={row.key === activeKey}
                 style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
                 className={cn(
-                  "absolute inset-x-0 top-0 flex items-center rounded-[5px]",
+                  "absolute inset-x-0 top-0 flex items-center rounded-sm",
                   row.key === activeKey ? "bg-bg-active" : "hover:bg-bg-hover",
                 )}
               >
@@ -186,7 +186,7 @@ export function DatabaseTree({
                   title={row.kind === "note" ? row.text : undefined}
                   onClick={() => activate(row)}
                   style={{ paddingLeft: INDENT[row.kind] + extra }}
-                  className="h-full min-w-0 flex-1 justify-start gap-1.5 rounded-[5px] pr-2 font-mono text-ui-xs font-normal hover:bg-transparent"
+                  className="h-full min-w-0 flex-1 justify-start gap-1.5 rounded-sm pr-2 font-mono text-ui-xs font-normal hover:bg-transparent"
                 >
                   <RowContent row={row} />
                 </Button>

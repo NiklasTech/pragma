@@ -123,7 +123,7 @@ function RepositoryChip({ space, index }: { space: Space; index: number }) {
         {state !== "idle" && (
           <span
             aria-hidden="true"
-            className={cn("size-[7px] shrink-0 rounded-[1.5px]", STATE_CELL_CLASSES[state])}
+            className={cn("size-1.75 shrink-0 rounded-2xs", STATE_CELL_CLASSES[state])}
           />
         )}
       </Button>

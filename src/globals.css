@@ -38,12 +38,15 @@
   --font-sans: var(--font-ui);
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  --text-ui-3xs: var(--text-ui-3xs);
   --text-ui-2xs: var(--text-ui-2xs);
   --text-ui-xs: var(--text-ui-xs);
   --text-ui-sm: var(--text-ui-sm);
   --text-ui-base: var(--text-ui-base);
   --text-ui-md: var(--text-ui-md);
   --text-ui-lg: var(--text-ui-lg);
+  --text-ui-xl: var(--text-ui-xl);
+  --text-ui-2xl: var(--text-ui-2xl);
   --text-editor: var(--text-editor);
 
   --leading-ui-2xs: var(--leading-ui-2xs);
@@ -57,6 +60,7 @@
   /* --------------------------------------------------------------------------
      Radius
      -------------------------------------------------------------------------- */
+  --radius-2xs: var(--radius-2xs);
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -64,7 +68,7 @@
   --radius-xl: var(--radius-xl);
   --radius-pill: 9999px;
   --radius-tab: var(--radius-pill);
-  --radius-control: var(--radius-md);
+  --radius-control: var(--radius-sm);
   --radius-well: var(--radius-lg);
   --radius-sheet: var(--radius-xl);
 
@@ -366,12 +370,15 @@
      Typography values
      -------------------------------------------------------------------------- */
   --font-ui: "Geist Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-ui-3xs: 9px;
   --text-ui-2xs: 11px;
   --text-ui-xs: 12px;
   --text-ui-sm: 13px;
   --text-ui-base: 13px;
   --text-ui-md: 14px;
   --text-ui-lg: 17px;
+  --text-ui-xl: 22px;
+  --text-ui-2xl: 36px;
   --text-editor: 14px;
 
   --leading-ui-2xs: 14px;
@@ -385,6 +392,7 @@
   /* --------------------------------------------------------------------------
      Radius
      -------------------------------------------------------------------------- */
+  --radius-2xs: 2px;
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;

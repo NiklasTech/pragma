@@ -48,7 +48,7 @@ export const OverviewTileCard = memo(function OverviewTileCard({
     <article
       aria-label={`${manifest?.name ?? "Pragma"}, ${title}`}
       className={cn(
-        "flex animate-in flex-col gap-2 rounded-[12px] bg-bg-well p-3 pb-2.5 ring-1 ring-border-subtle duration-200 ease-(--motion-ease-out) ring-inset fade-in-0 zoom-in-[0.98] motion-reduce:animate-none",
+        "flex animate-in flex-col gap-2 rounded-lg bg-bg-well p-3 pb-2.5 ring-1 ring-border-subtle duration-200 ease-(--motion-ease-out) ring-inset fade-in-0 zoom-in-[0.98] motion-reduce:animate-none",
         needsYou &&
           "shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-state-needs-you)_8%,transparent)] ring-state-needs-you/50",
       )}
@@ -70,7 +70,7 @@ export const OverviewTileCard = memo(function OverviewTileCard({
           <span className="truncate">this folder</span>
         )}
       </div>
-      <pre className="h-[94px] overflow-hidden rounded-[8px] bg-bg-ground px-2.5 py-2 font-mono text-[11.5px] leading-[17px] whitespace-pre-wrap text-fg-muted">
+      <pre className="h-[94px] overflow-hidden rounded-md bg-bg-ground px-2.5 py-2 font-mono text-ui-xs leading-[17px] whitespace-pre-wrap text-fg-muted">
         {lines.length > 0 ? (
           lines.join("\n")
         ) : (

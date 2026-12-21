@@ -20,7 +20,7 @@ export function SectionCell({ done, focused }: { done: boolean; focused: boolean
     <span
       aria-hidden="true"
       className={cn(
-        "size-2.5 shrink-0 rounded-[2px]",
+        "size-2.5 shrink-0 rounded-2xs",
         done
           ? "bg-status-success"
           : focused
@@ -51,7 +51,7 @@ export function SetupRail({ sections, focus, onFocus }: SetupRailProps) {
             aria-current={focused ? "step" : undefined}
             onClick={() => onFocus(section)}
             className={cn(
-              "h-[46px] justify-start gap-3 px-2.5 text-left font-normal",
+              "h-11.5 justify-start gap-3 px-2.5 text-left font-normal",
               focused && "bg-accent-subtle hover:bg-accent-subtle",
             )}
           >

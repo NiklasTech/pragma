@@ -62,7 +62,7 @@ export function CiBadge({
           >
             <span className="text-fg-subtle">PR #{ci.number}</span>
             {look && label && (
-              <span className={cn("rounded-[4px] px-1.5 ring-1 ring-inset", STATE_CLASSES[look])}>
+              <span className={cn("rounded-xs px-1.5 ring-1 ring-inset", STATE_CLASSES[look])}>
                 {label}
               </span>
             )}

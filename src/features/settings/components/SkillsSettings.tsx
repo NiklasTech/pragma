@@ -37,7 +37,7 @@ export function SkillsSettings() {
         </Button>
       }
     >
-      <p className="py-2.5 text-[12.5px] leading-relaxed text-fg-muted">
+      <p className="py-2.5 text-ui-sm leading-relaxed text-fg-muted">
         The CLIs in the &quot;used by&quot; column read a skill from its folder themselves. The
         switch lists it in the prompt of Pragma sessions without a named agent; skills from CLI
         folders start off.

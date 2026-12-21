@@ -174,7 +174,7 @@ export function FileTreeNode({
       }}
       {...drop.handlers}
       className={cn(
-        "group relative mx-1.5 flex h-full items-center gap-1.5 rounded-[4px] pr-2 font-mono text-ui-xs cursor-pointer select-none transition-colors",
+        "group relative mx-1.5 flex h-full items-center gap-1.5 rounded-xs pr-2 font-mono text-ui-xs cursor-pointer select-none transition-colors",
         drop.over && "ring-1 ring-primary ring-inset",
         isActiveFile
           ? "bg-primary/10 text-fg-default"
@@ -283,7 +283,7 @@ export function FileTreeNode({
       {decoration && (
         <span
           className={cn(
-            "inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] bg-current/15 text-[10px] font-bold",
+            "inline-flex size-4 shrink-0 items-center justify-center rounded-xs bg-current/15 text-ui-2xs font-bold",
             !changeMark && "ml-auto",
             DECORATION_TEXT[decoration.kind],
           )}
@@ -295,7 +295,7 @@ export function FileTreeNode({
       {!decoration && hasChanges && (
         <span
           aria-label="Contains changes"
-          className="ml-auto size-1.5 shrink-0 rounded-[1px] bg-git-modified/80"
+          className="ml-auto size-1.5 shrink-0 rounded-2xs bg-git-modified/80"
         />
       )}
 

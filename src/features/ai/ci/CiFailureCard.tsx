@@ -55,7 +55,7 @@ function LogTail({ log }: { log: FailureLog }) {
       <span className="text-fg-subtle">{log.check.name} · last lines</span>
       <pre
         ref={ref}
-        className="max-h-44 overflow-auto rounded-[6px] bg-bg-well px-2.5 py-2 text-ui-2xs leading-relaxed whitespace-pre-wrap text-fg-muted ring-1 ring-border-subtle ring-inset"
+        className="max-h-44 overflow-auto rounded-sm bg-bg-well px-2.5 py-2 text-ui-2xs leading-relaxed whitespace-pre-wrap text-fg-muted ring-1 ring-border-subtle ring-inset"
       >
         {log.excerpt}
       </pre>

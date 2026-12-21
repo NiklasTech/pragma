@@ -72,7 +72,7 @@ export function SpacesOverlay() {
                   current && "bg-bg-active",
                 )}
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-bg-active text-ui-xs font-semibold text-fg-muted">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-bg-active text-ui-xs font-semibold text-fg-muted">
                   {space.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">

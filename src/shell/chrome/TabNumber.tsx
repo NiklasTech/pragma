@@ -12,7 +12,7 @@ export function TabNumber({ number, active, waiting }: TabNumberProps) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex h-[15px] min-w-[15px] shrink-0 items-center justify-center rounded-[3px] px-0.5 text-[10.5px] ring-1 transition-[background-color,color,box-shadow] duration-(--motion-base) ring-inset",
+        "inline-flex h-3.75 min-w-3.75 shrink-0 items-center justify-center rounded-xs px-0.5 text-ui-2xs ring-1 transition-[background-color,color,box-shadow] duration-(--motion-base) ring-inset",
         waiting
           ? "bg-state-needs-you font-semibold text-primary-foreground shadow-[0_0_8px_var(--color-accent-glow)] ring-transparent"
           : active

@@ -67,14 +67,14 @@ export function McpServerRow(props: McpServerRowProps) {
     <div
       className={cn(
         "border-t border-border-subtle first:border-t-0",
-        open && "-mx-2.5 rounded-[6px] border-t-transparent bg-fg-default/[0.035] px-2.5",
+        open && "-mx-2.5 rounded-sm border-t-transparent bg-fg-default/[0.035] px-2.5",
       )}
     >
       <div className={cn(MCP_ROW_GRID, "min-h-11")}>
         <span
           aria-hidden="true"
           className={cn(
-            "size-2 justify-self-center rounded-[1.5px]",
+            "size-2 justify-self-center rounded-2xs",
             state.cell === "failed" ? "bg-status-error" : STATE_CELL_CLASSES[state.cell],
           )}
         />
@@ -85,7 +85,7 @@ export function McpServerRow(props: McpServerRowProps) {
           onClick={() => setOpen((value) => !value)}
           className="h-auto min-w-0 flex-col items-start gap-0.5 px-0 py-1.5 text-left font-normal hover:bg-transparent aria-expanded:bg-transparent"
         >
-          <span className="flex max-w-full items-center gap-1.5 text-[12.5px] font-medium text-fg-default">
+          <span className="flex max-w-full items-center gap-1.5 text-ui-sm font-medium text-fg-default">
             <span className="truncate">{server.name}</span>
             <CaretRight
               size={10}
@@ -98,19 +98,19 @@ export function McpServerRow(props: McpServerRowProps) {
           </span>
           <span
             className={cn(
-              "max-w-full truncate text-[11px]",
+              "max-w-full truncate text-ui-2xs",
               state.kind === "failed" && error ? "text-status-error" : "text-fg-subtle",
             )}
           >
             {sub}
           </span>
         </Button>
-        <span className={cn("truncate font-mono text-[11.5px]", WORD_CLASSES[state.kind])}>
+        <span className={cn("truncate font-mono text-ui-xs", WORD_CLASSES[state.kind])}>
           {state.word}
         </span>
         <span
           className={cn(
-            "text-right font-mono text-[11.5px] tabular-nums",
+            "text-right font-mono text-ui-xs tabular-nums",
             tools.length > 0 ? "text-fg-muted" : "text-fg-subtle",
           )}
         >

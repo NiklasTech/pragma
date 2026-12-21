@@ -92,7 +92,7 @@ export function WorktreeRootRow({
               variant="ghost"
               size="sm"
               aria-label={`Worktree: ${label}. Switch worktree`}
-              className="h-6 min-w-0 shrink gap-1.5 rounded-[6px] bg-bg-hover px-1.5 font-mono text-ui-2xs font-normal text-fg-muted hover:text-fg-default"
+              className="h-6 min-w-0 shrink gap-1.5 rounded-sm bg-bg-hover px-1.5 font-mono text-ui-2xs font-normal text-fg-muted hover:text-fg-default"
             />
           }
         >

@@ -130,7 +130,7 @@ export function TerminalTabs({ sessions, activeSessionId, panelId }: TerminalTab
                     if (e.key === "Escape") setEditingId(null);
                   }}
                   onClick={(e) => e.stopPropagation()}
-                  className="h-5 w-24 rounded-[5px] px-1 py-0"
+                  className="h-5 w-24 rounded-sm px-1 py-0"
                 />
               ) : (
                 <span className="max-w-[140px] truncate" title="Double-click to rename">

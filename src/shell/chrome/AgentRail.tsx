@@ -116,7 +116,7 @@ export function AgentRail() {
                 />
               ))}
               {(!inAgents || !group.active) && (
-                <span aria-hidden="true" className="font-mono text-[9.5px] text-fg-subtle">
+                <span aria-hidden="true" className="font-mono text-ui-3xs text-fg-subtle">
                   {group.tabNumber}
                 </span>
               )}

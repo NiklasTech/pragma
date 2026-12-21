@@ -92,7 +92,7 @@ function TabButton({ space, tab, index, paneCount, waiting }: TabButtonProps) {
             )}
             {tab.name}
             {paneCount > 0 && (
-              <span aria-hidden="true" className="text-[10.5px] text-fg-subtle">
+              <span aria-hidden="true" className="text-ui-2xs text-fg-subtle">
                 {paneCount}
               </span>
             )}
@@ -104,7 +104,7 @@ function TabButton({ space, tab, index, paneCount, waiting }: TabButtonProps) {
               size="sm"
               label={`Close ${tab.name} tab`}
               onClick={closeThisTab}
-              className="absolute top-1/2 left-full ml-0.5 size-5 -translate-y-1/2 rounded-[4px] text-fg-subtle opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              className="absolute top-1/2 left-full ml-0.5 size-5 -translate-y-1/2 rounded-xs text-fg-subtle opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             />
           )}
           <span

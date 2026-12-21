@@ -61,20 +61,20 @@ export function SessionMark({ identity, state, surface }: SessionMarkProps) {
   return (
     <span aria-hidden="true" className="relative inline-flex shrink-0">
       {identity.shell ? (
-        <span className="inline-flex size-5 items-center justify-center rounded-[4px] font-mono text-[10.5px] font-bold text-fg-muted ring-1 ring-fg-default/15 ring-inset">
+        <span className="inline-flex size-5 items-center justify-center rounded-xs font-mono text-ui-2xs font-bold text-fg-muted ring-1 ring-fg-default/15 ring-inset">
           $
         </span>
       ) : (
         <AgentMark
           agentId={identity.manifest?.id}
           name={identity.name}
-          className="size-5 rounded-[4px] font-mono text-[10.5px]"
+          className="size-5 rounded-xs font-mono text-ui-2xs"
         />
       )}
       {state && (
         <span
           className={cn(
-            "absolute -right-[3px] -bottom-[3px] size-1.5 rounded-[1.5px] ring-2",
+            "absolute -right-[3px] -bottom-[3px] size-1.5 rounded-2xs ring-2",
             STATE_CELL_CLASSES[state],
             CELL_RING[surface],
           )}

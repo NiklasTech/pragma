@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[5px] font-mono text-ui-xs font-medium whitespace-nowrap transition-[background-color,color,box-shadow,opacity] duration-(--motion-fast) ease-(--motion-ease) outline-none select-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:pointer-events-none disabled:opacity-40 aria-invalid:ring-2 aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control font-mono text-ui-xs font-medium whitespace-nowrap transition-[background-color,color,box-shadow,opacity] duration-(--motion-fast) ease-(--motion-ease) outline-none select-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:pointer-events-none disabled:opacity-40 aria-invalid:ring-2 aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -25,12 +25,12 @@ const buttonVariants = cva(
       size: {
         default:
           "h-7 gap-2 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 has-data-[slot=kbd]:pr-1.5",
-        xs: "h-5.5 gap-1 rounded-[4px] px-2 text-ui-2xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
-        sm: "h-6.5 gap-1.5 rounded-[5px] px-2.25 text-ui-xs has-data-[slot=kbd]:pr-1 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.75 has-data-[icon=inline-start]:pl-1.75",
+        xs: "h-5.5 gap-1 rounded-xs px-2 text-ui-2xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+        sm: "h-6.5 gap-1.5 px-2.25 text-ui-xs has-data-[slot=kbd]:pr-1 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.75 has-data-[icon=inline-start]:pl-1.75",
         lg: "h-8 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        icon: "size-7 rounded-[7px]",
-        "icon-xs": "size-5 rounded-[5px] in-data-[slot=button-group]:rounded-lg",
-        "icon-sm": "size-6 rounded-[6px] in-data-[slot=button-group]:rounded-lg",
+        icon: "size-7",
+        "icon-xs": "size-5 in-data-[slot=button-group]:rounded-lg",
+        "icon-sm": "size-6 in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-8",
       },
     },

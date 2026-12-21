@@ -38,7 +38,7 @@ export function SkillList({
 }: SkillListProps) {
   if (skills.length === 0) {
     return (
-      <p className="py-3 text-[12.5px] text-fg-subtle">
+      <p className="py-3 text-ui-sm text-fg-subtle">
         No skills in this workspace. Skills live in .pragma/skills and in the skill folders of
         coding CLIs such as .claude/skills or .agents/skills.
       </p>
@@ -49,7 +49,7 @@ export function SkillList({
 
   return (
     <div className="flex flex-col">
-      <div className={cn(GRID, columns, "pt-1 pb-1 font-mono text-[10px] text-fg-subtle")}>
+      <div className={cn(GRID, columns, "pt-1 pb-1 font-mono text-ui-2xs text-fg-subtle")}>
         <span />
         <span>skill</span>
         <span>folder</span>
@@ -67,21 +67,21 @@ export function SkillList({
             <span
               aria-hidden="true"
               className={cn(
-                "size-2 justify-self-center rounded-[1.5px]",
+                "size-2 justify-self-center rounded-2xs",
                 skill.error ? "bg-status-error" : STATE_CELL_CLASSES.done,
               )}
             />
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="truncate font-mono text-[12.5px] font-medium text-fg-default">
+              <span className="truncate font-mono text-ui-sm font-medium text-fg-default">
                 {skill.name}
               </span>
               {skill.error ? (
-                <span className="font-mono text-[11px] break-words text-status-error">
+                <span className="font-mono text-ui-2xs break-words text-status-error">
                   {skill.error}
                 </span>
               ) : (
                 skill.description && (
-                  <span className="truncate font-mono text-[11px] text-fg-subtle">
+                  <span className="truncate font-mono text-ui-2xs text-fg-subtle">
                     {skill.description}
                   </span>
                 )
@@ -105,7 +105,7 @@ export function SkillList({
             <span
               title={skill.path}
               className={cn(
-                "truncate font-mono text-[11.5px]",
+                "truncate font-mono text-ui-xs",
                 skill.error ? "text-status-error" : "text-fg-muted",
               )}
             >
@@ -114,7 +114,7 @@ export function SkillList({
             {usedBy && (
               <span className="flex items-center gap-1">
                 {users.length === 0 ? (
-                  <span className="font-mono text-[11px] text-fg-subtle">–</span>
+                  <span className="font-mono text-ui-2xs text-fg-subtle">–</span>
                 ) : (
                   users.map((user) => (
                     <AgentMark key={user.manifestId} agentId={user.manifestId} name={user.name} />

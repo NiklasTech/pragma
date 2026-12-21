@@ -40,7 +40,7 @@ export function SettingsTabs({
             title={category.label}
             onClick={() => onSelect(category.id)}
             className={cn(
-              "h-auto shrink-0 rounded-none border-b-2 px-0 pt-2.5 pb-2 text-[11.5px] font-normal hover:bg-transparent",
+              "h-auto shrink-0 rounded-none border-b-2 px-0 pt-2.5 pb-2 text-ui-xs font-normal hover:bg-transparent",
               on
                 ? "border-primary text-fg-default"
                 : "border-transparent text-fg-subtle hover:text-fg-default",
@@ -50,7 +50,7 @@ export function SettingsTabs({
             {(counts.get(category.id) ?? 0) > 0 && (
               <sup
                 aria-label={`${counts.get(category.id)} changed`}
-                className="ml-0.5 text-[9px] text-primary"
+                className="ml-0.5 text-ui-3xs text-primary"
               >
                 {counts.get(category.id)}
               </sup>

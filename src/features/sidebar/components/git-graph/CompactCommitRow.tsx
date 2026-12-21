@@ -56,7 +56,7 @@ export function CompactCommitRow({
         </span>
         <span className="flex min-w-0 items-center gap-1.5 text-ui-2xs text-fg-subtle">
           <span
-            className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-full font-mono text-[8px] font-bold text-fg-inverse uppercase"
+            className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-full font-mono text-ui-3xs font-bold text-fg-inverse uppercase"
             style={{ backgroundColor: authorTint(commit.author_email || commit.author) }}
             title={commit.author}
           >

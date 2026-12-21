@@ -30,11 +30,11 @@ const SLIDE_MS = 250;
 
 function GroupLabel({ state, children }: { state?: AgentState; children: string }) {
   return (
-    <div className="flex items-center gap-2 px-3 pt-3.5 pb-1 font-mono text-[10px] tracking-[0.08em] text-fg-subtle uppercase after:h-px after:flex-1 after:bg-border">
+    <div className="flex items-center gap-2 px-3 pt-3.5 pb-1 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase after:h-px after:flex-1 after:bg-border">
       {state && (
         <span
           aria-hidden="true"
-          className={cn("size-1.75 rounded-[1.5px]", STATE_CELL_CLASSES[state])}
+          className={cn("size-1.75 rounded-2xs", STATE_CELL_CLASSES[state])}
         />
       )}
       {children}
@@ -74,7 +74,7 @@ function SheetRow({ sessionId, details, focused = false, shortcut, onSelect }: R
       <SessionMark identity={identity} surface="sheet" />
       <span className="flex min-w-0 flex-1 flex-col gap-px">
         <span className="truncate font-sans text-ui-sm font-medium text-fg-default">{title}</span>
-        <span className="truncate text-[10.5px] text-fg-subtle">{sub.join(" · ")}</span>
+        <span className="truncate text-ui-2xs text-fg-subtle">{sub.join(" · ")}</span>
       </span>
       {shortcut && <Kbd>{shortcut}</Kbd>}
     </Button>

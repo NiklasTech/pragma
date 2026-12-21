@@ -94,13 +94,13 @@ export function CommitRow({
       {/* Author — collapsed: only avatar */}
       <span
         className={cn(
-          "mr-2 inline-flex h-[18px] max-w-full min-w-0 items-center gap-1.5 justify-self-end self-center overflow-hidden rounded-md bg-fg-default/6 pl-1 pr-1.5 text-ui-xs font-medium text-fg-default/85",
+          "mr-2 inline-flex h-4.5 max-w-full min-w-0 items-center gap-1.5 justify-self-end self-center overflow-hidden rounded-md bg-fg-default/6 pl-1 pr-1.5 text-ui-xs font-medium text-fg-default/85",
           authorCollapsed && "!p-0 !bg-transparent",
         )}
         title={commit.author_email || commit.author}
       >
         <span
-          className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-[3px] font-mono text-ui-2xs font-bold uppercase text-fg-inverse"
+          className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-xs font-mono text-ui-2xs font-bold uppercase text-fg-inverse"
           style={{ backgroundColor: authorTint(commit.author_email || commit.author) }}
         >
           {initials}
