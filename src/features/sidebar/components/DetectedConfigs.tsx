@@ -1,5 +1,6 @@
-import { Play, Plus, Stop, Trash } from "@phosphor-icons/react";
-import { Button } from "@/shared/components/ui/button";
+import { EyeSlash, Play, Plus, Stop } from "@phosphor-icons/react";
+import { SectionLabel } from "@/shared/components/SectionLabel";
+import { IconButton } from "@/shared/components/ui/icon-button";
 import type { RunConfig, RunProcess } from "@/shared/stores/runConfig";
 import { findConfigStatus, groupDetected, taskResult } from "./processConfigs";
 import { ServerUrlLink } from "./ServerUrlLink";
@@ -31,65 +32,33 @@ function DetectedConfigRow({
 }) {
   const result = config.kind === "task" ? taskResult(last) : null;
   return (
-    <div className="group flex items-center justify-between gap-2 rounded-md px-2 py-1.5 hover:bg-bg-hover">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-ui-sm font-medium text-fg-default">{config.name}</span>
-        <span className="truncate text-ui-xs text-fg-muted" title={config.command}>
+    <div className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-bg-hover">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span
+          className="truncate text-ui-sm text-fg-default"
+          title={config.detect ? `Found in ${config.detect}` : undefined}
+        >
+          {config.name}
+        </span>
+        <span className="truncate font-mono text-ui-xs text-fg-subtle" title={config.command}>
           {config.command}
         </span>
-        {config.detect && (
-          <span className="text-ui-xs text-fg-subtle">Detected: {config.detect}</span>
-        )}
         {runningProcessId && usage && (
           <span className="text-ui-xs tabular-nums text-fg-muted">{formatUsage(usage)}</span>
         )}
         {runningProcessId && url && <ServerUrlLink url={url} rootPath={rootPath} />}
         {result && <TaskResultLabel result={result} />}
       </div>
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5 text-fg-muted">
+        <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+          <IconButton icon={Plus} size="sm" label="Add to processes" onClick={onAccept} />
+          <IconButton icon={EyeSlash} size="sm" label="Ignore suggestion" onClick={onReject} />
+        </div>
         {runningProcessId ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Stop"
-            onClick={onStop}
-            title="Stop"
-            className="text-fg-muted"
-          >
-            <Stop size={12} />
-          </Button>
+          <IconButton icon={Stop} size="sm" label="Stop" onClick={onStop} />
         ) : (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Run"
-            onClick={onRun}
-            title="Run"
-            className="text-fg-muted"
-          >
-            <Play size={12} />
-          </Button>
+          <IconButton icon={Play} size="sm" label="Run" onClick={onRun} />
         )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Add process"
-          onClick={onAccept}
-          title="Add process"
-          className="text-fg-muted hover:text-status-success"
-        >
-          <Plus size={12} weight="bold" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Ignore suggestion"
-          onClick={onReject}
-          title="Ignore suggestion"
-          className="text-fg-muted hover:text-status-error"
-        >
-          <Trash size={12} />
-        </Button>
       </div>
     </div>
   );
@@ -119,12 +88,7 @@ export function DetectedConfigs({
     <>
       {groupDetected(configs).map((group) => (
         <div key={group.label} className="space-y-1.5">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-              {group.label}
-            </span>
-            <span className="text-ui-xs text-fg-muted">{group.items.length}</span>
-          </div>
+          <SectionLabel title={group.label} count={group.items.length} />
           <div className="space-y-0.5">
             {group.items.map(({ config, index }) => {
               const { status, processId, url, last } = findConfigStatus(config, processes);

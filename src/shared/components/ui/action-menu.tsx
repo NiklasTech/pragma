@@ -109,7 +109,7 @@ export function ActionMenuPopup({ spec, onClose }: ActionMenuPopupProps) {
               className={cn("flex flex-col py-0.5", index > 0 && "border-t border-border-subtle")}
             >
               {group.label && (
-                <ContextMenuPrimitive.GroupLabel className="px-2 pt-1.25 pb-0.75 text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
+                <ContextMenuPrimitive.GroupLabel className="section-label px-2 pt-1.25 pb-0.75">
                   {group.label}
                 </ContextMenuPrimitive.GroupLabel>
               )}

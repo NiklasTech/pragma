@@ -153,9 +153,7 @@ export function ToolInvocationBlock({
 
   const outputSection = isDone ? (
     <div>
-      <span className="text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-        Output
-      </span>
+      <span className="section-label">Output</span>
       {isError ? (
         <p className="mt-1 text-status-error">{errorText ?? "Tool execution failed"}</p>
       ) : (
@@ -221,9 +219,7 @@ export function ToolInvocationBlock({
         {diffs.length > 0 && <ToolDiffList diffs={diffs} root={root} />}
         {input !== undefined && diffs.length === 0 && (
           <div>
-            <span className="text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-              Input
-            </span>
+            <span className="section-label">Input</span>
             <pre className={PRE_CLASS}>{formatValue(input)}</pre>
           </div>
         )}

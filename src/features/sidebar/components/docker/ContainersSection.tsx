@@ -140,9 +140,7 @@ export function ContainersSection({
       {runtime.compose_file && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-1">
-            <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-              Compose
-            </span>
+            <span className="section-label">Compose</span>
             <span className="text-ui-xs text-fg-muted">{runtime.compose_file}</span>
           </div>
           <div className="flex flex-wrap gap-1">
@@ -177,9 +175,7 @@ export function ContainersSection({
 
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
-          <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-            Containers
-          </span>
+          <span className="section-label">Containers</span>
           <Button
             variant="ghost"
             size="xs"

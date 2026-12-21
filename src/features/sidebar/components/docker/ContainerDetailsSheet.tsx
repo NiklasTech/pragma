@@ -27,7 +27,7 @@ function Section({
 }) {
   return (
     <section className="space-y-1.5">
-      <h3 className="text-ui-xs font-semibold tracking-wider text-fg-muted uppercase">{title}</h3>
+      <h3 className="section-label">{title}</h3>
       {empty ? <p className="text-ui-sm text-fg-subtle">None</p> : children}
     </section>
   );
@@ -99,7 +99,7 @@ function Details({ container }: { container: ContainerRef }) {
         ))}
       </Section>
       <Collapsible>
-        <CollapsibleTrigger className="group flex items-center gap-1 text-ui-xs font-semibold tracking-wider text-fg-muted uppercase hover:text-fg-default">
+        <CollapsibleTrigger className="section-label group flex items-center gap-1 hover:text-fg-default">
           <CaretRight
             size={11}
             className="transition-transform group-data-[panel-open]:rotate-90"

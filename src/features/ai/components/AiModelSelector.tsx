@@ -297,9 +297,7 @@ export function AiModelSelector({ variant = "default" }: { variant?: AiModelSele
 
         {/* Providers */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-1.5">
-          <span className="px-2 py-1 text-ui-2xs font-semibold uppercase tracking-wider text-fg-muted">
-            Provider
-          </span>
+          <span className="section-label px-2 py-1">Provider</span>
           <div className="flex flex-col gap-0.5">
             {visibleProviders.map((provider) => {
               const isActive = provider === activeProvider;
@@ -338,9 +336,7 @@ export function AiModelSelector({ variant = "default" }: { variant?: AiModelSele
 
         {/* Models */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-border p-1.5">
-          <span className="px-2 py-1 text-ui-2xs font-semibold uppercase tracking-wider text-fg-muted">
-            Model
-          </span>
+          <span className="section-label px-2 py-1">Model</span>
           {modelsLoading ? (
             <span className="block px-2 py-1 text-ui-2xs text-fg-muted">Loading models…</span>
           ) : modelSelectNeedsKey ? (

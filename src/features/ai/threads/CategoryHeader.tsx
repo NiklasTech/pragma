@@ -17,12 +17,12 @@ export function CategoryHeader({ label, count, collapsed, onToggle }: CategoryHe
       size="xs"
       aria-expanded={!collapsed}
       onClick={onToggle}
-      className="group justify-start gap-1 px-2 text-left text-ui-2xs font-semibold tracking-wide text-fg-subtle uppercase hover:bg-transparent"
+      className="group justify-start gap-1 px-2 text-left hover:bg-transparent"
     >
       {collapsed ? <CaretRight size={10} /> : <CaretDown size={10} />}
       <FolderSimple size={11} weight="fill" className="shrink-0 text-primary" />
-      <span className="truncate">{label}</span>
-      <span className="rounded-full bg-bg-hover px-1.5 font-medium normal-case tabular-nums">
+      <span className="section-label truncate">{label}</span>
+      <span className="rounded-full bg-bg-hover px-1.5 font-medium text-ui-2xs text-fg-subtle tabular-nums">
         {count}
       </span>
     </Button>

@@ -106,9 +106,7 @@ export function SessionReview({
 
       <div className="border-t border-border-subtle pt-1">
         <div className="flex flex-wrap items-center gap-2 px-3 pt-2 pb-1">
-          <span className="flex-1 text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-            Changes
-          </span>
+          <span className="section-label flex-1">Changes</span>
           {paths.length > 0 && <ReviewCommit sessionId={sessionId} cwd={cwd} paths={paths} />}
         </div>
         {error ? (

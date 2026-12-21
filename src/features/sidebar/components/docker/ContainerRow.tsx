@@ -239,7 +239,7 @@ export function ContainerGroup({
 
   return (
     <Collapsible defaultOpen={defaultOpen}>
-      <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-md px-1 py-1 text-ui-xs font-semibold uppercase tracking-wider text-fg-muted transition-colors hover:bg-bg-hover hover:text-fg-default">
+      <CollapsibleTrigger className="section-label group flex w-full items-center justify-between rounded-md px-1 py-1 transition-colors hover:bg-bg-hover hover:text-fg-default">
         <span className="flex items-center gap-1.5">
           {title}
           <span className="rounded-full bg-bg-active px-1.5 py-0 text-ui-xs text-fg-default">

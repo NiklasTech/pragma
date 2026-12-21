@@ -3,7 +3,8 @@ import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { useDebugStore } from "../store";
-import { SectionLabel, ToolbarButton } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
+import { ToolbarButton } from "./DebugPanelParts";
 
 interface WatchSectionProps {
   watchInput: string;

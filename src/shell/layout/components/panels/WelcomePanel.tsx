@@ -34,9 +34,7 @@ export default function WelcomePanel() {
 
       {recentFolders.length > 0 && (
         <div className="flex w-full max-w-xs flex-col gap-0.5 pt-2">
-          <span className="px-2 text-left text-ui-2xs font-semibold tracking-wide text-fg-subtle uppercase">
-            Recent
-          </span>
+          <span className="section-label px-2 text-left">Recent</span>
           {recentFolders.slice(0, 5).map((path) => (
             <Button
               variant="ghost"

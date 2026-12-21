@@ -5,7 +5,7 @@ import { IconButton } from "@/shared/components/ui/icon-button";
 import { cn } from "@/shared/lib/utils";
 import type { DebugSessionView } from "../debugSessions";
 import { useDebugStore } from "../store";
-import { SectionLabel } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 
 function sessionState(session: DebugSessionView): string {
   if (session.status === "running") return session.isStopped ? "paused" : "running";

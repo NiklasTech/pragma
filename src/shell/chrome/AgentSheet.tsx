@@ -34,7 +34,7 @@ const SLIDE_MS = 250;
 
 function GroupLabel({ state, children }: { state?: AgentState; children: string }) {
   return (
-    <div className="flex items-center gap-2 px-3 pt-3.5 pb-1 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase after:h-px after:flex-1 after:bg-border">
+    <div className="section-label flex items-center gap-2 px-3 pt-3.5 pb-1 after:h-px after:flex-1 after:bg-border">
       {state && (
         <span
           aria-hidden="true"

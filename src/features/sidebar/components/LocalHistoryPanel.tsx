@@ -114,9 +114,7 @@ export function LocalHistoryPanel({ filePath, isOpen, onClose }: LocalHistoryPan
 
         <div className="flex flex-1 min-h-0">
           <div className="w-64 border-r border-border flex flex-col shrink-0">
-            <div className="px-3 py-2 text-ui-xs font-semibold uppercase tracking-wider text-fg-muted border-b border-border">
-              History
-            </div>
+            <div className="section-label px-3 py-2 border-b border-border">History</div>
             <ScrollArea className="flex-1">
               {isLoading && entries.length === 0 ? (
                 <div className="flex items-center justify-center py-8">

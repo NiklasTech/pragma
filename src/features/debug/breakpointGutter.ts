@@ -101,7 +101,7 @@ export function breakpointGutter(
         height: "10px",
         margin: "0 3px",
         borderRadius: "50%",
-        backgroundColor: "#e51400",
+        backgroundColor: "var(--color-breakpoint)",
       },
       ".cm-breakpoint-conditional::after": {
         content: '""',
