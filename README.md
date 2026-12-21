@@ -385,7 +385,6 @@ More details are in the [documentation](https://niklastech.github.io/pragma/).
 .
 ├── src/                 React frontend
 │   ├── app/             Application entry
-│   ├── components/      Shared UI such as onboarding
 │   ├── features/        Feature modules (ai, editor, terminal, sidebar, debug, ...)
 │   ├── shared/          Hooks, stores, UI components and utilities
 │   ├── shell/           Window chrome and layout
