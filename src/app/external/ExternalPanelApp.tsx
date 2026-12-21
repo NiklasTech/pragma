@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { emit } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useGlobalShortcuts } from "@/shared/hooks/useGlobalShortcuts";
@@ -35,6 +35,12 @@ export function ExternalPanelApp({ nodeId }: ExternalPanelAppProps) {
   const title = useMemo(() => (node ? externalTitle(node.child) : "Pragma"), [node]);
   const actions = useGuardedShortcutActions(useAppShortcutActions());
 
+  const docking = useRef(false);
+  const dock = useCallback(() => {
+    docking.current = true;
+    void getCurrentWindow().close();
+  }, []);
+
   useGlobalShortcuts(actions);
   useNativeAppMenu(actions);
 
@@ -49,15 +55,7 @@ export function ExternalPanelApp({ nodeId }: ExternalPanelAppProps) {
 
     const setupCloseListener = async () => {
       return win.onCloseRequested(async () => {
-        const position = await win.outerPosition();
-        const size = await win.outerSize();
-        await emit("pragma:external:close", {
-          label: win.label,
-          x: (position as unknown as { x: number }).x,
-          y: (position as unknown as { y: number }).y,
-          width: (size as unknown as { width: number }).width,
-          height: (size as unknown as { height: number }).height,
-        });
+        await emit("pragma:external:close", { label: win.label, dock: docking.current });
       });
     };
 
@@ -75,7 +73,7 @@ export function ExternalPanelApp({ nodeId }: ExternalPanelAppProps) {
     <>
       <WindowResizeHandles />
       <div className="flex h-screen w-screen flex-col overflow-hidden bg-bg-root text-fg-default">
-        {!useNativeWindowChrome && <ExternalWindowTitlebar title={title} />}
+        {!useNativeWindowChrome && <ExternalWindowTitlebar title={title} onDock={dock} />}
         <div className="min-h-0 flex-1 overflow-hidden">
           {node ? (
             <LayoutTreeRenderer node={node.child} />

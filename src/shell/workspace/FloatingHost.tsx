@@ -61,7 +61,7 @@ async function waitForExternalReady(
 
 export function FloatingHost() {
   const floating = useLayoutStore((s) => s.floating);
-  const dockFloatingPanel = useLayoutStore((s) => s.dockFloatingPanel);
+  const closeFloatingPanel = useLayoutStore((s) => s.closeFloatingPanel);
   const moveFloatingToExternal = useLayoutStore((s) => s.moveFloatingToExternal);
   const visible = floating.filter((node) => !node.external);
 
@@ -93,7 +93,7 @@ export function FloatingHost() {
         });
         const ok = await awaitReady();
         if (!ok) {
-          toast.error("Could not load Settings in the new window. The panel stays in Pragma.");
+          toast.error(`Could not load ${title} in the new window. The panel stays in Pragma.`);
           return;
         }
         moveFloatingToExternal(node.id, newLabel);
@@ -131,7 +131,7 @@ export function FloatingHost() {
             const next = floating.map((f) => (f.id === node.id ? { ...f, width, height } : f));
             useLayoutStore.setState({ floating: next });
           }}
-          onClose={() => dockFloatingPanel(node.id)}
+          onClose={() => closeFloatingPanel(node.id)}
           onExternalize={() => void handleExternalize(node)}
         >
           <div className="h-full w-full">

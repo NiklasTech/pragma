@@ -20,10 +20,7 @@ interface ExternalWindowReadyPayload {
 
 interface ExternalWindowClosePayload {
   label: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+  dock: boolean;
 }
 
 async function sendSnapshot() {
@@ -92,18 +89,12 @@ export function useExternalWindowManager(): void {
       });
 
       unlistenClose = await listen<ExternalWindowClosePayload>("pragma:external:close", (event) => {
-        const { label, x, y, width, height } = event.payload;
-        const state = useLayoutStore.getState();
-        const floating = state.floating.find((f) => f.external === label);
-        if (!floating) return;
-
-        // Persist the final bounds before docking back into the main layout.
-        useLayoutStore.setState({
-          floating: state.floating.map((f) =>
-            f.id === floating.id ? { ...f, x, y, width, height } : f,
-          ),
-        });
-        state.dockFloatingPanel(floating.id);
+        const { label, dock } = event.payload;
+        const { floating, closeFloatingPanel, dockExternalWindow } = useLayoutStore.getState();
+        const node = floating.find((f) => f.external === label);
+        if (!node) return;
+        if (dock) dockExternalWindow(label);
+        else closeFloatingPanel(node.id);
       });
     };
 

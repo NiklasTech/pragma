@@ -7,9 +7,10 @@ import { unlistenQuietly } from "@/shared/lib/unlisten";
 
 interface ExternalWindowTitlebarProps {
   title: string;
+  onDock: () => void;
 }
 
-export function ExternalWindowTitlebar({ title }: ExternalWindowTitlebarProps) {
+export function ExternalWindowTitlebar({ title, onDock }: ExternalWindowTitlebarProps) {
   const win = getCurrentWindow();
   const [isMaximized, setIsMaximized] = useState(false);
   const isMac = getIsMac();
@@ -30,10 +31,6 @@ export function ExternalWindowTitlebar({ title }: ExternalWindowTitlebarProps) {
 
   const handleToggleMaximize = useCallback(() => {
     void win.toggleMaximize();
-  }, [win]);
-
-  const handleDock = useCallback(() => {
-    void win.close();
   }, [win]);
 
   const handleClose = useCallback(() => {
@@ -57,7 +54,7 @@ export function ExternalWindowTitlebar({ title }: ExternalWindowTitlebarProps) {
         <Button
           variant="ghost"
           aria-label="Dock into main window"
-          onClick={handleDock}
+          onClick={onDock}
           className="h-auto w-12 self-stretch rounded-none text-fg-muted"
           title="Dock into main window"
         >

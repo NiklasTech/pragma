@@ -1,14 +1,7 @@
 import { create, type StateCreator } from "zustand";
 import { persist } from "zustand/middleware";
 import { crossWindowSync } from "@/shared/stores/sync/crossWindowSync";
-import type {
-  DropTarget,
-  FloatingNode,
-  FloatingState,
-  FullLayoutTreeState,
-  LayoutNode,
-  PanelKind,
-} from "./tree/types";
+import type { FloatingNode, FloatingState, FullLayoutTreeState, PanelKind } from "./tree/types";
 import {
   cleanupTree,
   createFloating,
@@ -272,26 +265,11 @@ const layoutStoreCreator: StateCreator<FullLayoutTreeState> = crossWindowSync<Fu
         ...markCustomized(s),
       };
     }),
-  dockFloatingPanel: (floatingId, target) =>
+  closeFloatingPanel: (floatingId) =>
     set((s) => {
-      const floating = s.floating.find((f) => f.id === floatingId);
-      if (!floating) return s;
       const remaining = s.floating.filter((f) => f.id !== floatingId);
-      const panel = extractFirstPanel(floating.child);
-      if (!panel) return { floating: remaining };
-      const dropTarget: DropTarget = target ?? {
-        nodeId: s.root.id,
-        zone: "center",
-      };
-      const next =
-        dropTarget.zone === "center" && s.root.type === "panel"
-          ? panel
-          : moveNode(s.root, panel.id, dropTarget);
-      return {
-        root: cleanupTree(next),
-        floating: remaining,
-        ...markCustomized(s),
-      };
+      if (remaining.length === s.floating.length) return s;
+      return { floating: remaining, ...markCustomized(s) };
     }),
   moveFloatingToExternal: (floatingId, label) =>
     set((s) => {
@@ -405,13 +383,4 @@ export const useLayoutStore = create<FullLayoutTreeState>()(
 /// Settings open as an overlay now; a settings window kept from before would show the old panel.
 export function withoutSettingsWindows(floating: FloatingNode[] | undefined): FloatingNode[] {
   return (floating ?? []).filter((node) => !findPanelByKind(node.child, "settings"));
-}
-
-function extractFirstPanel(node: LayoutNode): LayoutNode | null {
-  if (node.type === "panel") return node;
-  if (node.type === "split" || node.type === "tabs") {
-    return node.children.length > 0 ? extractFirstPanel(node.children[0]) : null;
-  }
-  if (node.type === "floating") return extractFirstPanel(node.child);
-  return null;
 }
