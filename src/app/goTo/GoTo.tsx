@@ -165,7 +165,7 @@ export function GoTo() {
             key: `file:${file.path}`,
             path: file.path,
             name: file.name,
-            detail: file.relativePath === file.name ? "" : file.relativePath,
+            detail: file.relativePath.slice(0, -file.name.length - 1),
           })),
         });
       }

@@ -58,9 +58,6 @@ import { WorktreeError } from "../worktree/worktreeErrors";
 import { startQuickTask, type QuickWhere } from "./startQuickTask";
 import { AGENT_COUNTS, startSeveralAgents, type AgentCount } from "./startSeveralAgents";
 
-const CHOICE =
-  "ring-1 ring-border-subtle ring-inset hover:ring-border aria-pressed:bg-control-hover aria-pressed:text-fg-default aria-pressed:ring-fg-default/40";
-
 function folderName(path: string): string {
   return path.split(/[\\/]/).filter(Boolean).pop() ?? path;
 }
@@ -220,24 +217,21 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
             onChange={(event) => setTask(event.target.value)}
             placeholder="Describe the task, or leave it empty to start the agent on its own"
             aria-label="Task"
-            rows={2}
-            className="min-h-13 resize-none bg-transparent px-0 py-0 text-ui-lg leading-snug ring-0 hover:ring-0 focus-visible:ring-0"
+            rows={1}
+            className="min-h-0 resize-none bg-transparent px-0 py-0 text-ui-lg leading-snug ring-0 hover:ring-0 focus-visible:ring-0"
           />
         </div>
 
-        <section className="flex flex-col gap-2.5 px-5.5 pt-3 pb-1">
+        <section className="flex flex-col gap-2 px-5.5 pt-3 pb-1">
           <span className="text-ui-xs font-medium text-fg-muted">Who</span>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Agent">
             {choices.map((choice, index) => (
               <Button
                 key={`${choice.manifest.id}:${choice.agent.accountDir ?? ""}`}
-                variant="ghost"
+                variant="choice"
                 aria-pressed={sameAgent(agent, choice.agent)}
                 onClick={() => setPicked(choice.agent)}
-                className={cn(
-                  "h-8.5 max-w-full min-w-0 gap-2 rounded-md pr-2.5 pl-2 text-ui-sm text-fg-muted",
-                  CHOICE,
-                )}
+                className="h-8 max-w-full min-w-0 pr-2 pl-2 text-ui-sm"
               >
                 <AgentMark agentId={choice.manifest.id} name={choice.manifest.name} />
                 {choice.manifest.name}
@@ -250,27 +244,24 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
               </Button>
             ))}
             <Button
-              variant="ghost"
+              variant="choice"
               aria-pressed={agent.kind === "terminal"}
               onClick={() => setPicked(TERMINAL_ONLY)}
-              className={cn("h-8.5 gap-2 rounded-md pr-2.5 pl-2 text-ui-sm text-fg-muted", CHOICE)}
+              className="h-8 pr-2 pl-2 text-ui-sm"
             >
               <TerminalWindow size={15} aria-hidden="true" />
               Terminal only
               <Kbd>T</Kbd>
             </Button>
-            {missing.length > 0 && (
-              <Button
-                variant="ghost"
-                disabled
-                title={missing.map((item) => `${item.name}: ${item.install_cmd}`).join("\n")}
-                className="h-8.5 max-w-full min-w-0 gap-2 rounded-md px-2.5 text-ui-sm ring-1 ring-border-subtle ring-inset disabled:opacity-60"
-              >
-                <span className="truncate">{missing.map((item) => item.name).join(", ")}</span>
-                <span className="text-ui-xs text-fg-subtle">not installed</span>
-              </Button>
-            )}
           </div>
+          {missing.length > 0 && (
+            <p
+              title={missing.map((item) => `${item.name}: ${item.install_cmd}`).join("\n")}
+              className="truncate text-ui-xs text-fg-subtle"
+            >
+              Not installed: {missing.map((item) => item.name).join(", ")}
+            </p>
+          )}
         </section>
 
         {agentManifest && (
@@ -301,19 +292,16 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
           </section>
         )}
 
-        <section className={cn("flex flex-col gap-2.5 px-5.5 pt-3 pb-1", several && "hidden")}>
+        <section className={cn("flex flex-col gap-2 px-5.5 pt-3 pb-1", several && "hidden")}>
           <span className="text-ui-xs font-medium text-fg-muted">Layout</span>
           <div className="grid grid-cols-4 gap-2" role="group" aria-label="Layout">
             {layouts.map((item) => (
               <Button
                 key={item.id}
-                variant="ghost"
+                variant="choice"
                 aria-pressed={item.id === layout.id}
                 onClick={() => setLayoutId(item.id)}
-                className={cn(
-                  "h-auto flex-col items-stretch gap-2 rounded-md p-2 pb-2.5 text-left text-ui-xs font-normal text-fg-muted",
-                  CHOICE,
-                )}
+                className="h-auto flex-col items-stretch rounded-md p-1.5 pb-2 text-left"
               >
                 <LayoutDiagram layout={item.node} />
                 <span className="truncate">{item.name}</span>
@@ -325,7 +313,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 onDone();
                 useOverlayStore.getState().open("layouts");
               }}
-              className="h-auto min-h-20 flex-col gap-2 rounded-md border border-dashed border-border p-2 text-ui-xs font-normal text-fg-muted"
+              className="h-auto flex-col rounded-md border border-dashed border-border p-2 text-ui-xs font-normal text-fg-muted"
             >
               <SquaresFour size={16} aria-hidden="true" />
               Build a layout…
@@ -333,7 +321,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
           </div>
         </section>
 
-        <section className="flex flex-col gap-2.5 px-5.5 pt-3 pb-1">
+        <section className="flex flex-col gap-2 px-5.5 pt-3 pb-1">
           <span className="text-ui-xs font-medium text-fg-muted">Where</span>
           <div className="flex items-center gap-2">
             <SegmentedControl<QuickWhere>
@@ -373,7 +361,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                       variant="ghost"
                       size="sm"
                       aria-label={`Base branch: ${fromBranch}`}
-                      className="h-8.5 max-w-50 shrink-0 gap-1.5 px-2.5 font-normal text-fg-muted"
+                      className="h-7 max-w-50 shrink-0 gap-1.5 px-2.5 font-normal text-fg-muted"
                     />
                   }
                 >
@@ -404,7 +392,7 @@ function QuickStartForm({ rootPath, onDone }: { rootPath: string; onDone: () => 
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            <span className="flex h-8.5 min-w-0 flex-1 items-center rounded-md bg-bg-well px-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
+            <span className="flex h-7 min-w-0 flex-1 items-center rounded-control bg-bg-well px-2.5 font-mono text-ui-xs text-fg-muted ring-1 ring-border-subtle ring-inset">
               <span className="truncate">
                 {inWorktree ? (
                   <>

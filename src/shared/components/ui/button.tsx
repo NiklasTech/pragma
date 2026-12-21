@@ -18,6 +18,9 @@ const buttonVariants = cva(
           "bg-transparent text-fg-default ring-1 ring-fg-default/15 ring-inset hover:ring-fg-default/35 aria-expanded:ring-fg-default/35",
         ghost:
           "bg-transparent text-fg-muted hover:bg-bg-hover hover:text-fg-default aria-expanded:bg-bg-hover aria-expanded:text-fg-default",
+        // One of several options shown side by side; `aria-pressed` marks the picked one.
+        choice:
+          "bg-transparent font-normal text-fg-muted ring-1 ring-border-subtle ring-inset hover:text-fg-default hover:ring-border aria-pressed:bg-primary/10 aria-pressed:text-fg-default aria-pressed:ring-primary/50",
         destructive:
           "bg-transparent text-destructive ring-1 ring-destructive/50 ring-inset hover:bg-destructive/10 focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
