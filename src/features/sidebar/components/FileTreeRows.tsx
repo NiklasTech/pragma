@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Spinner } from "@phosphor-icons/react";
 
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useLocalHistory } from "@/shared/hooks/useLocalHistory";
 import { useFileExplorerStore, type VisibleFileNode } from "@/shared/stores/fileExplorer";
 import type { GitDecorations } from "@/features/sidebar/lib/gitDecorations";

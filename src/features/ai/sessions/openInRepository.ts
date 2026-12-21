@@ -1,4 +1,4 @@
-import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
+import { selectRootFolder } from "@/shared/lib/rootFolder";
 import { useAIStore } from "@/shared/stores/ai";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 

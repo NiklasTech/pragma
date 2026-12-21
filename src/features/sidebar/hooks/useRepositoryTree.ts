@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 
-import { entryToNode, loadExpandedDirs, type DirEntry } from "@/shared/hooks/useFileExplorer";
+import { entryToNode, loadExpandedDirs, type DirEntry } from "@/shared/lib/rootFolder";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 

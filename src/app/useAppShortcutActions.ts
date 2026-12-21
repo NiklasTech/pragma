@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { openSettings } from "@/features/settings/openSettings";
 import { useOpenFile } from "@/features/editor/hooks/useOpenFile";
 import { useSaveFile } from "@/features/editor/hooks/useSaveFile";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useTerminalStore } from "@/shared/stores/terminal";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";

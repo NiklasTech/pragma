@@ -25,6 +25,7 @@ import {
   writeTerminal,
   type TerminalAttentionKind,
 } from "./runner";
+import { useAIStore } from "@/shared/stores/ai";
 
 type Handler = (event: { payload: { id: string; data?: string; exit_code?: number } }) => void;
 
@@ -47,6 +48,16 @@ async function start(sessionId: string): Promise<string> {
 listenMock.mockImplementation((event: string, handler: Handler) => {
   handlers.set(event, handler);
   return Promise.resolve(() => {});
+});
+
+describe("deleting a session", () => {
+  it("ends its terminal", async () => {
+    invokeMock.mockResolvedValue("pty-deleted");
+    await ensureTerminal("deleted", { command: "claude", cwd: null, cols: 80, rows: 24 });
+    await useAIStore.getState().deleteSession("deleted");
+    expect(invokeMock).toHaveBeenCalledWith("kill_pty", { id: "pty-deleted" });
+    invokeMock.mockReset();
+  });
 });
 
 describe("terminal replay", () => {

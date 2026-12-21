@@ -9,7 +9,7 @@ import { useRunConfigStore } from "@/shared/stores/runConfig";
 import { useLayoutStore } from "@/shared/layout";
 import { useUiMode } from "@/shared/mode";
 import { useAgentsUiStore } from "@/features/ai/store/agentsUi";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { getIsMac, SHORTCUT_ACTIONS, type ShortcutActionId } from "@/shared/lib/shortcuts";
 import { menuAccelerators } from "@/shared/lib/menuAccelerators";
 import { unlistenQuietly } from "@/shared/lib/unlisten";

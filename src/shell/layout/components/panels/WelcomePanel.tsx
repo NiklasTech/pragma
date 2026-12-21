@@ -2,7 +2,7 @@ import { FolderOpen, Plus } from "@phosphor-icons/react";
 
 import { PragmaMark } from "@/shared/components/PragmaMark";
 import { Button } from "@/shared/components/ui/button";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useSettingsStore } from "@/shared/stores/settings";
 import { useUiModeStore } from "@/shared/mode";

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { InputDialog } from "@/shared/components/ui/input-dialog";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useGitStore } from "@/shared/stores/git";

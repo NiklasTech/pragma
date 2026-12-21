@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useFileExplorerStore, type FileSystemNode } from "@/shared/stores/fileExplorer";
-import { entryToNode, findNode, type DirEntry } from "@/shared/hooks/useFileExplorer";
+import { entryToNode, findNode, type DirEntry } from "@/shared/lib/rootFolder";
 import { parentPath } from "@/shared/lib/fileDisk";
 
 /// Directories whose listing may have changed: the parent of every changed path and the path itself.

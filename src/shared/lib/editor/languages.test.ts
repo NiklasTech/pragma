@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { highlight } from "@/features/ai/components/chat-code-lezer";
+import { highlight } from "@/shared/lib/editor/chat-code-lezer";
 import { detectLanguage } from "@/shared/lib/language";
 import { loadLanguage } from "./languages";
 

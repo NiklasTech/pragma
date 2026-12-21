@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-import { entryToNode, findNode, type DirEntry } from "@/shared/hooks/useFileExplorer";
+import { entryToNode, findNode, type DirEntry } from "@/shared/lib/rootFolder";
 import { unlistenQuietly } from "@/shared/lib/unlisten";
 import { createGitRefreshQueue } from "@/shared/lib/gitRefreshQueue";
 import type { FileSystemNode } from "@/shared/stores/fileExplorer";

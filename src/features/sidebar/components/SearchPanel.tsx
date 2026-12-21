@@ -16,7 +16,7 @@ import {
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { useEditorStore } from "@/shared/stores/editor";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useWorkspaceReplace } from "@/features/sidebar/hooks/useWorkspaceReplace";
 import {
   groupSearchResults,

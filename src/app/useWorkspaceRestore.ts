@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useEditorStore, type DatabaseTab, type FileTab } from "@/shared/stores/editor";
 import { openDatabaseTab } from "@/features/database/openDatabase";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { detectLanguage } from "@/shared/lib/language";
 

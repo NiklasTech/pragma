@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useCommandPaletteStore, type CommandPaletteItem } from "@/shared/stores/commandPalette";

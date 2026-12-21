@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({
   calls: [] as string[],
 }));
 
-vi.mock("@/shared/hooks/useFileExplorer", () => ({
+vi.mock("@/shared/lib/rootFolder", () => ({
   selectRootFolder: async (path: string) => {
     state.calls.push(`activate ${path}`);
     state.activeRoot = path;

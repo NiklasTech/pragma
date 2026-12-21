@@ -1,4 +1,4 @@
-import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
+import { selectRootFolder } from "@/shared/lib/rootFolder";
 import { REPOSITORY_SELECT_SHORTCUTS, TAB_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
 import type { ShortcutActions } from "@/shared/hooks/useGlobalShortcuts";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";

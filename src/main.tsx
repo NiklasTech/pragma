@@ -14,6 +14,8 @@ import { initRunConfigListeners } from "@/shared/stores/runConfig";
 import { initRunAutostart } from "@/shared/stores/runAutostart";
 import { initRunCrashNotices } from "@/features/run-config/crashNotice";
 import { initDebugListeners } from "@/features/debug/client";
+import { liveSessionIn } from "@/features/ai/worktree/liveSessionIn";
+import { setLiveSessionCheck } from "@/shared/stores/git/branchWorktree";
 import { useFontStore } from "@/shared/stores/fonts";
 
 function isTauri(): boolean {
@@ -24,6 +26,7 @@ initRunConfigListeners();
 initRunAutostart();
 initRunCrashNotices();
 initDebugListeners();
+setLiveSessionCheck(liveSessionIn);
 void useFontStore.getState().loadFonts();
 
 if (import.meta.env.DEV) {

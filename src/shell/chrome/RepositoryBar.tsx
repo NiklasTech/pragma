@@ -18,7 +18,7 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { ICON_SIZE, IconButton } from "@/shared/components/ui/icon-button";
 import { AGENT_STATE_LABELS } from "@/shared/components/ui/status-dot";
-import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
+import { selectRootFolder } from "@/shared/lib/rootFolder";
 import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
 import { middleClickToClose } from "@/shared/lib/middleClick";
 import { formatShortcut, getIsMac, REPOSITORY_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";

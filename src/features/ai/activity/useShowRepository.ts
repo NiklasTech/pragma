@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useUiModeStore } from "@/shared/mode";
 

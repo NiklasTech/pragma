@@ -10,7 +10,11 @@ import { applyChatCodeBlock } from "../context/applyFromChat";
 import type { ResolvedApplyTarget } from "../context/applyTargets";
 import { useChatApplyTarget } from "./ChatApplyContext";
 import { Shimmer } from "./Shimmer";
-import { highlight, isHighlightable, type HighlightedNode } from "./chat-code-lezer";
+import {
+  highlight,
+  isHighlightable,
+  type HighlightedNode,
+} from "@/shared/lib/editor/chat-code-lezer";
 
 const StreamingCtx = createContext(false);
 export const ChatStreamingProvider = StreamingCtx.Provider;

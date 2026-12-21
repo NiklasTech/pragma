@@ -23,7 +23,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
-import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
+import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
 import { useOpenFile } from "@/features/editor/hooks/useOpenFile";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";

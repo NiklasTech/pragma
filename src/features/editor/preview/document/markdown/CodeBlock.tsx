@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "@phosphor-icons/react";
 
-import { highlight, type HighlightedNode } from "@/features/ai/components/chat-code-lezer";
+import { highlight, type HighlightedNode } from "@/shared/lib/editor/chat-code-lezer";
 import { Button } from "@/shared/components/ui/button";
 import { copyToClipboard } from "@/shared/lib/clipboard";
 

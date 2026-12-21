@@ -1,4 +1,4 @@
-import { highlight, isHighlightable } from "@/features/ai/components/chat-code-lezer";
+import { highlight, isHighlightable } from "@/shared/lib/editor/chat-code-lezer";
 
 export type MarkdownSegment =
   | { kind: "code"; language: string | null; code: string }

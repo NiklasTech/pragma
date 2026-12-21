@@ -8,19 +8,11 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 vi.mock("sonner", () => ({ toast: { info: mocks.toast } }));
-vi.mock("@/shared/stores/ai", () => ({
-  useAIStore: { getState: () => ({ chatSessions: [], workEnvironments: [] }) },
-}));
-vi.mock("@/features/ai/state/agentStates", () => ({
-  useAgentStatesStore: { getState: () => ({ entries: {} }) },
-}));
-vi.mock("@/features/ai/terminal/runner", () => ({ getTerminalEntryStatus: () => null }));
-vi.mock("@/features/ai/worktree/liveSessions", () => ({
-  folderHasLiveSession: () => mocks.live,
-}));
-vi.mock("@/shared/hooks/useFileExplorer", () => ({ selectRootFolder: mocks.openFolder }));
+vi.mock("@/shared/lib/rootFolder", () => ({ selectRootFolder: mocks.openFolder }));
 
-const { checkoutTakingOver, takeOverBranch } = await import("./branchWorktree");
+const { checkoutTakingOver, setLiveSessionCheck, takeOverBranch } =
+  await import("./branchWorktree");
+setLiveSessionCheck(() => mocks.live);
 
 describe("takeOverBranch", () => {
   beforeEach(() => {
