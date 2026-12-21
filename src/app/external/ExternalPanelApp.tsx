@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { emit } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useGlobalShortcuts } from "@/shared/hooks/useGlobalShortcuts";
-import { useGuardedShortcutActions, useNativeAppMenu } from "@/shared/hooks/useNativeAppMenu";
+import { useGuardedShortcutActions, useNativeAppMenu } from "@/app/useNativeAppMenu";
 import { useAppShortcutActions } from "@/app/useAppShortcutActions";
 import { WindowResizeHandles } from "@/shell/chrome/WindowResizeHandles";
 import { useLayoutStore } from "@/shared/layout";

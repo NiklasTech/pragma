@@ -19,7 +19,7 @@ import {
 import { ICON_SIZE, IconButton } from "@/shared/components/ui/icon-button";
 import { AGENT_STATE_LABELS } from "@/shared/components/ui/status-dot";
 import { selectRootFolder } from "@/shared/hooks/useFileExplorer";
-import { useCloseRepository } from "@/shared/hooks/useOpenRepositories";
+import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
 import { middleClickToClose } from "@/shared/lib/middleClick";
 import { formatShortcut, getIsMac, REPOSITORY_SELECT_SHORTCUTS } from "@/shared/lib/shortcuts";
 import { cn } from "@/shared/lib/utils";

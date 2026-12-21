@@ -8,7 +8,7 @@ import App from "./app/App";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import { ThemeProvider } from "./theme";
 import { Toaster } from "@/shared/components/ui/sonner";
-import { ExternalPanelApp } from "@/shell/external/ExternalPanelApp";
+import { ExternalPanelApp } from "@/app/external/ExternalPanelApp";
 import { getFloatingContext } from "@/shared/lib/windowScope";
 import { initRunConfigListeners } from "@/shared/stores/runConfig";
 import { initRunAutostart } from "@/shared/stores/runAutostart";

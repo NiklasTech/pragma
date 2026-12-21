@@ -10,7 +10,7 @@ import { useDiskStateStore } from "@/shared/stores/diskState";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
 import { getWindowScope, isWorkspaceWindow } from "@/shared/lib/windowScope";
 import { unlistenQuietly } from "@/shared/lib/unlisten";
-import { setScopedPeerProbe, storeChannel } from "./crossWindowSync";
+import { setScopedPeerProbe, storeChannel } from "@/shared/stores/sync/crossWindowSync";
 
 interface ExternalWindowReadyPayload {
   label: string;

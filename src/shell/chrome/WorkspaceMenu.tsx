@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { useFileExplorer } from "@/shared/hooks/useFileExplorer";
-import { useCloseRepository } from "@/shared/hooks/useOpenRepositories";
+import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
 import { useOpenFile } from "@/shared/hooks/useOpenFile";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
