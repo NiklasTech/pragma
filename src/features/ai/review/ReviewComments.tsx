@@ -47,9 +47,7 @@ export function ReviewComments({ sessionId }: { sessionId: string }) {
   return (
     <div className="border-t border-border-subtle pt-1">
       <div className="flex items-center gap-2 px-3 pt-2 pb-1">
-        <span className="flex-1 text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-          Comments ({comments.length})
-        </span>
+        <span className="section-label flex-1">Comments ({comments.length})</span>
         <Button
           size="xs"
           className="text-ui-xs"

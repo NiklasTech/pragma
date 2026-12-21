@@ -19,6 +19,7 @@ import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import { Switch } from "@/shared/components/ui/switch";
 import { PanelHeader } from "@/shared/components/PanelHeader";
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 import { cn } from "@/shared/lib/utils";
 import { useLayoutStore } from "@/shared/layout/store";
 import { useTerminalStore } from "@/shared/stores/terminal";
@@ -171,9 +172,11 @@ function SavedConfigRow({
             <ProcessActionButton icon={Play} title="Start" busy={false} onClick={onStart} />
           )}
           <ProcessActionButton icon={Terminal} title="Logs" busy={false} onClick={onOpenLogs} />
-          <ProcessActionButton icon={PencilSimple} title="Edit" busy={false} onClick={onEdit} />
-          <ProcessActionButton icon={Copy} title="Duplicate" busy={false} onClick={onDuplicate} />
-          <ProcessActionButton icon={Trash} title="Remove" busy={false} onClick={onRemove} />
+          <div className="flex items-center gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+            <ProcessActionButton icon={PencilSimple} title="Edit" busy={false} onClick={onEdit} />
+            <ProcessActionButton icon={Copy} title="Duplicate" busy={false} onClick={onDuplicate} />
+            <ProcessActionButton icon={Trash} title="Remove" busy={false} onClick={onRemove} />
+          </div>
         </div>
         <label className="flex items-center gap-1.5 text-ui-xs text-fg-muted">
           <Switch
@@ -333,22 +336,18 @@ export function ProcessManagerPanel() {
               />
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-                    Configurations
-                  </span>
-                  <div className="flex items-center gap-1">
+                {configs.length > 0 && (
+                  <SectionLabel title="Configurations" count={configs.length}>
                     {configs.filter((c) => c.kind !== "task").length > 1 && (
                       <StartAllButton disabled={!workspaceRoot} />
                     )}
-                    <span className="text-ui-xs text-fg-muted">{configs.length}</span>
-                  </div>
-                </div>
+                  </SectionLabel>
+                )}
                 {configs.length === 0 && detectedConfigs.length === 0 ? (
                   <PanelEmptyState
                     icon={Terminal}
                     title="No processes configured"
-                    description="Pick a detected one above, or add your own with the + button."
+                    description="Nothing was found in this project. Add your own with the + button."
                     className="py-4"
                   />
                 ) : (

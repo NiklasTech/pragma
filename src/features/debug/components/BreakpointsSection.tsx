@@ -7,7 +7,7 @@ import { useEditorStore } from "@/shared/stores/editor";
 import { useDebugStore } from "../store";
 import { useBreakpointEditorStore } from "../breakpointEditor";
 import { breakpointKind, type BreakpointSettings } from "../breakpointSettings";
-import { SectionLabel } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 
 async function openFileAtLine(file: string, line: number) {
   try {
@@ -69,7 +69,7 @@ export function BreakpointsSection({ breakpointCount }: { breakpointCount: numbe
                 >
                   <span
                     className={cn(
-                      "size-2 shrink-0 bg-[#e51400]",
+                      "size-2 shrink-0 bg-breakpoint",
                       kind === "logpoint" ? "rotate-45 rounded-2xs" : "rounded-full",
                     )}
                   />

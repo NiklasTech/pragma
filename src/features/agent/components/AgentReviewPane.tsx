@@ -137,11 +137,7 @@ export function AgentReviewPane() {
 
           <div className="flex flex-col pt-1">
             <AgentTodoList />
-            {steps.length > 0 && (
-              <div className="px-3 pt-2 pb-2 text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-                Steps
-              </div>
-            )}
+            {steps.length > 0 && <div className="section-label px-3 pt-2 pb-2">Steps</div>}
             {steps.map((step, index) => (
               <StepRow key={step.id} step={step} isLast={index === steps.length - 1} />
             ))}

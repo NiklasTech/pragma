@@ -6,7 +6,7 @@ import { useEditorStore } from "@/shared/stores/editor";
 import { useRunConfigStore } from "@/shared/stores/runConfig";
 import { loadLaunchConfigs, startLaunchConfig, type LaunchEntry } from "../launchConfigs";
 import { useDebugStore } from "../store";
-import { SectionLabel } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 
 /** The configurations of `.vscode/launch.json`, each with a start button or the reason it has none. */
 export function LaunchConfigsSection() {

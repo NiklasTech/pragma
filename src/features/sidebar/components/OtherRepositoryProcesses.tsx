@@ -1,6 +1,7 @@
 import { Circle, Stop, Terminal } from "@phosphor-icons/react";
 
 import { Button } from "@/shared/components/ui/button";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
 import type { RunProcess } from "@/shared/stores/runConfig";
 
@@ -20,12 +21,7 @@ export function OtherRepositoryProcesses({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between px-1">
-        <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-          Other repositories
-        </span>
-        <span className="text-ui-xs text-fg-muted">{processes.length}</span>
-      </div>
+      <SectionLabel title="Other repositories" count={processes.length} />
       <div className="space-y-0.5">
         {processes.map((process) => (
           <div

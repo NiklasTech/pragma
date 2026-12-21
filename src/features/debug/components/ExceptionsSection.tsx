@@ -1,6 +1,6 @@
 import { Switch } from "@/shared/components/ui/switch";
 import { useDebugExceptions, type ExceptionMode } from "../exceptionBreakpoints";
-import { SectionLabel } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 
 const CHOICES: { key: keyof ExceptionMode; label: string; missing: string }[] = [
   {

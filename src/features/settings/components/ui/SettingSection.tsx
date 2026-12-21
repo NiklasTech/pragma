@@ -33,7 +33,7 @@ const BADGE_VARIANTS = {
 const BODY = "flex flex-col divide-y divide-border-subtle";
 // A small mono label with a hairline running to the right, as in design D.
 const LABEL =
-  "flex min-h-7 items-center gap-2 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase after:h-px after:flex-1 after:bg-border-subtle after:content-['']";
+  "section-label flex min-h-7 items-center gap-2 after:h-px after:flex-1 after:bg-border-subtle after:content-['']";
 
 export function SettingSection({
   title,

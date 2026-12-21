@@ -41,7 +41,7 @@ export function AgentTodoList() {
 
   return (
     <div className="flex flex-col border-t border-border-subtle py-1.5">
-      <div className="flex items-center gap-1.5 px-3 pb-0.5 text-ui-2xs font-semibold tracking-wider text-fg-subtle uppercase">
+      <div className="section-label flex items-center gap-1.5 px-3 pb-0.5">
         <ListChecks size={12} className="shrink-0" />
         Todos
         <span className="ml-auto font-normal tracking-normal normal-case tabular-nums">

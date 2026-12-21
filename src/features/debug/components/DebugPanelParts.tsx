@@ -26,14 +26,3 @@ export function ToolbarButton({
     </Button>
   );
 }
-
-export function SectionLabel({ title, count }: { title: string; count?: number }) {
-  return (
-    <div className="flex items-center justify-between px-1">
-      <span className="text-ui-xs font-semibold uppercase tracking-wider text-fg-muted">
-        {title}
-      </span>
-      {count !== undefined && <span className="text-ui-xs text-fg-muted">{count}</span>}
-    </div>
-  );
-}

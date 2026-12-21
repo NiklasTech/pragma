@@ -4,7 +4,8 @@ import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
 import { useDebugStore } from "../store";
 import { navigateConsoleHistory, type ConsoleEntryKind } from "../debugConsole";
-import { SectionLabel, ToolbarButton } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
+import { ToolbarButton } from "./DebugPanelParts";
 
 const ENTRY_STYLES: Record<ConsoleEntryKind, string> = {
   input: "text-fg-muted",

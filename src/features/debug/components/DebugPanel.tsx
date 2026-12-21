@@ -5,7 +5,7 @@ import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import { PanelHeader } from "@/shared/components/PanelHeader";
 import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { useDebugStore } from "../store";
-import { SectionLabel } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 import { VariableNode } from "./VariableNode";
 import { AdapterSetupSection } from "./AdapterSetupSection";
 import { DebugToolbar } from "./DebugToolbar";

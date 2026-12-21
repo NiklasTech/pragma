@@ -40,9 +40,7 @@ export function ThreadGroupList({
               onToggle={() => onToggle(section.key)}
             />
           ) : (
-            <h3 className="px-2 pb-0.5 text-ui-2xs font-semibold tracking-wide text-fg-subtle uppercase">
-              {section.label}
-            </h3>
+            <h3 className="section-label px-2 pb-0.5">{section.label}</h3>
           )}
           {!isCollapsed && section.items.map(renderThread)}
         </section>

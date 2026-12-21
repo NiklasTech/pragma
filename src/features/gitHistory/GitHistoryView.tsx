@@ -162,9 +162,7 @@ export function GitHistoryView() {
       className="@container flex h-full min-w-0 flex-col bg-bg-root"
     >
       <header className="flex shrink-0 items-center gap-2 py-2 pr-2.5 pl-3.5">
-        <span className="font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
-          history
-        </span>
+        <span className="section-label">history</span>
         <span className="truncate font-mono text-ui-xs text-fg-muted">
           {getWorkspaceName(repoPath)}
         </span>
@@ -228,7 +226,7 @@ export function GitHistoryView() {
                 return (
                   <div
                     key={item.key}
-                    className="absolute top-0 left-0 flex w-full items-end px-2.5 pb-1.5 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase"
+                    className="section-label absolute top-0 left-0 flex w-full items-end px-2.5 pb-1.5"
                     style={style}
                   >
                     {row.label}

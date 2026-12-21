@@ -204,6 +204,9 @@
   --color-status-error: #e88f87;
   --color-status-info: #8fb3ef;
 
+  /* Breakpoints stay the same red in every theme, as in other editors */
+  --color-breakpoint: #e51400;
+
   --color-git-added: #86c98a;
   --color-git-modified: #e5b77f;
   --color-git-deleted: #e88f87;
@@ -765,4 +768,16 @@ html[data-colorblind-status] .cm-git-change-modified {
     var(--color-git-modified) 0 3px,
     transparent 3px 5px
   ) !important;
+}
+
+/* The small heading above a group of rows, in panels, menus and settings. */
+@layer components {
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-ui-2xs);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--color-fg-subtle);
+    text-transform: uppercase;
+  }
 }

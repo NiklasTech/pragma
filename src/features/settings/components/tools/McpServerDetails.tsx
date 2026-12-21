@@ -14,11 +14,7 @@ import type { McpRowState } from "./mcpRowState";
 const LOG_TAIL = 6;
 
 function Label({ children }: { children: string }) {
-  return (
-    <span className="font-mono text-ui-2xs tracking-[0.06em] text-fg-subtle uppercase">
-      {children}
-    </span>
-  );
+  return <span className="section-label">{children}</span>;
 }
 
 function time(iso: string): string {

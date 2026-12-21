@@ -3,7 +3,7 @@ import { cn } from "@/shared/lib/utils";
 import { useDebugExceptions } from "../exceptionBreakpoints";
 import { frameLocation } from "../frameLocation";
 import { useDebugStore } from "../store";
-import { SectionLabel } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 
 export function CallStackSection({ isRunning }: { isRunning: boolean }) {
   const frames = useDebugStore((state) => state.frames);

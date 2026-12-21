@@ -5,7 +5,7 @@ import { unlistenQuietly } from "@/shared/lib/unlisten";
 import { cn } from "@/shared/lib/utils";
 import { dapListAdapters, listenDapInstallProgress, type DapAdapterInfo } from "../client";
 import { installAdapter } from "../adapterSetup";
-import { SectionLabel } from "./DebugPanelParts";
+import { SectionLabel } from "@/shared/components/SectionLabel";
 
 export function AdapterSetupSection() {
   const [adapters, setAdapters] = useState<DapAdapterInfo[] | null>(null);
@@ -69,7 +69,7 @@ export function AdapterSetupSection() {
                 <span
                   className={cn(
                     "size-2 shrink-0 rounded-full",
-                    adapter.available ? "bg-status-success" : "bg-status-error",
+                    adapter.available ? "bg-status-success" : "bg-fg-subtle/50",
                   )}
                 />
                 <span

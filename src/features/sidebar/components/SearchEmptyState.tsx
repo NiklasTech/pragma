@@ -27,9 +27,7 @@ export function SearchIdle({ recent, onPick, findShortcut, goToShortcut }: IdleP
     <div className="flex flex-col gap-5 px-3 py-3">
       {recent.length > 0 && (
         <section className="flex flex-col gap-1">
-          <span className="px-1 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
-            recent
-          </span>
+          <span className="section-label px-1">recent</span>
           {recent.map((query) => (
             <Button
               key={query}
@@ -45,9 +43,7 @@ export function SearchIdle({ recent, onPick, findShortcut, goToShortcut }: IdleP
         </section>
       )}
       <section className="flex flex-col gap-1">
-        <span className="px-1 font-mono text-ui-2xs tracking-[0.08em] text-fg-subtle uppercase">
-          keys
-        </span>
+        <span className="section-label px-1">keys</span>
         <ul className="flex flex-col px-1">
           <KeyRow keys={findShortcut}>search from anywhere</KeyRow>
           <KeyRow keys="Aa">match upper and lower case</KeyRow>

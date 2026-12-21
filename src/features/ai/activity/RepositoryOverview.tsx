@@ -191,14 +191,7 @@ export function RepositoryOverview({ variant }: { variant: "compact" | "full" })
 
   return (
     <section aria-label="Repositories" className="flex w-full flex-col gap-0.5">
-      <h3
-        className={cn(
-          "px-2 pb-0.5 font-semibold tracking-wide text-fg-subtle uppercase",
-          variant === "full" ? "text-ui-xs" : "text-ui-2xs",
-        )}
-      >
-        Repositories
-      </h3>
+      <h3 className="section-label px-2 pb-0.5">Repositories</h3>
       <div className={variant === "full" ? "grid gap-2 sm:grid-cols-2" : "flex flex-col gap-0.5"}>
         {summaries.map((summary) => (
           <RepositoryEntry

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { PuzzlePiece } from "@phosphor-icons/react";
+import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { buildPanelSrcDoc } from "../panelHtml";
@@ -23,15 +24,12 @@ export function ExtensionSidebarPanel() {
 
   if (panels.length === 0 || !selected) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-ui-sm text-fg-muted">
-        <PuzzlePiece size={32} className="text-fg-subtle" />
-        <span>No extension panels registered.</span>
-        <span className="text-ui-xs text-fg-subtle">
-          Extensions can contribute panels via their manifest or the pragma.panels API.
-        </span>
-        <span className="text-ui-xs text-fg-subtle">
-          Extensions are experimental: the API may change in any release.
-        </span>
+      <div className="flex h-full flex-col">
+        <PanelEmptyState
+          icon={PuzzlePiece}
+          title="No extension panels"
+          description="Panels that your extensions add show up here. Extensions are experimental: their API may change in any release."
+        />
       </div>
     );
   }
