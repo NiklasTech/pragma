@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
-export type AIEditStatus = "composing" | "awaiting" | "proposed";
+type AIEditStatus = "composing" | "awaiting" | "proposed";
 
-export interface AIEditContext {
+interface AIEditContext {
   originalCode: string;
   filePath: string;
   fileTabId: string;

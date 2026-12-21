@@ -33,7 +33,7 @@ export function cliConversationInit(
   };
 }
 
-export function createConversationSession(
+function createConversationSession(
   rootPath: string,
   manifest: CLIManifest,
   options?: CreateCliSessionOptions,

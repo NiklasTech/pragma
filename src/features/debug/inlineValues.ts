@@ -1,7 +1,7 @@
 import type { DebugVariable } from "./client";
 
 /** How far above the paused line values are shown. */
-export const INLINE_VALUE_LINES = 30;
+const INLINE_VALUE_LINES = 30;
 const MAX_VALUE = 40;
 const MAX_PER_LINE = 4;
 

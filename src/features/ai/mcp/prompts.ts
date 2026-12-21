@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { isMcpServerAllowed } from "./selection";
 
-export interface McpPromptArgument {
+interface McpPromptArgument {
   name: string;
   description?: string;
   required: boolean;

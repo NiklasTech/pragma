@@ -13,7 +13,7 @@ interface FileReadResult {
   content: string;
 }
 
-export interface PeekLine {
+interface PeekLine {
   number: number;
   text: string;
 }
@@ -167,7 +167,7 @@ function showPeekOverlay(
   };
 }
 
-export async function openPeekDefinitionAtCursor(
+async function openPeekDefinitionAtCursor(
   view: EditorView,
   language: string,
   filePath: string,

@@ -17,7 +17,7 @@ import {
   type PaneRoot,
 } from "./operations";
 
-export const LAYOUT_PRESETS_STORAGE_KEY = "pragma.agents.layouts.v1";
+const LAYOUT_PRESETS_STORAGE_KEY = "pragma.agents.layouts.v1";
 
 interface SessionPane {
   type: "pane";
@@ -41,7 +41,7 @@ export interface CliPane extends SessionPane {
 }
 
 /** A page on the live server or a file preview; the path is relative to the repository. */
-export interface FilePane {
+interface FilePane {
   type: "pane";
   start: "live" | "preview";
   path: string;

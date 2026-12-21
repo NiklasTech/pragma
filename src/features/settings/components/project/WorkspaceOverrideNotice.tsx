@@ -18,7 +18,7 @@ const LABELS: Record<string, string> = {
   enabled: "language servers",
 };
 
-export function overriddenKeys(
+function overriddenKeys(
   settings: WorkspaceSettings | null,
   section: keyof WorkspaceSettings,
 ): string[] {

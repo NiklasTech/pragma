@@ -9,7 +9,7 @@ import { errorText } from "@/shared/lib/errorText";
 
 export type ServerStatus = "checking" | "installed" | "missing" | "error";
 
-export interface ProjectLanguage {
+interface ProjectLanguage {
   language: string;
   percentage: number;
 }

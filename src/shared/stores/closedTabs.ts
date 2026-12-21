@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { CursorPosition } from "./editor";
 
-export interface ClosedTab {
+interface ClosedTab {
   path: string;
   cursor: CursorPosition | null;
 }

@@ -21,7 +21,7 @@ const MAX_TOOLS = 20;
 const MAX_SCHEMA_CHARS = 16 * 1024;
 const ID_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
 const LANGUAGE_PATTERN = /^(\*|[a-z0-9+#-]{1,32})$/;
-export const TOOL_NAME_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
+const TOOL_NAME_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
 
 function requireId(record: Record<string, unknown>, key: string): string {
   const value = requireString(record, key);

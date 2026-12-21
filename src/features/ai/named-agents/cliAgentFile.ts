@@ -8,7 +8,7 @@ import type { ProjectAgentIssue, ProjectAgentParse } from "./projectFile";
 import type { Agent } from "./types";
 import { AGENT_BRIEF_MAX, AGENT_NAME_MAX } from "./validation";
 
-export const CLI_AGENT_ID_PREFIX = "cli:";
+const CLI_AGENT_ID_PREFIX = "cli:";
 
 export function cliAgentId(folderId: string, fileId: string): string {
   return `${CLI_AGENT_ID_PREFIX}${folderId}:${fileId}`;

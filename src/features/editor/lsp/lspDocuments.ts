@@ -26,12 +26,12 @@ export function getLspDocumentSentContent(filePath: string): string | undefined 
   return sentContent.get(filePath);
 }
 
-export interface LspPosition {
+interface LspPosition {
   line: number;
   character: number;
 }
 
-export interface LspChangeRange {
+interface LspChangeRange {
   start: LspPosition;
   end: LspPosition;
 }

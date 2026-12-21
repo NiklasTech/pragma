@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type InlineEditPhase =
+type InlineEditPhase =
   | { kind: "asking" }
   | { kind: "working" }
   | { kind: "result"; replacement: string; summary: string }

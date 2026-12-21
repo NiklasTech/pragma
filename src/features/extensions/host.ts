@@ -179,7 +179,7 @@ function unregisterExtensionContributions(extensionId: string): void {
   forgetExtensionTerminals(extensionId);
 }
 
-export function stopExtension(extensionId: string): void {
+function stopExtension(extensionId: string): void {
   const iframe = running.get(extensionId);
   if (iframe) {
     iframe.remove();
@@ -194,10 +194,7 @@ export function stopAllExtensions(): void {
   }
 }
 
-export async function startExtension(
-  workspaceRoot: string,
-  summary: ExtensionSummary,
-): Promise<void> {
+async function startExtension(workspaceRoot: string, summary: ExtensionSummary): Promise<void> {
   stopExtension(summary.id);
   const { setStatus } = useExtensionsStore.getState();
 

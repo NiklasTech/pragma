@@ -3,7 +3,7 @@ import { crossWindowSync } from "./sync/crossWindowSync";
 import { getWindowScope } from "@/shared/lib/windowScope";
 
 /// How an open file differs from disk: changed under unsaved edits, or deleted.
-export type DiskStatus = "changed" | "deleted";
+type DiskStatus = "changed" | "deleted";
 
 interface DiskStateState {
   statuses: Record<string, DiskStatus>;

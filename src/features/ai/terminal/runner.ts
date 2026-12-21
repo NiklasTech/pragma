@@ -54,7 +54,7 @@ interface TerminalEntry {
 }
 
 /** Starts the CLI with this account's config folder instead of its default one. */
-export interface TerminalAccount {
+interface TerminalAccount {
   providerId: string;
   configDir: string;
 }

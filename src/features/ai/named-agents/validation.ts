@@ -2,9 +2,9 @@ import type { Agent, AgentMemoryEntry } from "./types";
 
 export const AGENT_NAME_MAX = 40;
 export const AGENT_BRIEF_MAX = 4000;
-export const MEMORY_TEXT_MAX = 500;
-export const MEMORY_ENTRY_MAX = 50;
-export const MEMORY_TOTAL_MAX = 16000;
+const MEMORY_TEXT_MAX = 500;
+const MEMORY_ENTRY_MAX = 50;
+const MEMORY_TOTAL_MAX = 16000;
 
 const SECRET_MARKERS = ["sk-", "ghp_", "github_pat_", "xai-", "Bearer "];
 

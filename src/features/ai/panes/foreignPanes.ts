@@ -64,7 +64,7 @@ export function showInThisTab(sessionId: string, sessionRoot: string): boolean {
   return true;
 }
 
-export const ALL_AGENTS_TAB = "All agents";
+const ALL_AGENTS_TAB = "All agents";
 
 interface RunningSession {
   id: string;

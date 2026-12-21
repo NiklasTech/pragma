@@ -5,7 +5,7 @@ import { useLiveServersStore } from "@/features/live-server/store";
 
 import { useBrowserHistoryStore } from "./history";
 
-export interface SavedPage {
+interface SavedPage {
   url: string;
   /** The folder whose live server showed the page, so that server can be started again. */
   liveRoot: string | null;

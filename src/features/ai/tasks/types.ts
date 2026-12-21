@@ -2,7 +2,7 @@ export type TaskStatus = "todo" | "in_progress" | "in_review" | "done";
 
 export type TaskPriority = "low" | "medium" | "high";
 
-export type TaskFrequency = "daily" | "weekly";
+type TaskFrequency = "daily" | "weekly";
 
 /** Local time a task starts on its own while Pragma is open. */
 export interface TaskSchedule {

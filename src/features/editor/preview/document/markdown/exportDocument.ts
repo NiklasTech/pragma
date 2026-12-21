@@ -83,7 +83,7 @@ function titleOf(source: ExportSource): string {
   return heading || (source.path.split(/[\\/]/).pop() ?? "Document");
 }
 
-export async function exportHtml(source: ExportSource, print: boolean): Promise<string> {
+async function exportHtml(source: ExportSource, print: boolean): Promise<string> {
   const copy = await cleanCopy(source);
   await embedImages(copy, source);
   return pageHtml(titleOf(source), copy.innerHTML, GITHUB_LIGHT_CSS, print);

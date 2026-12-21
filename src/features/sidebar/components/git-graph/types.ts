@@ -14,7 +14,7 @@ export interface GitLogEntry {
 
 export type LoadStatus = "idle" | "initial" | "more" | "error";
 
-export type ConfirmDialogType =
+type ConfirmDialogType =
   | "checkout"
   | "cherry-pick"
   | "revert"

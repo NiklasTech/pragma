@@ -11,7 +11,7 @@ export type NotificationPermission =
 let lastBadgeCount: number | null = null;
 
 /// Each platform names its default notification sound differently.
-export function defaultNotificationSound(userAgent: string): string {
+function defaultNotificationSound(userAgent: string): string {
   if (/Mac/.test(userAgent)) return "NSUserNotificationDefaultSoundName";
   if (/Windows/.test(userAgent)) return "Default";
   return "message-new-instant";

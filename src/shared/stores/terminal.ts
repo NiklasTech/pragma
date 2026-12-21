@@ -5,7 +5,7 @@ import { crossWindowSync } from "./sync/crossWindowSync";
 import { createThrottledJSONStorage } from "./throttledStorage";
 import { getWindowScope, isWorkspaceWindow } from "@/shared/lib/windowScope";
 
-export type TerminalSessionType = "shell" | "docker-logs" | "docker-exec" | "run";
+type TerminalSessionType = "shell" | "docker-logs" | "docker-exec" | "run";
 
 export interface TerminalSession {
   id: string;

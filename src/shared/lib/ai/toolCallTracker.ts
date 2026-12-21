@@ -1,7 +1,7 @@
 import type { BackendToolCall, BackendToolDetails } from "./protocol";
 
 /** What a tool part keeps of a coding CLI's file changes and files. */
-export type ToolMetadata = {
+type ToolMetadata = {
   diffs?: { path: string; old_text: string | null; new_text: string }[];
   locations?: { path: string; line: number | null }[];
   terminals?: string[];

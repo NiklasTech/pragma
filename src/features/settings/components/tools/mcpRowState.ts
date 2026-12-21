@@ -2,7 +2,7 @@ import type { AgentState } from "@/shared/components/ui/status-dot";
 
 import type { McpServerStatus } from "../../hooks/useMcpServers";
 
-export type McpRowKind = "running" | "starting" | "sign-in" | "failed" | "stopped";
+type McpRowKind = "running" | "starting" | "sign-in" | "failed" | "stopped";
 
 export interface McpRowState {
   kind: McpRowKind;

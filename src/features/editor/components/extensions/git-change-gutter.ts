@@ -26,7 +26,7 @@ export interface GitChangeActions {
   stage: (selection: GitLineSelection) => void;
 }
 
-export type ChangeKind = "added" | "modified" | "deleted";
+type ChangeKind = "added" | "modified" | "deleted";
 
 interface GitChangeState {
   base: Text | null;

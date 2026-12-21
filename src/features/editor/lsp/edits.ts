@@ -4,7 +4,7 @@ import type { LspTextEdit } from "./client";
 
 export type { LspTextEdit };
 
-export function offsetFromLspPosition(text: string, line: number, character: number): number {
+function offsetFromLspPosition(text: string, line: number, character: number): number {
   let currentLine = 0;
   let lineStart = 0;
   while (currentLine < line) {

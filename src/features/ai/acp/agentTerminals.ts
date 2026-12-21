@@ -30,7 +30,7 @@ interface TerminalEvent {
   exitStatus: AgentTerminalExit | null;
 }
 
-export const ACP_TERMINAL_EVENT = "acp_terminal_output";
+const ACP_TERMINAL_EVENT = "acp_terminal_output";
 /** The end of the output the chat shows. */
 const TAIL_BYTES = 64 * 1024;
 

@@ -1,8 +1,8 @@
-export type ThemeMode = "dark" | "light" | "system";
+type ThemeMode = "dark" | "light" | "system";
 
 export type SupportedMode = "dark" | "light";
 
-export interface ThemeMetadata {
+interface ThemeMetadata {
   id: string;
   name: string;
   author?: string;
@@ -17,7 +17,7 @@ export interface ThemeAppearance {
   supportedModes: SupportedMode[];
 }
 
-export interface BackgroundTokens {
+interface BackgroundTokens {
   chrome?: string;
   root: string;
   surface: string;
@@ -28,26 +28,26 @@ export interface BackgroundTokens {
   overlay: string;
 }
 
-export interface ForegroundTokens {
+interface ForegroundTokens {
   default: string;
   muted: string;
   subtle: string;
   inverse: string;
 }
 
-export interface AccentTokens {
+interface AccentTokens {
   default: string;
   subtle: string;
   glow: string;
 }
 
-export interface BorderTokens {
+interface BorderTokens {
   default: string;
   subtle: string;
   focus: string;
 }
 
-export interface StatusTokens {
+interface StatusTokens {
   success: string;
   successBg: string;
   warning: string;
@@ -58,7 +58,7 @@ export interface StatusTokens {
   infoBg: string;
 }
 
-export interface GitTokens {
+interface GitTokens {
   added: string;
   addedBg: string;
   modified: string;
@@ -71,12 +71,12 @@ export interface GitTokens {
   conflict: string;
 }
 
-export interface ThreadTokens {
+interface ThreadTokens {
   default: string;
   active: string;
 }
 
-export interface ScrollbarTokens {
+interface ScrollbarTokens {
   track: string;
   thumb: string;
   thumbHover: string;
@@ -94,18 +94,18 @@ export interface ColorTokens {
   scrollbar: ScrollbarTokens;
 }
 
-export interface EditorGutterTokens {
+interface EditorGutterTokens {
   background: string;
   foreground: string;
   activeBackground: string;
 }
 
-export interface EditorLineTokens {
+interface EditorLineTokens {
   active: string;
   highlight: string;
 }
 
-export interface SyntaxTokens {
+interface SyntaxTokens {
   keyword: string;
   string: string;
   comment: string;
@@ -119,7 +119,7 @@ export interface SyntaxTokens {
   operator: string;
 }
 
-export interface EditorTokens {
+interface EditorTokens {
   background: string;
   foreground: string;
   selection: string;
@@ -129,7 +129,7 @@ export interface EditorTokens {
   syntax: SyntaxTokens;
 }
 
-export interface TerminalAnsiTokens {
+interface TerminalAnsiTokens {
   black: string;
   red: string;
   green: string;
@@ -140,7 +140,7 @@ export interface TerminalAnsiTokens {
   white: string;
 }
 
-export interface TerminalTokens {
+interface TerminalTokens {
   background: string;
   foreground: string;
   cursor: string;
@@ -150,7 +150,7 @@ export interface TerminalTokens {
   ansiBright: TerminalAnsiTokens;
 }
 
-export interface ShadowTokens {
+interface ShadowTokens {
   sm: string;
   md: string;
 }
@@ -183,7 +183,7 @@ export interface ThemePalette {
   info?: string;
 }
 
-export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
+type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 
 /** A theme as written on disk: a full theme, an `extends` override or a `palette`. */
 export interface ThemeFile {

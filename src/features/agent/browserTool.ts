@@ -2,7 +2,7 @@ import type { BackendToolDefinition } from "@/shared/lib/ai/protocol";
 
 import { AGENT_TOOL_NAMES } from "./tools";
 
-export const OPEN_BROWSER_TOOL_DEFINITION: BackendToolDefinition = {
+const OPEN_BROWSER_TOOL_DEFINITION: BackendToolDefinition = {
   type: "function",
   function: {
     name: AGENT_TOOL_NAMES.openBrowser,
@@ -21,7 +21,7 @@ export const OPEN_BROWSER_TOOL_DEFINITION: BackendToolDefinition = {
   },
 };
 
-export const BROWSER_SCREENSHOT_TOOL_DEFINITION: BackendToolDefinition = {
+const BROWSER_SCREENSHOT_TOOL_DEFINITION: BackendToolDefinition = {
   type: "function",
   function: {
     name: AGENT_TOOL_NAMES.browserScreenshot,
@@ -30,7 +30,7 @@ export const BROWSER_SCREENSHOT_TOOL_DEFINITION: BackendToolDefinition = {
   },
 };
 
-export const BROWSER_CONSOLE_TOOL_DEFINITION: BackendToolDefinition = {
+const BROWSER_CONSOLE_TOOL_DEFINITION: BackendToolDefinition = {
   type: "function",
   function: {
     name: AGENT_TOOL_NAMES.browserConsole,

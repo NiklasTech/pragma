@@ -1,7 +1,7 @@
 import type { VisibleFileNode } from "@/shared/stores/fileExplorer";
 
 /** At most this many files show while filtering; typing more narrows them down. */
-export const FILTER_LIMIT = 300;
+const FILTER_LIMIT = 300;
 
 interface Folder {
   folders: Map<string, Folder>;

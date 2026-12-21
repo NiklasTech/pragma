@@ -1,17 +1,17 @@
 import type { ChatSession } from "@/shared/stores/ai";
 import type { AgentSettings } from "@/shared/stores/settings";
 
-export const DEFAULT_MAX_SESSION_DEPTH = 3;
-export const DEFAULT_MAX_CHILD_SESSIONS = 4;
+const DEFAULT_MAX_SESSION_DEPTH = 3;
+const DEFAULT_MAX_CHILD_SESSIONS = 4;
 export const SESSION_DEPTH_BOUNDS = { min: 2, max: 3 } as const;
 export const CHILD_SESSIONS_BOUNDS = { min: 1, max: 8 } as const;
-export const MAX_CHILD_TITLE_LENGTH = 80;
+const MAX_CHILD_TITLE_LENGTH = 80;
 
 const LIMITS_HINT = "Change the limit in Settings > Agents > Child sessions.";
 
-export type ChildKind = "conversation" | "terminal";
+type ChildKind = "conversation" | "terminal";
 /** `parent` joins the parent's environment; `worktree` branches from the parent's worktree when it has one. */
-export type ChildEnvironment = "checkout" | "worktree" | "parent";
+type ChildEnvironment = "checkout" | "worktree" | "parent";
 /** The project setting for a child without an explicit environment. */
 export type ChildEnvironmentSetting = "parent" | "worktree";
 
@@ -20,7 +20,7 @@ export interface SpawnLimits {
   maxDepth: number;
 }
 
-export const DEFAULT_SPAWN_LIMITS: SpawnLimits = {
+const DEFAULT_SPAWN_LIMITS: SpawnLimits = {
   maxChildren: DEFAULT_MAX_CHILD_SESSIONS,
   maxDepth: DEFAULT_MAX_SESSION_DEPTH,
 };

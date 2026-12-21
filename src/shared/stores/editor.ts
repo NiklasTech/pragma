@@ -68,7 +68,7 @@ export interface PreviewTab {
 }
 
 /** The git history of the open repository, shown as a tab beside the files. */
-export interface HistoryTab {
+interface HistoryTab {
   id: typeof HISTORY_TAB_ID;
   kind: "history";
   path: string;
@@ -93,7 +93,7 @@ export interface DatabaseTab {
 
 export type EditorTab = FileTab | DiffTab | ReferencesTab | PreviewTab | HistoryTab | DatabaseTab;
 
-export interface TabState {
+interface TabState {
   tabId: string;
   cursor: CursorPosition;
   scrollTop: number;

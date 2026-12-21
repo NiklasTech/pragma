@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export interface BreakpointEditTarget {
+interface BreakpointEditTarget {
   file: string;
   line: number;
 }

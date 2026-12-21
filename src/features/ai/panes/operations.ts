@@ -32,7 +32,7 @@ export const MAX_PANES_TITLE = "8 panes is the maximum";
 
 let idCounter = 0;
 
-export function generatePaneId(prefix = "pane"): string {
+function generatePaneId(prefix = "pane"): string {
   idCounter += 1;
   return `${prefix}-${Date.now().toString(36)}-${idCounter.toString(36)}`;
 }

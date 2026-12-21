@@ -25,7 +25,7 @@ export interface DapEnsureResult {
   available: boolean;
 }
 
-export type DapInstallStage = "downloading" | "extracting" | "installing" | "done" | "error";
+type DapInstallStage = "downloading" | "extracting" | "installing" | "done" | "error";
 
 export interface DapInstallProgressEvent {
   adapterId: string;

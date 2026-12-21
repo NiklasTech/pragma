@@ -27,7 +27,7 @@ function target(line: PatchLine): { side: ReviewCommentSide; line: number } | nu
   return number === null ? null : { side, line: number };
 }
 
-export type HunkState = "open" | "kept" | "undone";
+type HunkState = "open" | "kept" | "undone";
 
 interface ReviewHunkCardProps {
   header: string;

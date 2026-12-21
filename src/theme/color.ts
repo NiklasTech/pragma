@@ -74,7 +74,7 @@ function channelLuminance(value: number): number {
 }
 
 /** WCAG relative luminance of an opaque color. */
-export function luminance(color: Rgba): number {
+function luminance(color: Rgba): number {
   return (
     0.2126 * channelLuminance(color.r) +
     0.7152 * channelLuminance(color.g) +

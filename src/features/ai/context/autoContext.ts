@@ -26,13 +26,13 @@ const MAX_TAB_EXCERPTS = 5;
 const GIT_DIFF_CHAR_CAP = 12000;
 const TERMINAL_CHAR_CAP = 4000;
 
-export interface ActiveFileContext {
+interface ActiveFileContext {
   path: string;
   content: string;
   selection: string | null;
 }
 
-export interface OpenTabContext {
+interface OpenTabContext {
   path: string;
   name: string;
   content: string;

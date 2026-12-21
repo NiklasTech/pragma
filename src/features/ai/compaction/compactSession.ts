@@ -16,7 +16,7 @@ import { errorText } from "@/shared/lib/errorText";
 
 export type CompactionMode = "manual" | "auto";
 
-export const AUTO_COMPACT_RATIO = 0.8;
+const AUTO_COMPACT_RATIO = 0.8;
 // Pruning tool outputs alone is enough when it brings the context below this fill.
 const PRUNED_ENOUGH_RATIO = 0.6;
 const TRANSCRIPT_BUDGET_RATIO = 0.5;

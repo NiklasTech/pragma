@@ -30,7 +30,7 @@ export const usePaneDragStore = create<PaneDragState>((set, get) => ({
 }));
 
 /// The pane leaf under the pointer and the drop zone of it, read from its card's `data-pane-leaf`.
-export function paneDropAt(
+function paneDropAt(
   clientX: number,
   clientY: number,
 ): { leafId: string; zone: PaneDropZone } | null {

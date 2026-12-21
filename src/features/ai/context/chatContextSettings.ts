@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 import { DEFAULT_CHAT_CONTEXT_SOURCES, type ChatContextSources } from "./autoContext";
 
-export const CHAT_CONTEXT_SETTINGS_KEY = "pragma.chat.context.sources";
+const CHAT_CONTEXT_SETTINGS_KEY = "pragma.chat.context.sources";
 
 interface ChatContextSettingsState extends ChatContextSources {
   setSource: (source: keyof ChatContextSources, enabled: boolean) => void;

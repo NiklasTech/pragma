@@ -1,6 +1,6 @@
 import { MAX_VISIBLE_LANES, railWidth } from "../GraphRail";
 
-export const RAIL_RESERVED_PX = railWidth(MAX_VISIBLE_LANES);
+const RAIL_RESERVED_PX = railWidth(MAX_VISIBLE_LANES);
 
 export const PAGE_SIZE = 30;
 export const ROW_HEIGHT = 32;

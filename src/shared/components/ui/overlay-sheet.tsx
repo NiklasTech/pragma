@@ -10,9 +10,6 @@ function OverlaySheet(props: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="overlay-sheet" {...props} />;
 }
 
-const OverlaySheetTrigger = DialogPrimitive.Trigger;
-const OverlaySheetClose = DialogPrimitive.Close;
-
 const FLOATING =
   "inset-x-0 mx-auto w-full max-w-[calc(100%-2rem)] data-starting-style:translate-y-2 data-starting-style:scale-[0.98] data-ending-style:translate-y-1 data-ending-style:scale-[0.98]";
 
@@ -77,23 +74,10 @@ function OverlaySheetTitle({ className, ...props }: DialogPrimitive.Title.Props)
   );
 }
 
-function OverlaySheetDescription({ className, ...props }: DialogPrimitive.Description.Props) {
-  return (
-    <DialogPrimitive.Description
-      data-slot="overlay-sheet-description"
-      className={cn("text-ui-sm text-fg-muted", className)}
-      {...props}
-    />
-  );
-}
-
 export {
   OverlaySheet,
-  OverlaySheetClose,
   OverlaySheetContent,
-  OverlaySheetDescription,
   OverlaySheetHeader,
   OverlaySheetTitle,
-  OverlaySheetTrigger,
   overlaySheetVariants,
 };

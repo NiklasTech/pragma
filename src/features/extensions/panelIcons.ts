@@ -13,7 +13,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 
-export const PANEL_ICONS: Record<string, Icon> = {
+const PANEL_ICONS: Record<string, Icon> = {
   "calendar-blank": CalendarBlank,
   "chart-line": ChartLine,
   "git-branch": GitBranch,
@@ -27,7 +27,7 @@ export const PANEL_ICONS: Record<string, Icon> = {
   terminal: Terminal,
 };
 
-export const DEFAULT_PANEL_ICON: Icon = PuzzlePiece;
+const DEFAULT_PANEL_ICON: Icon = PuzzlePiece;
 
 export function getPanelIcon(name: string | undefined): Icon {
   if (!name) return DEFAULT_PANEL_ICON;

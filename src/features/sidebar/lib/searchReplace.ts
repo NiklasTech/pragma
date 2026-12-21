@@ -39,7 +39,7 @@ export interface SearchResultGroup {
   matches: SearchResult[];
 }
 
-export interface ReplaceMatchLocation extends ReplaceOneTarget {
+interface ReplaceMatchLocation extends ReplaceOneTarget {
   path: string;
 }
 
@@ -169,7 +169,7 @@ export function replaceOneMatchInContent(
 
 // Paths from the explorer and the Rust search may differ in casing or
 // separator style, so comparisons are normalized case-insensitively.
-export function normalizePathForCompare(path: string): string {
+function normalizePathForCompare(path: string): string {
   return path.replace(/\\/g, "/").toLowerCase();
 }
 

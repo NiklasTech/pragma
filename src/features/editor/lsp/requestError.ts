@@ -18,7 +18,7 @@ const LANGUAGE_NAMES: Record<string, string> = {
 };
 
 /** True when the request failed because no server runs for the file's project. */
-export function isServerNotRunning(error: unknown): boolean {
+function isServerNotRunning(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return NOT_RUNNING.test(message);
 }

@@ -56,9 +56,9 @@ import {
   type DebugSessionView,
 } from "./debugSessions";
 
-export type DebugSessionStatus = "inactive" | "starting" | "running" | "error";
+type DebugSessionStatus = "inactive" | "starting" | "running" | "error";
 
-export interface WatchEntry {
+interface WatchEntry {
   id: string;
   expression: string;
   value?: string;

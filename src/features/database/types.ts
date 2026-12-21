@@ -1,4 +1,4 @@
-export interface SqliteTarget {
+interface SqliteTarget {
   engine: "sqlite";
   path: string;
   readOnly: boolean;

@@ -4,7 +4,7 @@ import type { Filter, SortBy } from "./types";
 
 export const PAGE_SIZE = 200;
 
-export type TableSection = "data" | "structure" | "ddl";
+type TableSection = "data" | "structure" | "ddl";
 
 /** What a table tab shows; kept outside the tab so switching tabs loses nothing. */
 export interface TableViewState {

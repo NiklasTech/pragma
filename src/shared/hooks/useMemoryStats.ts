@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import * as log from "@tauri-apps/plugin-log";
 
-export interface MemoryStats {
+interface MemoryStats {
   residentSetSizeBytes: number;
 }
 

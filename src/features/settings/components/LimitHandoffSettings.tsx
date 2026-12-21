@@ -21,7 +21,7 @@ const LIMIT_OPTIONS: Array<{ value: AgentLimitHandoff; label: string }> = [
   { value: "off", label: "Do nothing" },
 ];
 
-export const LIMIT_THRESHOLD_BOUNDS = { min: 50, max: 99 };
+const LIMIT_THRESHOLD_BOUNDS = { min: 50, max: 99 };
 
 function isLimitHandoff(value: unknown): value is AgentLimitHandoff {
   return LIMIT_OPTIONS.some((option) => option.value === value);

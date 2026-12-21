@@ -23,7 +23,7 @@ const COMMANDS: Record<CatalogKind, string> = {
 };
 
 /// The MCP server selection of the active chat session.
-export function useActiveMcpSelection(): string[] | null {
+function useActiveMcpSelection(): string[] | null {
   const session = useActiveSessionMeta();
   const agent = useNamedAgentsStore((state) =>
     session?.agentId ? state.agents.find((item) => item.id === session.agentId) : undefined,

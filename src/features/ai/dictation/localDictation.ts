@@ -4,7 +4,7 @@ import { arrayBufferToBase64, floatToPcm16, pcm16ToWav } from "./wav";
 export const LIVE_INTERVAL_MS = 700;
 const MIN_NEW_SAMPLES = DICTATION_SAMPLE_RATE / 2;
 
-export type Transcribe = (wavBase64: string) => Promise<string>;
+type Transcribe = (wavBase64: string) => Promise<string>;
 
 export interface LocalDictationOptions {
   capture: PcmCapture;

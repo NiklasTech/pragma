@@ -13,7 +13,7 @@ export interface SqlConsole {
   sql: string;
 }
 
-export interface QueryRecord {
+interface QueryRecord {
   connectionId: string;
   sql: string;
   /** When it ran, in milliseconds. */

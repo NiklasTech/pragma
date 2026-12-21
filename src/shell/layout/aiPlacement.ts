@@ -10,7 +10,7 @@ import {
 
 export const defaultAIPlacement: AIPlacement = "right";
 
-export const aiPlacementOptions: Array<{ value: AIPlacement; label: string }> = [
+const aiPlacementOptions: Array<{ value: AIPlacement; label: string }> = [
   { value: "right", label: "Right" },
   { value: "left", label: "Left" },
   { value: "bottom", label: "Bottom" },
@@ -67,7 +67,7 @@ export function removeMountedAIPanel(
   };
 }
 
-export function hideAIPanel(state: AIPlacementState): AIPlacementResult {
+function hideAIPanel(state: AIPlacementState): AIPlacementResult {
   return {
     ai: { ...state.ai, mode: "hidden" },
     ...removeMountedAIPanel(state),

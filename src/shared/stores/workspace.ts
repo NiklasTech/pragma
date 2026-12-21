@@ -5,12 +5,12 @@ import { useRunConfigStore } from "./runConfig";
 import { useLayoutStore } from "@/shell/layout/store";
 import type { FloatingNode, LayoutNode, SidebarTab } from "@/shell/layout";
 
-export interface WorkspaceCursorPosition {
+interface WorkspaceCursorPosition {
   line: number;
   column: number;
 }
 
-export interface WorkspaceFileTab {
+interface WorkspaceFileTab {
   kind: "file";
   id: string;
   path: string;
@@ -18,7 +18,7 @@ export interface WorkspaceFileTab {
   language?: string;
 }
 
-export interface WorkspaceDiffTab {
+interface WorkspaceDiffTab {
   kind: "diff";
   id: string;
   path: string;
@@ -26,9 +26,9 @@ export interface WorkspaceDiffTab {
   staged: boolean;
 }
 
-export type WorkspaceTab = WorkspaceFileTab | WorkspaceDiffTab;
+type WorkspaceTab = WorkspaceFileTab | WorkspaceDiffTab;
 
-export interface WorkspaceLayout {
+interface WorkspaceLayout {
   sidebarOpen: boolean;
   sidebarWidth: number;
   sidebarTab: string;
@@ -39,7 +39,7 @@ export interface WorkspaceLayout {
   floating: FloatingNode[];
 }
 
-export interface WorkspaceData {
+interface WorkspaceData {
   tabs: WorkspaceTab[];
   activeTabId: string | null;
   cursorPositions: Record<string, WorkspaceCursorPosition>;

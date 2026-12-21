@@ -97,7 +97,7 @@ function scalePx(value: string, scale: number): string {
   return `${Math.round(Number(match[1]) * scale * 100) / 100}px`;
 }
 
-export function uiFontStack(settings: UiMetricsSettings): string {
+function uiFontStack(settings: UiMetricsSettings): string {
   const family = (settings.uiFontId || settings.uiFontFamily).replace(/["\\;{}]/g, "").trim();
   return family ? `"${family}", ${UI_FONT_FALLBACK}` : UI_FONT_FALLBACK;
 }

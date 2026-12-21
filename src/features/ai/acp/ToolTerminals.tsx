@@ -26,7 +26,7 @@ function useAgentTerminals(terminalIds: string[]): (AgentTerminal | null | undef
   return useAgentTerminalsStore(useShallow((state) => terminalIds.map((id) => state.byId[id])));
 }
 
-export function AgentTerminalView({
+function AgentTerminalView({
   terminalId,
   terminal,
   preview,

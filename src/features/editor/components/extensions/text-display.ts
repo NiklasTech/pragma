@@ -6,9 +6,9 @@ import {
   scrollPastEnd,
 } from "@codemirror/view";
 
-export const EDITOR_FONT_WEIGHT_DEFAULT = 400;
-export const EDITOR_LETTER_SPACING_DEFAULT = 0;
-export const EDITOR_PADDING_DEFAULT = 8;
+const EDITOR_FONT_WEIGHT_DEFAULT = 400;
+const EDITOR_LETTER_SPACING_DEFAULT = 0;
+const EDITOR_PADDING_DEFAULT = 8;
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;

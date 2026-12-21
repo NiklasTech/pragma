@@ -2,7 +2,7 @@ import { currentWindows } from "./summary";
 import type { SubscriptionUsage, UsageWindow } from "./types";
 
 /** The default share of a usage window from which panes show how close their account is. */
-export const NEAR_LIMIT_PERCENT = 90;
+const NEAR_LIMIT_PERCENT = 90;
 
 const SHORT_WINDOW_NAMES: Record<string, string> = {
   five_hour: "5h",

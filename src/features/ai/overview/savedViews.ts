@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 import type { OverviewFilter, OverviewGroup } from "./overviewModel";
 
-export interface SavedOverviewView {
+interface SavedOverviewView {
   id: string;
   name: string;
   filter: OverviewFilter;

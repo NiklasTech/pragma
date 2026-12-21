@@ -33,7 +33,7 @@ export function takeTerminalScrollback(sessionId: string): string | null {
   return useSettingsStore.getState().terminal.restoreScrollback ? text : null;
 }
 
-export function saveTerminalScrollback(): void {
+function saveTerminalScrollback(): void {
   if (!isWorkspaceWindow()) return;
   try {
     if (!useSettingsStore.getState().terminal.restoreScrollback) {

@@ -30,12 +30,7 @@ export const useRenameDialogStore = create<RenameDialogState>()((set) => ({
   closeDialog: () => set({ request: null }),
 }));
 
-export function requestRenameAt(
-  view: EditorView,
-  language: string,
-  filePath: string,
-  pos: number,
-): void {
+function requestRenameAt(view: EditorView, language: string, filePath: string, pos: number): void {
   const word = view.state.wordAt(pos);
   if (!word) {
     toast.info("Place the cursor on a symbol to rename it");

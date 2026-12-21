@@ -1,4 +1,4 @@
-export type FontSource = "builtin" | "download" | "local";
+type FontSource = "builtin" | "download" | "local";
 
 export interface FontFileEntry {
   weight: number;

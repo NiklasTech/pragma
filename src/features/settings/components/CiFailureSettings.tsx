@@ -21,7 +21,7 @@ const CI_FAILURE_OPTIONS: Array<{ value: AgentCiFailure; label: string }> = [
   { value: "off", label: "Do nothing" },
 ];
 
-export const CI_FIX_TRIES_BOUNDS = { min: 1, max: 10 };
+const CI_FIX_TRIES_BOUNDS = { min: 1, max: 10 };
 
 function isCiFailure(value: unknown): value is AgentCiFailure {
   return CI_FAILURE_OPTIONS.some((option) => option.value === value);

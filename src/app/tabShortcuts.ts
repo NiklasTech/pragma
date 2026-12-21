@@ -20,7 +20,7 @@ export function tabSelectActions(): ShortcutActions {
 }
 
 /// Switches to the repository at this position in the bar; false when there is none.
-export function selectRepositoryAt(index: number): boolean {
+function selectRepositoryAt(index: number): boolean {
   const { paths, activePath } = useOpenRepositoriesStore.getState();
   const path = paths[index];
   if (!path) return false;

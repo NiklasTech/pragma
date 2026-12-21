@@ -15,7 +15,7 @@ export function editKind(originalContent: string, content: string): ReviewFileKi
   return "modified";
 }
 
-export function relativePath(absolutePath: string, cwd: string): string {
+function relativePath(absolutePath: string, cwd: string): string {
   const root = cwd.replace(/\\/g, "/").replace(/\/+$/, "");
   const normalized = absolutePath.replace(/\\/g, "/");
   if (!root) return normalized;

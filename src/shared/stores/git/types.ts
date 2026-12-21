@@ -11,7 +11,7 @@ export interface GitStatusEntry {
   original_path: string | null;
 }
 
-export interface GitRepoInfo {
+interface GitRepoInfo {
   repo_root: string;
   branch: string;
   upstream: string | null;
@@ -118,7 +118,7 @@ export interface GitBlameLine {
   content: string;
 }
 
-export interface GitGraphNode {
+interface GitGraphNode {
   id: string;
   message: string;
   author: string;
@@ -126,12 +126,12 @@ export interface GitGraphNode {
   is_head: boolean;
 }
 
-export interface GitGraphEdge {
+interface GitGraphEdge {
   from: string;
   to: string;
 }
 
-export interface GitGraphBranch {
+interface GitGraphBranch {
   name: string;
   color: string;
   tip_id: string;
@@ -156,7 +156,7 @@ export interface GitRemoteBranch {
   remote: string;
 }
 
-export interface GitProgress {
+interface GitProgress {
   operation: string;
   stage: string;
   received_objects: number;
@@ -164,8 +164,6 @@ export interface GitProgress {
   indexed_objects: number;
   received_bytes: number;
 }
-
-export type CheckState = "checked" | "indeterminate" | "unchecked";
 
 export type GitLineAction = "stage" | "unstage" | "discard";
 
@@ -281,6 +279,6 @@ export interface GitActions {
   focusConflicts: () => Promise<string[]>;
 }
 
-export type GitStore = GitState & GitActions;
+type GitStore = GitState & GitActions;
 
 export type GitSlice<T> = StateCreator<GitStore, [], [], T>;

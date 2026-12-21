@@ -16,7 +16,7 @@ export const MAX_PARALLEL_TASKS = 4;
 /** Background runs never share the checkout, so only these two modes apply. */
 export type ParallelTaskEnvironment = "isolated" | "shared";
 
-export function isTaskRunningInBackground(task: Pick<Task, "sessionId">): boolean {
+function isTaskRunningInBackground(task: Pick<Task, "sessionId">): boolean {
   return task.sessionId !== undefined && isRunLive(getChildRun(task.sessionId));
 }
 

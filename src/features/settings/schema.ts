@@ -22,7 +22,7 @@ export type SettingKey =
   | Exclude<keyof SettingsState, Nested>;
 
 /** Global settings apply everywhere; project settings can be overridden in .pragma/settings.json. */
-export type SettingScope = "global" | "project";
+type SettingScope = "global" | "project";
 
 export interface SettingDefinition {
   id: string;

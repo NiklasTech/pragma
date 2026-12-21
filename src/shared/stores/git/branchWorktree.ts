@@ -15,7 +15,7 @@ export function branchWorktree(branches: GitBranch[], branchName: string): strin
 }
 
 /** Mirrors `BranchRelease` in `src-tauri/src/modules/git/operations/branch_release.rs`. */
-export type BranchRelease =
+type BranchRelease =
   | { outcome: "free" }
   | { outcome: "detached"; worktreePath: string }
   | { outcome: "dirty"; worktreePath: string };

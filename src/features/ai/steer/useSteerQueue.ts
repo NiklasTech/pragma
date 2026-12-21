@@ -4,7 +4,7 @@ import { useAgentStore } from "@/features/agent/store";
 
 import { decideRemove, decideStopIntent, decideSubmit, shouldFlush } from "./queue";
 
-export interface EnqueueResult {
+interface EnqueueResult {
   accepted: boolean;
   restore: string | null;
 }
@@ -30,11 +30,11 @@ type ConversationStop = () => void;
 
 let activeConversationStop: ConversationStop | null = null;
 
-export function registerConversationStop(stop: ConversationStop | null): void {
+function registerConversationStop(stop: ConversationStop | null): void {
   activeConversationStop = stop;
 }
 
-export function getConversationStop(): ConversationStop | null {
+function getConversationStop(): ConversationStop | null {
   return activeConversationStop;
 }
 

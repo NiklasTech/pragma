@@ -1,6 +1,6 @@
 export type LaneColor = string;
 
-export const LANE_COLORS: LaneColor[] = [
+const LANE_COLORS: LaneColor[] = [
   "#4ea8ff",
   "#34d3c4",
   "#b48cff",

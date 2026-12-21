@@ -8,7 +8,7 @@ import { useAIStore } from "@/shared/stores/ai";
 import { resumeSessionId } from "./sessionInfo";
 import { useAcpSignInStore } from "./signIn";
 
-export interface AcpConfigValue {
+interface AcpConfigValue {
   value: string;
   name: string;
   description: string | null;
@@ -50,7 +50,7 @@ interface PreferenceState {
 }
 
 /// Last values picked per CLI, reapplied when a new session of that CLI starts.
-export const useAcpPreferenceStore = create<PreferenceState>()(
+const useAcpPreferenceStore = create<PreferenceState>()(
   persist(
     (set) => ({
       preferred: {},

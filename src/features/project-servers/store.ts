@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { useRunConfigStore, type RunConfig, type RunProcess } from "@/shared/stores/runConfig";
+import type { RunConfig, RunProcess } from "@/shared/stores/runConfig";
 
 /** The page or folder the code view's preview offers to start servers for. */
 export interface ServerTarget {
@@ -50,12 +50,4 @@ export function processesOf(
     );
     return own.length > 0 ? [own[own.length - 1]] : [];
   });
-}
-
-/** Whether a server of the last choice for this folder runs already. */
-export function runsFor(folder: string, rootPath: string): boolean {
-  const configs = useProjectServers.getState().choices[folder] ?? [];
-  return processesOf(useRunConfigStore.getState().processes, configs, rootPath).some(
-    (process) => process.status === "running",
-  );
 }

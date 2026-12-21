@@ -27,7 +27,7 @@ export interface CellPosition {
   column: number;
 }
 
-export interface GridColumn {
+interface GridColumn {
   name: string;
   /** Shown after the name, for example "INTEGER". */
   type?: string;

@@ -13,7 +13,7 @@ export interface GhChecksSummary {
   pending: number;
 }
 
-export type GhPullRequestState = "OPEN" | "CLOSED" | "MERGED";
+type GhPullRequestState = "OPEN" | "CLOSED" | "MERGED";
 
 export interface GhPullRequest {
   number: number;

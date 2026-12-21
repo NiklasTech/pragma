@@ -1,7 +1,7 @@
 import { create, type StateCreator } from "zustand";
 import type { ExtensionSummary } from "./types";
 
-export type ExtensionStatus = "running" | "error" | "disabled";
+type ExtensionStatus = "running" | "error" | "disabled";
 
 export interface ExtensionRuntimeState {
   status: ExtensionStatus;
