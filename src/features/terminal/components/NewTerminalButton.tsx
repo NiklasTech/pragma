@@ -26,10 +26,10 @@ export function NewTerminalButton({ onCreate }: { onCreate: (rootPath: string | 
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="New Session"
+        aria-label="New session"
         onClick={() => onCreate(activeRoot)}
         className="text-fg-muted"
-        title="New Session"
+        title="New session"
       >
         <Plus size={13} weight="bold" />
       </Button>
@@ -43,8 +43,8 @@ export function NewTerminalButton({ onCreate }: { onCreate: (rootPath: string | 
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="New Session"
-            title="New Session"
+            aria-label="New session"
+            title="New session"
             type="button"
             className="text-fg-muted"
           >

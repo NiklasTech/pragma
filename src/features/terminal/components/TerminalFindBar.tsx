@@ -111,7 +111,7 @@ export function TerminalFindBar({ search, focusRequest, onClose }: TerminalFindB
         size="icon-sm"
         aria-pressed={caseSensitive}
         onClick={() => setCaseSensitive((value) => !value)}
-        title="Match Case"
+        title="Match case"
       >
         <TextAa size={13} />
       </Button>
@@ -120,7 +120,7 @@ export function TerminalFindBar({ search, focusRequest, onClose }: TerminalFindB
         size="icon-sm"
         aria-pressed={regex}
         onClick={() => setRegex((value) => !value)}
-        title="Use Regular Expression"
+        title="Use regular expression"
         className="font-mono text-ui-xs"
       >
         .*
@@ -129,11 +129,11 @@ export function TerminalFindBar({ search, focusRequest, onClose }: TerminalFindB
         variant="ghost"
         size="icon-sm"
         onClick={() => find("previous")}
-        title="Previous Match"
+        title="Previous match"
       >
         <ArrowUp size={13} />
       </Button>
-      <Button variant="ghost" size="icon-sm" onClick={() => find("next")} title="Next Match">
+      <Button variant="ghost" size="icon-sm" onClick={() => find("next")} title="Next match">
         <ArrowDown size={13} />
       </Button>
       <Button variant="ghost" size="icon-sm" onClick={onClose} title="Close">

@@ -46,7 +46,7 @@ export function ProviderFields({
   return (
     <>
       <SettingRow
-        label="Default Provider"
+        label="Default provider"
         description="AI provider used for chat and inline completion"
         control={
           <Select value={provider} onValueChange={(v) => onProviderChange(v as AIProvider)}>

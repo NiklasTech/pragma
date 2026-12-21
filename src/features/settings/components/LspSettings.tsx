@@ -105,7 +105,7 @@ export function LspSettings() {
     <div className="flex flex-col gap-2">
       <WorkspaceOverrideNotice section="lsp" />
       <SettingSection
-        title="Language Servers"
+        title="Language servers"
         action={
           <Button size="xs" variant="outline" onClick={checkAll} className="gap-1">
             <ArrowClockwise size={12} />

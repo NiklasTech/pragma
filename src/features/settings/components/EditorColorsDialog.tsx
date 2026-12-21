@@ -62,7 +62,7 @@ export function EditorColorsDialog({ open, onOpenChange }: EditorColorsDialogPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[80vh] max-w-md flex-col gap-2 overflow-hidden p-0">
         <DialogHeader className="flex shrink-0 flex-row items-center justify-between gap-2 px-4 pt-4 pr-10">
-          <DialogTitle className="text-ui-base">Editor Colors</DialogTitle>
+          <DialogTitle className="text-ui-base">Editor colors</DialogTitle>
           <Button
             variant="outline"
             size="xs"
@@ -71,7 +71,7 @@ export function EditorColorsDialog({ open, onOpenChange }: EditorColorsDialogPro
             onClick={() => setEditorSettings({ colorOverrides: {} })}
           >
             <ArrowCounterClockwise size={12} />
-            Reset All
+            Reset all
           </Button>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto px-4 pb-2">

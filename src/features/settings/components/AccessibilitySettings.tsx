@@ -16,7 +16,7 @@ import { SettingRow } from "./ui/SettingRow";
 import { SettingSection } from "./ui/SettingSection";
 
 const REDUCE_MOTION_LABELS: Record<ReduceMotionSetting, string> = {
-  system: "Follow System",
+  system: "Follow system",
   on: "On",
   off: "Off",
 };
@@ -31,7 +31,7 @@ export function AccessibilitySettings() {
   return (
     <SettingSection title="Accessibility">
       <SettingRow
-        label="Reduce Motion"
+        label="Reduce motion"
         description="Removes transitions and animations of panels, dialogs and lists."
         control={
           <Select
@@ -54,7 +54,7 @@ export function AccessibilitySettings() {
         }
       />
       <SettingRow
-        label="Always Show Focus Outlines"
+        label="Always show focus outlines"
         description="Keeps a thick outline on the focused control, also after mouse clicks."
         control={
           <Switch
@@ -64,7 +64,7 @@ export function AccessibilitySettings() {
         }
       />
       <SettingRow
-        label="Color Blind Friendly Status Colors"
+        label="Color blind friendly status colors"
         description="Git, diff and status colors that stay apart with red-green color vision deficiency. Status letters and markers stay in place."
         control={
           <Switch

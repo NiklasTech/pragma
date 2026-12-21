@@ -27,7 +27,7 @@ export function FontManagerDialog({ open, onOpenChange }: FontManagerDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[80vh] max-w-lg flex-col gap-4 overflow-hidden p-0">
         <DialogHeader className="shrink-0 px-4 pt-4">
-          <DialogTitle className="text-ui-base">Font Manager</DialogTitle>
+          <DialogTitle className="text-ui-base">Font manager</DialogTitle>
         </DialogHeader>
 
         <Tabs

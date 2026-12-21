@@ -28,7 +28,7 @@ export function ProjectRulesSettings() {
       : "Create PRAGMA.md";
 
   return (
-    <SettingSection title="Project Rules">
+    <SettingSection title="Project rules">
       <SettingRow
         label="Use PRAGMA.md"
         description="Send the project rules file with every chat and agent message"

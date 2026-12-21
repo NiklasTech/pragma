@@ -146,7 +146,7 @@ export function Terminal({ panelId }: TerminalProps) {
               className="gap-2"
             >
               <Plus size={14} />
-              New Session
+              New session
             </Button>
           </PanelEmptyState>
         ) : (

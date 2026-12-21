@@ -69,7 +69,7 @@ export function AppMenu() {
     if (entry.kind === "recent") {
       return (
         <DropdownMenuSub key="recent">
-          <DropdownMenuSubTrigger>Open Recent</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>Open recent</DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="max-w-[320px] min-w-[200px]">
             {recentFolders.length === 0 ? (
               <DropdownMenuItem disabled>No recent folders</DropdownMenuItem>

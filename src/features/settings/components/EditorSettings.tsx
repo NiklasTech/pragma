@@ -1,6 +1,7 @@
 "use client";
 
 import { useShallow } from "zustand/react/shallow";
+import { Badge } from "@/shared/components/ui/badge";
 import { Input } from "@/shared/components/ui/input";
 import { Switch } from "@/shared/components/ui/switch";
 import {
@@ -19,8 +20,8 @@ import { SettingRow } from "./ui/SettingRow";
 
 const AUTO_SAVE_LABELS: Record<AutoSave, string> = {
   off: "Off",
-  onFocusChange: "On Focus Change",
-  afterDelay: "After Delay",
+  onFocusChange: "On focus change",
+  afterDelay: "After delay",
 };
 
 export function EditorSettings() {
@@ -33,7 +34,7 @@ export function EditorSettings() {
       <WorkspaceOverrideNotice section="editor" />
       <SettingSection title="Text">
         <SettingRow
-          label="Font Size"
+          label="Font size"
           description="Editor font size in pixels"
           control={
             <Input
@@ -47,7 +48,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Font Family"
+          label="Font family"
           description="Monospace font for the editor"
           control={
             <FontSelect
@@ -57,7 +58,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Tab Size"
+          label="Tab size"
           description="Number of spaces per tab"
           control={
             <Input
@@ -71,7 +72,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Insert Spaces"
+          label="Insert spaces"
           description="Use spaces instead of tabs"
           control={
             <Switch
@@ -81,7 +82,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Word Wrap"
+          label="Word wrap"
           description="Wrap long lines to fit the viewport"
           control={
             <Switch
@@ -96,13 +97,11 @@ export function EditorSettings() {
 
       <SettingSection title="Behavior">
         <SettingRow
-          label="Vim Mode"
+          label="Vim mode"
           description="Modal keybindings for the editor"
           control={
             <div className="flex items-center gap-2">
-              <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-ui-xs text-primary">
-                Experimental
-              </span>
+              <Badge variant="warning">experimental</Badge>
               <Switch
                 checked={editor.vimMode}
                 onCheckedChange={(v) => setEditorSettings({ vimMode: v })}
@@ -111,7 +110,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Auto Save"
+          label="Auto save"
           description="Automatically save changed files"
           control={
             <Select
@@ -133,7 +132,7 @@ export function EditorSettings() {
         />
         {editor.autoSave === "afterDelay" && (
           <SettingRow
-            label="Auto Save Delay"
+            label="Auto save delay"
             description="Milliseconds before auto save triggers"
             control={
               <Input
@@ -148,7 +147,7 @@ export function EditorSettings() {
           />
         )}
         <SettingRow
-          label="Format on Save"
+          label="Format on save"
           description="Format with the language server when saving. Needs language servers turned on."
           control={
             <Switch
@@ -158,7 +157,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Trim Trailing Whitespace"
+          label="Trim trailing whitespace"
           description="Remove trailing spaces and tabs when saving"
           control={
             <Switch
@@ -168,7 +167,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Insert Final Newline"
+          label="Insert final newline"
           description="End the file with a newline when saving"
           control={
             <Switch
@@ -178,7 +177,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Sticky Lines"
+          label="Sticky lines"
           description="Keep context lines visible while scrolling"
           control={
             <Switch
@@ -188,7 +187,7 @@ export function EditorSettings() {
           }
         />
         <SettingRow
-          label="Line Numbers"
+          label="Line numbers"
           description="Show line numbers in the gutter"
           control={
             <Switch

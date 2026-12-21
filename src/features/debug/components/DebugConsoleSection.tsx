@@ -45,7 +45,7 @@ export function DebugConsoleSection() {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <SectionLabel title="Debug Console" />
+        <SectionLabel title="Debug console" />
         <ToolbarButton
           icon={Trash}
           title="Clear console"

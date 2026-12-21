@@ -173,7 +173,7 @@ export function AgentSettings({ part }: { part: "agents" | "worktrees" }) {
 
       <LimitHandoffSettings />
 
-      <SettingSection title="Allowed Commands">
+      <SettingSection title="Allowed commands">
         <div className="py-2.5">
           <div className="mb-3 flex items-center gap-1.5">
             <span className="text-ui-sm text-fg-default">Patterns</span>

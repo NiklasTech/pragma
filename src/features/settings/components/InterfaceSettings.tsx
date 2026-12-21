@@ -55,7 +55,7 @@ export function InterfaceSettings() {
           }}
         >
           <ArrowCounterClockwise size={12} />
-          Reset to Default
+          Reset to default
         </Button>
       }
     >
@@ -83,7 +83,7 @@ export function InterfaceSettings() {
         }
       />
       <SettingRow
-        label="UI Scale"
+        label="UI scale"
         description={`Scales interface text and sizes; the editor and terminal keep their own font size. ${mod}+Plus, ${mod}+Minus and ${mod}+0 change and reset it.`}
         control={
           <Select
@@ -106,7 +106,7 @@ export function InterfaceSettings() {
         }
       />
       <SettingRow
-        label="UI Font"
+        label="UI font"
         description="Font for the interface. Leave the custom font empty to use the default."
         control={
           <FontSelect

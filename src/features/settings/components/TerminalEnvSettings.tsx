@@ -41,7 +41,7 @@ export function TerminalEnvSettings() {
           className="gap-1"
         >
           <Plus size={12} />
-          Add Variable
+          Add variable
         </Button>
       }
     >

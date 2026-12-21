@@ -27,7 +27,7 @@ export function CodeActionsDialog() {
       open={open}
       onOpenChange={(next) => !next && closeDialog()}
       className="sm:max-w-md"
-      title="Quick Fix"
+      title="Quick fix"
       description="Available code actions"
     >
       <CommandInput placeholder="Filter actions..." />

@@ -27,7 +27,7 @@ Pragma knows where each command starts and ends:
 
 - `Cmd + Up` and `Cmd + Down` on macOS, `Ctrl + Up` and `Ctrl + Down` on Windows and Linux, jump to the previous or next command.
 - When a command fails, a small bar shows its exit code. **Explain** asks the AI chat what went wrong, and **Send to session** hands the command and its output to the active agent session.
-- With **Command Suggestions** on, the terminal suggests a command while you type. The model is set in **Settings > Editor > Models > Terminal Suggestions**.
+- With **Command suggestions** on, the terminal suggests a command while you type. The model is set in **Settings > Editor > Models > Terminal suggestions**.
 
 ## Links and files
 
@@ -37,11 +37,11 @@ Pragma knows where each command starts and ends:
 
 ## Shell and settings
 
-**Settings > Terminal** sets the shell, the font, the cursor, the scrollback and **Copy on Select**. Pragma uses the default shell of your system unless you enter another path, such as zsh, bash, fish or PowerShell.
+**Settings > Terminal** sets the shell, the font, the cursor, the scrollback and **Copy on select**. Pragma uses the default shell of your system unless you enter another path, such as zsh, bash, fish or PowerShell.
 
 **Settings > Spaces and layouts > Terminal environment** sets variables that every terminal of the project starts with.
 
-After a restart, Pragma brings back your terminal tabs, splits and working directories. With **Restore Scrollback** on, it also brings back their output.
+After a restart, Pragma brings back your terminal tabs, splits and working directories. With **Restore scrollback** on, it also brings back their output.
 
 ## Coding CLIs in a terminal
 

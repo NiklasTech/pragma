@@ -227,7 +227,7 @@ export function AboutSettings() {
               ) : (
                 <ArrowClockwise size={14} className="mr-1" />
               )}
-              {updaterState.status === "checking" ? "Checking..." : "Check for Updates"}
+              {updaterState.status === "checking" ? "Checking..." : "Check for updates"}
             </Button>
             <Button size="sm" variant="outline" onClick={() => handleOpenUrl(REPO_URL)}>
               <GithubLogo size={14} className="mr-1" />
@@ -258,7 +258,7 @@ export function AboutSettings() {
                 className="w-fit"
               >
                 <DownloadSimple size={14} className="mr-1" />
-                Install Update
+                Install update
               </Button>
             </div>
           )}

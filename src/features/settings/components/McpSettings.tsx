@@ -199,7 +199,7 @@ export function McpSettings() {
               className="gap-1"
             >
               <Plus size={12} />
-              Add Server
+              Add server
             </Button>
           </div>
         }

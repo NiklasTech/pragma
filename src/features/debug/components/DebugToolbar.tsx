@@ -19,7 +19,7 @@ export function DebugToolbar() {
     <>
       <ToolbarButton
         icon={Bug}
-        title="Debug Current File"
+        title="Debug current file"
         disabled={status === "starting"}
         onClick={() => void debugCurrentFile()}
       />
@@ -37,19 +37,19 @@ export function DebugToolbar() {
       />
       <ToolbarButton
         icon={ArrowRight}
-        title="Step Over"
+        title="Step over"
         disabled={!isStopped}
         onClick={() => void stepOver()}
       />
       <ToolbarButton
         icon={ArrowDown}
-        title="Step Into"
+        title="Step into"
         disabled={!isStopped}
         onClick={() => void stepInto()}
       />
       <ToolbarButton
         icon={ArrowUp}
-        title="Step Out"
+        title="Step out"
         disabled={!isStopped}
         onClick={() => void stepOut()}
       />

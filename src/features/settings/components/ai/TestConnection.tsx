@@ -30,7 +30,7 @@ export function TestConnection({ testStatus, testError, configured, onTest }: Te
           onClick={onTest}
           disabled={testStatus === "loading" || !configured}
         >
-          {testStatus === "loading" ? "Testing..." : "Test Connection"}
+          {testStatus === "loading" ? "Testing..." : "Test connection"}
         </Button>
       }
     />

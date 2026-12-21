@@ -197,7 +197,7 @@ export function AISettings({ part }: { part: "models" | "agents" }) {
 
         {supportsApiKey(activeProvider) && (
           <ApiKeyRow
-            label={isKeyOptionalProvider(activeProvider) ? "API Key (optional)" : "API Key"}
+            label={isKeyOptionalProvider(activeProvider) ? "API Key (optional)" : "API key"}
             description={
               isKeyOptionalProvider(activeProvider)
                 ? "Only needed if your local server requires one. Stored securely in the system keychain"
