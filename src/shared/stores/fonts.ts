@@ -18,7 +18,6 @@ interface FontState {
   downloadFont: (entry: FontCatalogEntry) => Promise<void>;
   importFontFile: () => Promise<void>;
   deleteFont: (id: string) => Promise<void>;
-  getFont: (id: string) => FontConfig | undefined;
 }
 
 async function refreshFontFaces(fonts: FontConfig[]) {
@@ -92,6 +91,4 @@ export const useFontStore = create<FontState>((set, get) => ({
     set({ fonts: next });
     await refreshFontFaces(next);
   },
-
-  getFont: (id) => get().fonts.find((f) => f.id === id),
 }));
