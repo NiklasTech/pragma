@@ -655,7 +655,8 @@ export const SETTINGS_SCHEMA: SettingDefinition[] = [
     id: "agent-limit-threshold",
     keys: ["agent.limitThreshold"],
     label: "Usage limit from",
-    description: "The share of a usage window from which panes show the usage and ask",
+    description:
+      "The share of a usage window from which panes show the usage and ask once, then again at 95 and 99",
     keywords: "usage limit threshold percent plan account",
     category: "agents",
     scope: "global",

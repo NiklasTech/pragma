@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { CliAccount } from "@/shared/stores/ai/cliAccounts";
 
 import type { SubscriptionUsage } from "../subscription/types";
-import { otherAccounts, windowKey } from "./options";
+import { otherAccounts } from "./options";
 
 const NOW = 1_000_000;
 
@@ -63,14 +63,5 @@ describe("otherAccounts", () => {
       NOW,
     );
     expect(options.map((option) => option.label)).toEqual(["me@home"]);
-  });
-});
-
-describe("windowKey", () => {
-  it("names a window by id and reset, and the plain limit otherwise", () => {
-    expect(windowKey({ id: "five_hour", label: "x", usedPercent: 91, resetsAtMs: 5 })).toBe(
-      "five_hour:5",
-    );
-    expect(windowKey(null)).toBe("limit");
   });
 });

@@ -100,7 +100,7 @@ describe("waitForReset", () => {
     vi.clearAllMocks();
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
-    useHandoffStore.setState({ limitHit: {}, dismissed: {}, waitingUntil: {} });
+    useHandoffStore.setState({ limitHit: {}, waitingUntil: {} });
   });
 
   afterEach(() => {
