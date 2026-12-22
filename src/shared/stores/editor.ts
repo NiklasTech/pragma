@@ -100,7 +100,11 @@ interface TabState {
   pendingScroll?: CursorPosition | null;
 }
 
+type SavedTabs = Pick<EditorState, "tabs" | "tabStates" | "activeTabId" | "activeTabIds">;
+
 interface EditorState {
+  /** Tabs of the last session, without file content, until they are read from disk again. */
+  unrestored: SavedTabs | null;
   tabs: EditorTab[];
   tabStates: TabState[];
   activeTabId: string | null;
@@ -135,6 +139,7 @@ const STORAGE_KEY = `pragma.editor.v1.${getWindowScope()}`;
 const PERSIST_INTERVAL_MS = 500;
 
 const initialState: EditorState = {
+  unrestored: null,
   tabs: [],
   tabStates: [],
   activeTabId: null,
@@ -413,22 +418,35 @@ export const useEditorStore = create<EditorState & EditorActions>()(
     {
       name: STORAGE_KEY,
       storage: createThrottledJSONStorage(PERSIST_INTERVAL_MS),
-      partialize: (state) => ({
-        tabs: stripFileContent(state.tabs),
-        tabStates: state.tabStates,
-        activeTabId: state.activeTabId,
-        activeTabIds: state.activeTabIds,
-        lastFocusedPanelId: state.lastFocusedPanelId,
-      }),
+      partialize: (state) => {
+        // A reload before the restore is done must not save the still missing tabs as closed.
+        const { tabs, tabStates, activeTabId, activeTabIds } = state.unrestored ?? state;
+        return {
+          tabs: stripFileContent(tabs),
+          tabStates,
+          activeTabId,
+          activeTabIds,
+          lastFocusedPanelId: state.lastFocusedPanelId,
+        };
+      },
       onRehydrateStorage: () => (state) => {
         if (!state) return;
         state.markHydrated();
       },
+      // Saved file tabs have no content, so they stay out of `tabs`: saving one would empty its file.
       merge: (persistedState, currentState) => {
-        const persisted = persistedState as Partial<EditorState>;
+        const saved = persistedState as Partial<EditorState> | undefined;
         return {
           ...currentState,
-          ...persisted,
+          lastFocusedPanelId: saved?.lastFocusedPanelId ?? null,
+          unrestored: saved?.tabs?.length
+            ? {
+                tabs: saved.tabs,
+                tabStates: saved.tabStates ?? [],
+                activeTabId: saved.activeTabId ?? null,
+                activeTabIds: saved.activeTabIds ?? {},
+              }
+            : null,
           _hasHydrated: false,
         };
       },
