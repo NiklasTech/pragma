@@ -204,12 +204,12 @@ export function GitHistoryView() {
         </span>
       </header>
 
-      <div className="flex min-h-0 flex-1 border-t border-border-subtle">
+      <div className="flex min-h-0 flex-1 flex-col border-t border-border-subtle @min-[620px]:flex-row">
         <div
           ref={scrollRef}
           role="listbox"
           aria-label="Commits"
-          className="@container min-w-0 flex-1 overflow-y-auto px-2 py-1.5"
+          className="@container min-h-0 min-w-0 flex-1 overflow-y-auto px-2 py-1.5"
         >
           {!repoPath && (
             <p className="px-3 py-6 text-ui-sm text-fg-muted">Open a folder to see its history.</p>
@@ -327,7 +327,7 @@ export function GitHistoryView() {
 
         <aside
           aria-live="polite"
-          className="flex w-[min(430px,45%)] min-w-64 shrink-0 flex-col overflow-hidden border-l border-border-subtle bg-bg-well"
+          className="flex h-1/2 shrink-0 flex-col overflow-y-auto border-t border-border-subtle bg-bg-well @min-[620px]:h-auto @min-[620px]:overflow-hidden @min-[620px]:w-[min(430px,45%)] @min-[620px]:border-t-0 @min-[620px]:border-l"
         >
           {selectedRow && selectedRow.kind !== "heading" ? (
             <CommitDetail
