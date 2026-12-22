@@ -179,8 +179,6 @@ pub(crate) struct RunningServer {
     pub(crate) client: LspClient,
     pub(crate) capabilities: ServerCapabilities,
     child: Arc<Mutex<Child>>,
-    #[allow(dead_code)]
-    status: Arc<Mutex<LspServerStatus>>,
     notification_handle: tokio::task::JoinHandle<()>,
     supervisor_handle: tokio::task::JoinHandle<()>,
     log_handle: tokio::task::JoinHandle<()>,

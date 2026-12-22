@@ -27,25 +27,11 @@ pub(super) struct ClientInner {
     pub(super) start_debugging_tx: std::sync::Mutex<Option<mpsc::UnboundedSender<Value>>>,
 }
 
+#[derive(Clone)]
 pub struct DapClient {
     pub(super) inner: Arc<ClientInner>,
-    #[allow(dead_code)]
-    reader_handle: Option<tokio::task::JoinHandle<()>>,
-    #[allow(dead_code)]
-    writer_handle: Option<tokio::task::JoinHandle<()>>,
     /// The local port of a TCP adapter, which takes further connections for child sessions.
     port: Option<u16>,
-}
-
-impl Clone for DapClient {
-    fn clone(&self) -> Self {
-        Self {
-            inner: Arc::clone(&self.inner),
-            reader_handle: None,
-            writer_handle: None,
-            port: self.port,
-        }
-    }
 }
 
 impl DapClient {
@@ -189,18 +175,10 @@ impl DapClient {
             start_debugging_tx: std::sync::Mutex::new(None),
         });
 
-        let writer_handle = spawn_writer(writer, outgoing_rx);
-        let reader_handle = spawn_reader(reader, Arc::clone(&inner), event_tx);
+        spawn_writer(writer, outgoing_rx);
+        spawn_reader(reader, Arc::clone(&inner), event_tx);
 
-        Ok((
-            DapClient {
-                inner,
-                reader_handle: Some(reader_handle),
-                writer_handle: Some(writer_handle),
-                port: None,
-            },
-            event_rx,
-        ))
+        Ok((DapClient { inner, port: None }, event_rx))
     }
 }
 

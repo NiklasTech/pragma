@@ -25,14 +25,6 @@ impl CustomProvider {
 }
 
 impl AIProvider for CustomProvider {
-    fn name(&self) -> &'static str {
-        "custom"
-    }
-
-    fn config(&self) -> &ProviderConfig {
-        self.inner.config()
-    }
-
     fn models(&self) -> Vec<ModelInfo> {
         Vec::new()
     }
@@ -46,13 +38,6 @@ impl AIProvider for CustomProvider {
         req: CompletionRequest,
     ) -> BoxFuture<'_, Result<CompletionResponse, AIError>> {
         self.inner.complete(req)
-    }
-
-    fn stream(
-        &self,
-        req: CompletionRequest,
-    ) -> BoxFuture<'_, Result<Vec<CompletionChunk>, AIError>> {
-        self.inner.stream(req)
     }
 
     fn stream_chunks(

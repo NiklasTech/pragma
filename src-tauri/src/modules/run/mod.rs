@@ -23,7 +23,6 @@ pub use commands::{
 };
 pub(crate) use env_file::process_env;
 pub use manager::RunManager;
-pub use types::{DebugConfig, RunConfig, RunKind, RunStatus};
 pub use usage::run_usage;
 
 #[doc(hidden)]

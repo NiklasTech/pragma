@@ -82,14 +82,6 @@ impl OllamaProvider {
 }
 
 impl AIProvider for OllamaProvider {
-    fn name(&self) -> &'static str {
-        "ollama"
-    }
-
-    fn config(&self) -> &ProviderConfig {
-        &self.config
-    }
-
     fn models(&self) -> Vec<ModelInfo> {
         if !self.config.model.is_empty() {
             vec![ModelInfo {
@@ -153,66 +145,6 @@ impl AIProvider for OllamaProvider {
                 tool_calls: None,
                 finish_reason: None,
             })
-        })
-    }
-
-    fn stream(
-        &self,
-        req: CompletionRequest,
-    ) -> BoxFuture<'_, Result<Vec<CompletionChunk>, AIError>> {
-        Box::pin(async move {
-            self.validate_model()?;
-
-            let mut body = OllamaRequestBody::from_completion_request(&self.config.model, req);
-            body.stream = true;
-
-            let url = format!("{}{}", self.base_url(), CHAT_PATH);
-
-            let response = self
-                .client
-                .post(&url)
-                .json(&body)
-                .send()
-                .await
-                .map_err(map_reqwest_error)?;
-
-            let status = response.status();
-            if !status.is_success() {
-                let text = response.text().await.unwrap_or_default();
-                return Err(map_ollama_error(status, &text));
-            }
-
-            let bytes = response
-                .bytes()
-                .await
-                .map_err(|e| AIError::Network(e.to_string()))?;
-            let text = String::from_utf8_lossy(&bytes);
-
-            let mut chunks = Vec::new();
-            for line in text.lines() {
-                let line = line.trim();
-                if line.is_empty() {
-                    continue;
-                }
-
-                let event: OllamaStreamEvent = serde_json::from_str(line)
-                    .map_err(|e| AIError::Stream(format!("invalid stream event: {e}")))?;
-
-                if !event.message.content.is_empty() {
-                    chunks.push(CompletionChunk {
-                        content: event.message.content,
-                        finish_reason: if event.done {
-                            Some("stop".to_string())
-                        } else {
-                            None
-                        },
-                        tool_calls: None,
-                        usage: None,
-                    });
-                }
-            }
-
-            Ok(chunks)
         })
     }
 
@@ -391,8 +323,6 @@ struct OllamaResponse {
 
 #[derive(Debug, Deserialize)]
 struct OllamaStreamEvent {
-    #[allow(dead_code)]
-    model: String,
     message: OllamaMessage,
     done: bool,
     /// Only the final event carries the counts.

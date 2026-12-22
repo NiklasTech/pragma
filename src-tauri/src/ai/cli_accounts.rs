@@ -86,7 +86,7 @@ fn read_config(path: &Path) -> Option<Value> {
 }
 
 fn claude_account(config_dir: Option<&Path>, config_path: &Path) -> CliAccount {
-    let available = config_dir.map_or(true, Path::is_dir);
+    let available = config_dir.is_none_or(Path::is_dir);
     let config = read_config(config_path).unwrap_or(Value::Null);
     CliAccount {
         provider_id: CLAUDE_PROVIDER_ID.to_string(),

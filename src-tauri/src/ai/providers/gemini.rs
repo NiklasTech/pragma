@@ -112,14 +112,6 @@ impl GeminiProvider {
 }
 
 impl AIProvider for GeminiProvider {
-    fn name(&self) -> &'static str {
-        "gemini"
-    }
-
-    fn config(&self) -> &ProviderConfig {
-        &self.config
-    }
-
     fn models(&self) -> Vec<ModelInfo> {
         Vec::new()
     }
@@ -237,66 +229,6 @@ impl AIProvider for GeminiProvider {
                 tool_calls: None,
                 finish_reason: None,
             })
-        })
-    }
-
-    fn stream(
-        &self,
-        req: CompletionRequest,
-    ) -> BoxFuture<'_, Result<Vec<CompletionChunk>, AIError>> {
-        Box::pin(async move {
-            self.validate_model()?;
-
-            let (system, contents) = Self::split_messages(req.messages);
-            let body =
-                GeminiRequestBody::new(contents, system, req.temperature, req.max_tokens, true);
-            let url = self.build_url(true);
-
-            let response = self
-                .client
-                .post(&url)
-                .json(&body)
-                .send()
-                .await
-                .map_err(map_reqwest_error)?;
-
-            let status = response.status();
-            if !status.is_success() {
-                let text = response.text().await.unwrap_or_default();
-                return Err(map_gemini_error(status, &text));
-            }
-
-            let bytes = response
-                .bytes()
-                .await
-                .map_err(|e| AIError::Network(e.to_string()))?;
-            let text = String::from_utf8_lossy(&bytes);
-
-            let mut chunks = Vec::new();
-            for line in text.lines() {
-                let line = line.trim();
-                if line.is_empty() || line == "data: [DONE]" {
-                    continue;
-                }
-
-                if let Some(data) = line.strip_prefix("data: ") {
-                    let event: GeminiStreamEvent = serde_json::from_str(data)
-                        .map_err(|e| AIError::Stream(format!("invalid sse event: {e}")))?;
-
-                    if let Some(content) = event.delta_text() {
-                        if !content.is_empty() {
-                            chunks.push(CompletionChunk {
-                                content,
-                                finish_reason: event.finish_reason(),
-                                tool_calls: None,
-                                usage: None,
-                            });
-                        }
-                    }
-                }
-            }
-
-            Ok(chunks)
         })
     }
 

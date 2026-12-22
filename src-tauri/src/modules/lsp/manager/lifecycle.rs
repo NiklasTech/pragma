@@ -79,7 +79,6 @@ impl LspManager {
         };
 
         let child = Arc::new(Mutex::new(child));
-        let status = Arc::new(Mutex::new(LspServerStatus::Running));
 
         let notification_handle = tokio::spawn(Self::forward_notifications(
             self.app_handle.clone(),
@@ -91,7 +90,6 @@ impl LspManager {
             language.to_string(),
             project_root.to_string(),
             Arc::clone(&child),
-            Arc::clone(&status),
         ));
         let log_handle = tokio::spawn(Self::forward_logs(
             self.app_handle.clone(),
@@ -161,7 +159,6 @@ impl LspManager {
                     client,
                     capabilities: initialize_result.capabilities,
                     child,
-                    status,
                     notification_handle,
                     supervisor_handle,
                     log_handle,
@@ -171,28 +168,6 @@ impl LspManager {
 
         self.emit_status(language, project_root, LspServerStatus::Running, None, None);
         Ok(())
-    }
-
-    pub async fn stop_server(
-        &self,
-        language: &str,
-        project_root: &str,
-    ) -> std::result::Result<(), String> {
-        let key = (language.to_string(), project_root.to_string());
-        let server = {
-            let mut servers = self.servers.write().await;
-            servers.remove(&key)
-        };
-
-        if let Some(server) = server {
-            Self::stop_running_server(server).await;
-            self.emit_status(language, project_root, LspServerStatus::Stopped, None, None);
-            Ok(())
-        } else {
-            Err(format!(
-                "No running server for {language} in {project_root}"
-            ))
-        }
     }
 
     async fn stop_running_server(server: RunningServer) {
@@ -248,7 +223,6 @@ impl LspManager {
         language: String,
         project_root: String,
         child: Arc<Mutex<Child>>,
-        status: Arc<Mutex<LspServerStatus>>,
     ) {
         let exit = loop {
             {
@@ -262,7 +236,7 @@ impl LspManager {
             tokio::time::sleep(SUPERVISE_POLL_INTERVAL).await;
         };
 
-        let (new_status, error) = match exit {
+        let (status, error) = match exit {
             Ok(code) if code.success() => (LspServerStatus::Stopped, None),
             Ok(code) => {
                 let message = format!("exited with code {}", code.code().unwrap_or(-1));
@@ -274,17 +248,12 @@ impl LspManager {
             }
         };
 
-        {
-            let mut s = status.lock().await;
-            *s = new_status;
-        }
-
         let _ = app_handle.emit(
             "lsp_status_changed",
             LspStatusEvent {
                 language,
                 project_root,
-                status: new_status,
+                status,
                 error,
                 expected: Some(false),
             },

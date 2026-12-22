@@ -192,7 +192,7 @@ impl RowSink for FileSink {
                     .map(|value| sql_value(self.dialect, value))
                     .collect();
                 let values = values.join(", ");
-                if self.rows % ROWS_PER_INSERT == 0 {
+                if self.rows.is_multiple_of(ROWS_PER_INSERT) {
                     let end = if self.rows == 0 { "" } else { ";\n" };
                     let names: Vec<String> = self
                         .columns

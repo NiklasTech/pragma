@@ -14,10 +14,6 @@ pub struct OpenAIProvider {
 }
 
 impl OpenAIProvider {
-    pub fn new(config: ProviderConfig) -> Result<Self, AIError> {
-        Self::new_for_provider(config, "openai")
-    }
-
     pub fn new_for_provider(
         config: ProviderConfig,
         keychain_name: impl AsRef<str>,

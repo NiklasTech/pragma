@@ -34,7 +34,7 @@ fn normalize_whitespace(text: &str) -> String {
     let mut lines: Vec<String> = Vec::new();
     for line in text.lines() {
         let collapsed = line.split_whitespace().collect::<Vec<_>>().join(" ");
-        if collapsed.is_empty() && lines.last().map_or(true, |last| last.is_empty()) {
+        if collapsed.is_empty() && lines.last().is_none_or(|last| last.is_empty()) {
             continue;
         }
         lines.push(collapsed);

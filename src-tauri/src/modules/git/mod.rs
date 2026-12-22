@@ -3,7 +3,6 @@ pub mod errors;
 pub mod github;
 pub mod github_checks;
 pub mod github_issues;
-pub mod graph_layout;
 pub mod last_commit;
 pub mod operations;
 pub mod parser;

@@ -44,16 +44,6 @@ pub struct InitializeRequest {
     pub client_capabilities: ClientCapabilities,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct InitializeResponse {
-    pub protocol_version: String,
-    pub agent_capabilities: AgentCapabilities,
-    pub auth_methods: Vec<AuthMethod>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub agent_info: Option<Implementation>,
-}
-
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClientCapabilities {
@@ -83,56 +73,6 @@ pub struct FsCapabilities {
     pub write_text_file: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AgentCapabilities {
-    pub load_session: bool,
-    pub prompt_capabilities: PromptCapabilities,
-    pub mcp_capabilities: McpCapabilities,
-    pub session_capabilities: SessionCapabilities,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PromptCapabilities {
-    pub image: bool,
-    pub audio: bool,
-    pub embedded_context: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpCapabilities {
-    pub http: bool,
-    pub sse: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SessionCapabilities {
-    pub list: Value,
-    pub resume: Value,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AuthMethod {
-    pub id: String,
-    #[serde(rename = "type")]
-    pub auth_type: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub args: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub env: Option<Vec<String>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Implementation {
-    pub name: String,
-    pub version: String,
-}
-
 // ─── Session lifecycle ───────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -141,36 +81,6 @@ pub struct NewSessionRequest {
     pub cwd: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mcp_servers: Option<Vec<McpServer>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct NewSessionResponse {
-    pub session_id: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub config_options: Option<Vec<Value>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LoadSessionRequest {
-    pub cwd: String,
-    pub session_id: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mcp_servers: Option<Vec<McpServer>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LoadSessionResponse {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub config_options: Option<Vec<Value>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CancelNotification {
-    pub session_id: String,
 }
 
 // ─── Prompt ──────────────────────────────────────────────────────────────────
@@ -195,13 +105,6 @@ pub enum PromptContent {
     },
     #[serde(rename = "resource")]
     Resource { uri: String, content: String },
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PromptResponse {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub stop_reason: Option<String>,
 }
 
 // ─── Session update notifications ────────────────────────────────────────────

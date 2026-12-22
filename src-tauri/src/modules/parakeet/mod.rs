@@ -313,8 +313,10 @@ fn wav_samples(wav: &[u8]) -> Result<Vec<f32>, String> {
         .get(info.data_offset..end)
         .ok_or_else(|| "Invalid WAV payload: truncated data".to_string())?;
     Ok(data
-        .chunks_exact(2)
-        .map(|pair| f32::from(i16::from_le_bytes([pair[0], pair[1]])) / 32768.0)
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| f32::from(i16::from_le_bytes(*pair)) / 32768.0)
         .collect())
 }
 

@@ -42,7 +42,7 @@ pub async fn dap_test_config(
         return Err("The test file is outside the project.".into());
     }
     let valid_name = |name: &str| !name.trim().is_empty() && !name.chars().any(char::is_control);
-    if !valid_name(&req.name) || !req.scope.as_deref().map_or(true, valid_name) {
+    if !valid_name(&req.name) || !req.scope.as_deref().is_none_or(valid_name) {
         return Err("The test has no usable name.".into());
     }
     match req.kind.as_str() {

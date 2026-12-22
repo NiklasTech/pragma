@@ -30,10 +30,7 @@ pub(super) async fn connect_with_retry(
     }
 }
 
-pub(super) fn spawn_writer<W>(
-    mut writer: W,
-    mut outgoing_rx: mpsc::Receiver<String>,
-) -> tokio::task::JoinHandle<()>
+pub(super) fn spawn_writer<W>(mut writer: W, mut outgoing_rx: mpsc::Receiver<String>)
 where
     W: AsyncWrite + Unpin + Send + 'static,
 {
@@ -43,7 +40,7 @@ where
                 break;
             }
         }
-    })
+    });
 }
 
 pub(super) fn spawn_stderr_reader(stderr: ChildStderr) -> mpsc::UnboundedReceiver<String> {
@@ -65,8 +62,7 @@ pub(super) fn spawn_reader<R>(
     reader: R,
     inner: Arc<ClientInner>,
     event_tx: mpsc::UnboundedSender<DapEventMessage>,
-) -> tokio::task::JoinHandle<()>
-where
+) where
     R: AsyncRead + Unpin + Send + 'static,
 {
     tokio::spawn(async move {
@@ -83,7 +79,7 @@ where
         for (_, sender) in pending.drain() {
             let _ = sender.send(Err(DapError::ConnectionClosed));
         }
-    })
+    });
 }
 
 async fn process_incoming_message(
