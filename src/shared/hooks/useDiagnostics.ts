@@ -1,18 +1,26 @@
 import { useEffect } from "react";
 import { useEditorStore, type EditorTab } from "@/shared/stores/editor";
+import { detectLanguage } from "@/shared/lib/language";
 import { useProblemsStore, type Problem } from "@/shared/stores/problems";
 
 const LONG_LINE_THRESHOLD = 120;
+
+/** In prose a paragraph is one long line; text and data files have no known language. */
+function isCode(fileName: string): boolean {
+  const language = detectLanguage(fileName);
+  return language !== undefined && language !== "markdown";
+}
 
 function buildId(filePath: string, line: number, code: string): string {
   return `${filePath}:${line}:${code}`;
 }
 
-function collectPragmaDiagnostics(tabs: EditorTab[]): Problem[] {
+export function collectPragmaDiagnostics(tabs: EditorTab[]): Problem[] {
   const problems: Problem[] = [];
 
   for (const tab of tabs) {
     if (tab.kind !== "file") continue;
+    const checkLength = isCode(tab.name);
     const lines = tab.content.split("\n");
     lines.forEach((line, index) => {
       const lineNumber = index + 1;
@@ -22,7 +30,7 @@ function collectPragmaDiagnostics(tabs: EditorTab[]): Problem[] {
         problems.push({
           id: buildId(tab.path, lineNumber, "todo"),
           severity: "info",
-          message: `TODO: ${trimmed}`,
+          message: trimmed,
           filePath: tab.path,
           line: lineNumber,
           column: line.indexOf("TODO") + 1,
@@ -34,7 +42,7 @@ function collectPragmaDiagnostics(tabs: EditorTab[]): Problem[] {
         problems.push({
           id: buildId(tab.path, lineNumber, "fixme"),
           severity: "warning",
-          message: `FIXME: ${trimmed}`,
+          message: trimmed,
           filePath: tab.path,
           line: lineNumber,
           column: line.indexOf("FIXME") + 1,
@@ -42,7 +50,7 @@ function collectPragmaDiagnostics(tabs: EditorTab[]): Problem[] {
         });
       }
 
-      if (line.length > LONG_LINE_THRESHOLD) {
+      if (checkLength && line.length > LONG_LINE_THRESHOLD) {
         problems.push({
           id: buildId(tab.path, lineNumber, "long-line"),
           severity: "warning",
