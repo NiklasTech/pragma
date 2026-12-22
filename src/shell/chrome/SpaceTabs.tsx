@@ -33,7 +33,7 @@ import { requestCloseTabs } from "./closeSpaceTabs";
 import { saveTabAsLayout } from "@/features/ai/panes/saveTabAsLayout";
 import { spaceTabMenu } from "./spaceTabMenu";
 import { TabNumber } from "./TabNumber";
-import { useTabStripScroll } from "./useTabStripScroll";
+import { useTabStripScroll } from "@/shared/hooks/useTabStripScroll";
 
 interface TabButtonProps {
   space: Space;
