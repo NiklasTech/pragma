@@ -123,11 +123,8 @@ export function FileExplorer() {
       <ActionContextMenu menu={explorerMenu}>
         <div className="h-full select-none">
           <div className="flex h-full flex-col">
-            <div className="flex h-11 shrink-0 items-center gap-2 pr-1.5 pl-3.5">
-              <span className="text-ui-sm font-semibold text-fg-default" title={rootPath}>
-                Files
-              </span>
-              {(showAll || repositoryCount > 1) && (
+            {(showAll || repositoryCount > 1) && (
+              <div className="shrink-0 px-2.5 pb-1.5">
                 <SegmentedControl<"space" | "all">
                   label="Show files from"
                   value={showAll ? "all" : "space"}
@@ -137,31 +134,32 @@ export function FileExplorer() {
                     { value: "all", label: "All" },
                   ]}
                 />
-              )}
-              <span className="ml-auto flex items-center">
-                <IconButton
-                  icon={ArrowsInLineVertical}
-                  label="Collapse all folders"
-                  onClick={() => (shown ? collapseWorktree(shown.environment.path) : collapseAll())}
+              </div>
+            )}
+            <div className="flex shrink-0 items-center gap-1 pr-1.5 pb-1.5 pl-2.5">
+              <label className="flex h-7.5 min-w-0 flex-1 items-center gap-2 rounded-control bg-control px-2.5 text-fg-subtle ring-inset focus-within:ring-2 focus-within:ring-border-focus">
+                <MagnifyingGlass size={13} aria-hidden="true" />
+                <Input
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && filter) {
+                      event.stopPropagation();
+                      setFilter("");
+                    }
+                  }}
+                  placeholder={`Filter files in ${rootName ?? "the folder"}`}
+                  aria-label="Filter files"
+                  className="h-full min-w-0 flex-1 bg-transparent px-0 ring-0 hover:ring-0 focus-visible:ring-0"
                 />
-              </span>
-            </div>
-            <label className="mx-2.5 mb-1.5 flex h-7.5 shrink-0 items-center gap-2 rounded-control bg-control px-2.5 text-fg-subtle ring-inset focus-within:ring-2 focus-within:ring-border-focus">
-              <MagnifyingGlass size={13} aria-hidden="true" />
-              <Input
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape" && filter) {
-                    event.stopPropagation();
-                    setFilter("");
-                  }
-                }}
-                placeholder={`Filter files in ${rootName ?? "the folder"}`}
-                aria-label="Filter files"
-                className="h-full min-w-0 flex-1 bg-transparent px-0 ring-0 hover:ring-0 focus-visible:ring-0"
+              </label>
+              <IconButton
+                icon={ArrowsInLineVertical}
+                label="Collapse all folders"
+                size="sm"
+                onClick={() => (shown ? collapseWorktree(shown.environment.path) : collapseAll())}
               />
-            </label>
+            </div>
             {!showAll && rootPath && shown ? (
               <WorktreeTree
                 key={shown.environment.id}

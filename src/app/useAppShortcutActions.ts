@@ -14,7 +14,6 @@ import { resolveUiMode, useUiModeStore } from "@/shared/mode";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useCommandPaletteStore } from "@/shared/stores/commandPalette";
 import { useOverlayStore } from "@/shared/stores/overlays";
-import { openGitHistory } from "@/features/gitHistory/openGitHistory";
 import {
   dispatchEditorFind,
   dispatchEditorFormatDocument,
@@ -36,6 +35,7 @@ import {
 import { reopenClosedTab } from "@/features/editor/reopenClosedTab";
 import { leaveAgentsForTerminal, toggleTerminalFromShortcut } from "./terminalShortcuts";
 import { repositorySelectActions, tabSelectActions } from "./tabShortcuts";
+import { showSidebarView } from "@/shell/chrome/showSidebarView";
 import { focusCommandLine } from "@/shell/chrome/commandLine/CommandLine";
 
 function inAgentsTab(): boolean {
@@ -143,10 +143,7 @@ export function useAppShortcutActions(): ShortcutActions {
         setUiMode(resolveUiMode(uiMode, hasRootPath) === "agents" ? "editor" : "agents");
       },
       "search.findInFiles": () => {
-        const layout = useLayoutStore.getState();
-        layout.setSidebarCollapsed(false);
-        layout.setSidebarTab("search");
-        window.dispatchEvent(new CustomEvent("focus-search"));
+        showSidebarView("search");
       },
       "search.find": () => {
         if (isTerminalFindFocused()) dispatchTerminalFind();
@@ -168,7 +165,7 @@ export function useAppShortcutActions(): ShortcutActions {
         useOverlayStore.getState().toggle("quickStart");
       },
       "view.gitHistory": () => {
-        openGitHistory();
+        showSidebarView("git");
       },
       "editor.formatDocument": () => {
         dispatchEditorFormatDocument();

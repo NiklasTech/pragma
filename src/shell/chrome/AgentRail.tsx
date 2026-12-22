@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import { Folder, ListBullets, Plus } from "@phosphor-icons/react";
+import { Gear, ListBullets, Plus } from "@phosphor-icons/react";
 
 import { revealPane } from "@/features/ai/panes/paneCommands";
 import { useAgentMenu } from "@/features/ai/panes/useAgentMenu";
@@ -17,13 +17,23 @@ import { useAIStore } from "@/shared/stores/ai";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayStore } from "@/shared/stores/overlays";
 import { useSettingsStore } from "@/shared/stores/settings";
-import { useLayoutStore } from "@/shared/layout/store";
 import { useUiMode } from "@/shared/mode";
 
-import { useAgentFilesStore, useAgentSheetStore } from "@/features/ai/store/agentSheetStore";
+import { useAgentSheetStore } from "@/features/ai/store/agentSheetStore";
 import { useShellCliPolling } from "@/features/ai/terminal/shellClis";
-import { railGroups, type RailEntry } from "@/features/ai/panes/railEntries";
+import { busyElsewhere, railGroups, type RailEntry } from "@/features/ai/panes/railEntries";
 import { SessionMark, useSessionIdentity } from "@/features/ai/sessions/SessionMark";
+import { focusAttentionSession } from "@/features/ai/notifications/focusSession";
+import { openSettings } from "@/features/settings/openSettings";
+import { RepositoryColorDot } from "@/shared/components/RepositoryColorDot";
+import { useFolderLabel } from "@/shared/stores/folderStates";
+import { primaryFolder, type Space } from "@/shared/stores/spaces/model";
+
+import { RailViews } from "./RailViews";
+
+function RailDivider() {
+  return <span aria-hidden="true" className="my-0.5 h-px w-4.5 shrink-0 bg-border" />;
+}
 
 interface RailCellProps {
   entry: RailEntry;
@@ -62,7 +72,47 @@ function RailCell({ entry, spaceId, focused, dim }: RailCellProps) {
   );
 }
 
-/// One cell per agent pane of the space, the active tab first; a click shows that pane.
+/** The agents of another project that run or wait, under the project's color. */
+function ElsewhereGroup({ space, sessionIds }: { space: Space; sessionIds: string[] }) {
+  const path = primaryFolder(space);
+  const { name, detail } = useFolderLabel(path);
+  const label = detail ? `${name}, ${detail}` : name;
+  return (
+    <div
+      role="group"
+      aria-label={`Agents in ${label}`}
+      className="flex flex-col items-center gap-1"
+    >
+      <span title={label} className="flex h-3 items-center">
+        <RepositoryColorDot path={path} />
+      </span>
+      {sessionIds.map((sessionId) => (
+        <ElsewhereCell key={sessionId} sessionId={sessionId} project={label} />
+      ))}
+    </div>
+  );
+}
+
+function ElsewhereCell({ sessionId, project }: { sessionId: string; project: string }) {
+  const identity = useSessionIdentity(sessionId);
+  const state = useAgentStatesStore(selectAgentState(sessionId));
+  if (!identity.session) return null;
+  const label = [identity.title, AGENT_STATE_LABELS[state].toLowerCase(), project];
+  return (
+    <Button
+      variant="ghost"
+      aria-label={label.join(", ")}
+      title={label.join(" · ")}
+      onClick={() => focusAttentionSession(sessionId)}
+      className="size-8 shrink-0 p-0"
+    >
+      <SessionMark identity={identity} state={state} surface="chrome" />
+    </Button>
+  );
+}
+
+/// The views of the project, then one cell per agent pane, the active tab first, then the agents
+/// that run in other projects; a click shows the pane.
 export function AgentRail() {
   const space = useOpenRepositoriesStore(
     (state) => state.spaces.find((candidate) => candidate.id === state.activeSpaceId) ?? null,
@@ -72,17 +122,8 @@ export function AgentRail() {
   const setSheetOpen = useAgentSheetStore((state) => state.setOpen);
   const openOverlay = useOverlayStore((state) => state.open);
   const newShortcut = useSettingsStore((state) => state.shortcuts["session.quickStart"]);
+  const settingsShortcut = useSettingsStore((state) => state.shortcuts["view.openSettings"]);
   const inAgents = useUiMode() === "agents";
-  const sidebarCollapsed = useLayoutStore((state) => state.sidebar.collapsed);
-  const setSidebarCollapsed = useLayoutStore((state) => state.setSidebarCollapsed);
-  const agentFilesOpen = useAgentFilesStore((state) => state.open);
-  const setAgentFilesOpen = useAgentFilesStore((state) => state.setOpen);
-  // Over the agents the files and changes open as a drawer of their own, so the agents stay in view.
-  const filesOpen = inAgents ? agentFilesOpen : !sidebarCollapsed;
-  const toggleFiles = () => {
-    if (inAgents) setAgentFilesOpen(!agentFilesOpen);
-    else setSidebarCollapsed(filesOpen);
-  };
   const groups = useMemo(() => (space ? railGroups(space, trees) : []), [space, trees]);
   const chatSessions = useAIStore((state) => state.chatSessions);
   const shellSessionIds = useMemo(() => {
@@ -94,18 +135,28 @@ export function AgentRail() {
     );
   }, [chatSessions, groups]);
   useShellCliPolling(shellSessionIds);
+  const spaces = useOpenRepositoriesStore((state) => state.spaces);
+  const agentStates = useAgentStatesStore((state) => state.entries);
+  const elsewhere = useMemo(
+    () => busyElsewhere(spaces, space?.id ?? null, trees, (id) => agentStates[id]?.state ?? "idle"),
+    [spaces, space?.id, trees, agentStates],
+  );
   const focusedLeafId = space ? (trees[space.activeTabId]?.focusedLeafId ?? null) : null;
 
   return (
-    <nav aria-label="Agents" className="flex w-11 shrink-0 flex-col items-center gap-1.5 pb-1.5">
+    <nav
+      aria-label="Views and agents"
+      // Above the drawers, so they slide out from behind the rail.
+      className="relative z-50 flex w-11 shrink-0 flex-col items-center gap-1.5 bg-bg-chrome pb-1.5"
+    >
       <RenameSessionDialog />
+      <RailViews />
+      {(groups.length > 0 || elsewhere.length > 0) && <RailDivider />}
       <div className="flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-x-hidden overflow-y-auto [scrollbar-width:none]">
         {space &&
           groups.map((group, index) => (
             <Fragment key={group.tabId}>
-              {index > 0 && (
-                <span aria-hidden="true" className="my-0.5 h-px w-4.5 shrink-0 bg-border" />
-              )}
+              {index > 0 && <RailDivider />}
               {group.entries.map((entry) => (
                 <RailCell
                   key={entry.leafId}
@@ -122,27 +173,38 @@ export function AgentRail() {
               )}
             </Fragment>
           ))}
+        {groups.length > 0 && elsewhere.length > 0 && <RailDivider />}
+        {elsewhere.map((group) => (
+          <ElsewhereGroup key={group.space.id} {...group} />
+        ))}
       </div>
-      <IconButton
-        icon={ListBullets}
-        label={sheetOpen ? "Hide agents" : "Show agents"}
-        aria-pressed={sheetOpen}
-        data-drawer-toggle
-        onClick={() => setSheetOpen(!sheetOpen)}
-      />
-      <IconButton
-        icon={Folder}
-        label={filesOpen ? "Hide files" : "Show files"}
-        aria-pressed={filesOpen}
-        data-drawer-toggle
-        onClick={toggleFiles}
-      />
-      <IconButton
-        icon={Plus}
-        label="New task"
-        shortcut={newShortcut ? formatShortcut(newShortcut, getIsMac()) : undefined}
-        onClick={() => openOverlay("quickStart")}
-      />
+      <div className="flex shrink-0 flex-col items-center gap-0.5">
+        <IconButton
+          icon={ListBullets}
+          label={sheetOpen ? "Hide agent list" : "Agent list"}
+          side="right"
+          aria-pressed={sheetOpen}
+          data-drawer-toggle
+          className={cn("size-8", sheetOpen && "bg-bg-active text-fg-default")}
+          onClick={() => setSheetOpen(!sheetOpen)}
+        />
+        <IconButton
+          icon={Plus}
+          label="New task"
+          side="right"
+          className="size-8"
+          shortcut={newShortcut ? formatShortcut(newShortcut, getIsMac()) : undefined}
+          onClick={() => openOverlay("quickStart")}
+        />
+        <IconButton
+          icon={Gear}
+          label="Settings"
+          side="right"
+          className="size-8"
+          shortcut={settingsShortcut ? formatShortcut(settingsShortcut, getIsMac()) : undefined}
+          onClick={() => openSettings()}
+        />
+      </div>
     </nav>
   );
 }

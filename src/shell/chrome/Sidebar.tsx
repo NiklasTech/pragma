@@ -3,7 +3,7 @@ import type { SidebarTab } from "@/shared/layout/tree/types";
 import { useLocalHistory } from "@/shared/hooks/useLocalHistory";
 import { Suspense, lazy } from "react";
 import { FileExplorer } from "@/features/sidebar/components/FileExplorer";
-import { ViewShelf } from "./ViewShelf";
+import { ViewHeader } from "./ViewHeader";
 
 const DatabasePanel = lazy(() =>
   import("@/features/database/components/DatabasePanel").then((m) => ({
@@ -70,7 +70,7 @@ export function SidebarContent() {
 
   return (
     <div className="@container flex h-full min-h-0 flex-col">
-      <ViewShelf />
+      <ViewHeader />
       <div className="min-h-0 flex-1 overflow-hidden pt-1">
         <Suspense fallback={null}>
           <SidebarViewContent tab={tab} />

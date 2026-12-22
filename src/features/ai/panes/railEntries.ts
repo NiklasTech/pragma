@@ -1,5 +1,6 @@
 import { collectLeaves } from "@/features/ai/panes/layout";
 import type { PaneTreeEntry } from "@/features/ai/panes/store";
+import type { AgentState } from "@/shared/components/ui/status-dot";
 import type { Space } from "@/shared/stores/spaces/model";
 
 export interface RailEntry {
@@ -30,4 +31,25 @@ export function railGroups(space: Space, trees: Record<string, PaneTreeEntry>): 
     return [{ tabId: tab.id, tabNumber: index + 1, active: tab.id === space.activeTabId, entries }];
   });
   return [...groups.filter((group) => group.active), ...groups.filter((group) => !group.active)];
+}
+
+export interface BusySpace {
+  space: Space;
+  sessionIds: string[];
+}
+
+/// The agents of the other projects that work, wait for you or just finished; idle ones stay out.
+export function busyElsewhere(
+  spaces: readonly Space[],
+  activeSpaceId: string | null,
+  trees: Record<string, PaneTreeEntry>,
+  stateOf: (sessionId: string) => AgentState,
+): BusySpace[] {
+  return spaces.flatMap((space) => {
+    if (space.id === activeSpaceId) return [];
+    const sessionIds = railGroups(space, trees)
+      .flatMap((group) => group.entries.map((entry) => entry.sessionId))
+      .filter((sessionId) => stateOf(sessionId) !== "idle");
+    return sessionIds.length > 0 ? [{ space, sessionIds }] : [];
+  });
 }

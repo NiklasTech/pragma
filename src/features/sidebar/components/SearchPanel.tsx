@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { onSearchFocus } from "@/shared/lib/searchFocus";
 import { invoke } from "@tauri-apps/api/core";
 import { MagnifyingGlass, Spinner, Warning } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
@@ -83,14 +84,17 @@ export function SearchPanel() {
     onRefresh: refreshResults,
   });
 
-  useEffect(() => {
-    const handleFocus = () => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    };
-    window.addEventListener("focus-search", handleFocus);
-    return () => window.removeEventListener("focus-search", handleFocus);
-  }, []);
+  useEffect(
+    () =>
+      onSearchFocus(() => {
+        const input = inputRef.current;
+        input?.focus();
+        if (!input || document.activeElement !== input) return false;
+        input.select();
+        return true;
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (!rootPath) {

@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useRef } from "react";
-import { FolderSimple, GitCommit, GitDiff, SquareSplitHorizontal, X } from "@phosphor-icons/react";
+import { GitCommit, GitDiff, SquareSplitHorizontal, X } from "@phosphor-icons/react";
 import { getFileIconPath } from "@/shared/lib/file-icons";
 import { useEditorStore } from "@/shared/stores/editor";
 import { formatShortcut, getIsMac } from "@/shared/lib/shortcuts";
@@ -48,11 +48,6 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
   const activeRoot = useFileExplorerStore((s) => s.rootPath);
   const connections = useConnectionsStore((s) => s.connections);
   const folders = useMemo(() => tabFolders(tabs), [tabs]);
-  const filesOpen = useLayoutStore(
-    (s) => !s.sidebar.collapsed && s.sidebar.position !== "hidden" && s.sidebar.tab === "explorer",
-  );
-  const filesBinding = useSettingsStore((s) => s.shortcuts["view.toggleSidebar"]);
-  const filesShortcut = filesBinding ? formatShortcut(filesBinding, getIsMac()) : undefined;
   const closeTabBinding = useSettingsStore((state) => state.shortcuts["file.closeTab"]);
   const closeTabShortcut = closeTabBinding
     ? formatShortcut(closeTabBinding, getIsMac())
@@ -111,21 +106,6 @@ export function TabBar({ panelId, onClosePanel }: TabBarProps) {
 
   return (
     <div className="flex h-10.5 min-w-0 shrink-0 items-center">
-      {panelId && (
-        <IconButton
-          icon={FolderSimple}
-          label="Files"
-          shortcut={filesShortcut}
-          weight={filesOpen ? "fill" : "regular"}
-          className="ml-1.5 shrink-0"
-          onClick={() => {
-            const layout = useLayoutStore.getState();
-            if (layout.sidebar.tab !== "explorer") layout.setSidebarTab("explorer");
-            if (layout.sidebar.tab === "explorer" || layout.sidebar.collapsed)
-              layout.toggleSidebar();
-          }}
-        />
-      )}
       <div
         ref={listRef}
         onScroll={strip.onScroll}

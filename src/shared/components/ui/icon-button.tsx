@@ -18,6 +18,8 @@ interface IconButtonProps extends Omit<ButtonProps, "children" | "size" | "varia
   shortcut?: string;
   /** Filled icons mark a toggle that is on. */
   weight?: IconWeight;
+  /** Where the tooltip opens; beside the icon when icons are stacked. */
+  side?: React.ComponentProps<typeof TooltipContent>["side"];
 }
 
 /** A ghost button with only an icon; the label is its accessible name and tooltip. */
@@ -27,6 +29,7 @@ export function IconButton({
   size = "md",
   shortcut,
   weight,
+  side,
   className,
   ...props
 }: IconButtonProps) {
@@ -44,7 +47,7 @@ export function IconButton({
       >
         <IconComponent size={ICON_SIZE[size]} weight={weight} aria-hidden="true" />
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent side={side}>
         {label}
         {shortcut && <span className="font-mono text-fg-subtle">{shortcut}</span>}
       </TooltipContent>

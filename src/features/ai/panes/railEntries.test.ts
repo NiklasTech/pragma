@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { PaneTreeEntry } from "@/features/ai/panes/store";
 import type { Space } from "@/shared/stores/spaces/model";
 
-import { railGroups } from "./railEntries";
+import { busyElsewhere, railGroups } from "./railEntries";
 
 function tree(...sessionIds: Array<string | null>): PaneTreeEntry {
   return {
@@ -59,5 +59,21 @@ describe("railGroups", () => {
     expect(groups[0].entries).toEqual([
       { sessionId: "a", leafId: "leaf-a", tabId: "agents-1", tabNumber: 1 },
     ]);
+  });
+});
+
+describe("busyElsewhere", () => {
+  it("lists only agents of other projects that are not idle", () => {
+    const other: Space = { ...space, id: "other", tabs: [{ ...space.tabs[0], id: "agents-9" }] };
+    const quiet: Space = { ...space, id: "quiet", tabs: [{ ...space.tabs[0], id: "agents-8" }] };
+    const trees = {
+      "agents-1": tree("here"),
+      "agents-8": tree("resting"),
+      "agents-9": tree("busy", "idle", "asks"),
+    };
+    const busy = busyElsewhere([space, quiet, other], "space", trees, (id) =>
+      id === "busy" || id === "here" ? "working" : id === "asks" ? "needs-you" : "idle",
+    );
+    expect(busy).toEqual([{ space: other, sessionIds: ["busy", "asks"] }]);
   });
 });
