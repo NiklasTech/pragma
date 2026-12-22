@@ -66,6 +66,9 @@ jobs:
       - name: Build frontend
         run: pnpm exec vp build
 
+      - name: Build documentation
+        run: pnpm run docs:build
+
   changes:
     name: Detect changes
     runs-on: ubuntu-latest
