@@ -7,7 +7,11 @@ import { Button } from "@/shared/components/ui/button";
 import { usePresence } from "@/shared/hooks/usePresence";
 import { cn } from "@/shared/lib/utils";
 import { useAIStore, type ChatSession, type CLIManifest } from "@/shared/stores/ai";
-import { sessionAccountLabel, useCliAccountsStore } from "@/shared/stores/ai/cliAccounts";
+import {
+  accountKey,
+  sessionAccountLabel,
+  useCliAccountsStore,
+} from "@/shared/stores/ai/cliAccounts";
 import { useSettingsStore } from "@/shared/stores/settings";
 
 import { quickAgents } from "../quickStart/quickStart";
@@ -19,8 +23,9 @@ import { useTerminalStatus } from "../terminal/useTerminalStatus";
 import { cancelWait, continueWithAccount, waitForReset } from "./actions";
 import { HandoffBrief } from "./HandoffBrief";
 import { missingServersLabel, useMissingMcpServers } from "./missingServers";
-import { clockTime, otherAccounts, windowKey, type AccountOption } from "./options";
-import { dismissHandoff, useHandoffStore } from "./store";
+import { markNoticeSeen, noticeKey, openNotice, useLimitNotices } from "./limitNotices";
+import { clockTime, otherAccounts, type AccountOption } from "./options";
+import { clearLimitHit, useHandoffStore } from "./store";
 import { errorText } from "@/shared/lib/errorText";
 
 const SLIDE_MS = 250;
@@ -62,7 +67,6 @@ function HandoffCardFor({
   const agentState = useAgentStatesStore(selectAgentState(session.id));
   const terminal = useTerminalStatus(session.id);
   const limitHit = useHandoffStore((state) => state.limitHit[session.id]);
-  const dismissed = useHandoffStore((state) => state.dismissed[session.id]);
   const waitingUntil = useHandoffStore((state) => state.waitingUntil[session.id]);
   const manifests = useAIStore((state) => state.cliManifests);
   const statuses = useAIStore((state) => state.cliStatuses);
@@ -70,16 +74,16 @@ function HandoffCardFor({
   const accountDir = session.cliAccountDir ?? null;
   const usage = selectProviderUsage({ byProvider: usageByAccount }, CLAUDE, accountDir).usage;
   const fullest = fullestWindow(usage, now);
-  const near = fullest !== null && fullest.usedPercent >= threshold;
-  const key = windowKey(near ? fullest : null);
+  const key = fullest ? noticeKey(accountKey(CLAUDE, accountDir), fullest) : null;
+  const seen = useLimitNotices((state) => (key ? state.seen[key] : undefined));
+  const step = openNotice(fullest, threshold, seen);
   const running = terminal.status === "running";
   // The card waits for the turn to end, so it never talks over an agent at work.
   const asking =
     mode !== "off" &&
     running &&
-    (near || limitHit !== undefined) &&
-    agentState !== "working" &&
-    dismissed !== key;
+    (step !== null || limitHit !== undefined) &&
+    agentState !== "working";
   const open = asking || waitingUntil !== undefined;
   const { mounted, shown } = usePresence(open, SLIDE_MS);
 
@@ -110,26 +114,40 @@ function HandoffCardFor({
   const [busy, setBusy] = useState(false);
   const [briefFor, setBriefFor] = useState<CLIManifest | null>(null);
 
-  const announced = useRef<string | null>(null);
-  useEffect(() => {
-    if (!asking || announced.current === key) return;
-    announced.current = key;
-    useAgentStatesStore.getState().apply(session.id, "needs-you");
-  }, [asking, key, session.id]);
-
-  if (!mounted) return null;
-  const current =
-    sessionAccountLabel(accounts, names, CLAUDE, session.cliAccountDir) ?? "this account";
+  const dismiss = () => {
+    if (key && fullest && step !== null) markNoticeSeen(key, step, fullest);
+    clearLimitHit(session.id);
+  };
 
   const settle = () => {
     const states = useAgentStatesStore.getState();
     if (states.entries[session.id]?.state === "needs-you") states.apply(session.id, "idle");
   };
 
+  // What the open card did: null while it is closed, else whether it made the pane call for you.
+  const raised = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (asking && raised.current === null) {
+      raised.current = agentState !== "needs-you";
+      useAgentStatesStore.getState().apply(session.id, "needs-you");
+    } else if (!asking && raised.current !== null) {
+      // Writing to the agent instead of answering means going on here.
+      if (agentState === "working") dismiss();
+      // Answered in another pane of the account, so this one has no question left.
+      else if (raised.current) settle();
+      raised.current = null;
+    }
+  });
+
+  if (!mounted) return null;
+  const current =
+    sessionAccountLabel(accounts, names, CLAUDE, session.cliAccountDir) ?? "this account";
+
   const go = () => {
     if (!choice) return;
     if (choice.kind === "wait") {
       settle();
+      dismiss();
       waitForReset(session, choice.at);
       return;
     }
@@ -139,6 +157,7 @@ function HandoffCardFor({
     }
     setBusy(true);
     void continueWithAccount(paneRootPath, leafId, session, choice.option.account.configDir)
+      .then(dismiss)
       .catch((error: unknown) =>
         toast.error(error instanceof Error ? error.message : errorText(error)),
       )
@@ -184,10 +203,11 @@ function HandoffCardFor({
     );
   }
 
-  const percent = fullest ? formatPercent(fullest.usedPercent) : null;
   const headline = limitHit
     ? `Claude Code ${current} reached its usage limit`
-    : `Claude Code ${current} is at ${percent} of its ${fullest?.label.toLowerCase() ?? "plan"}`;
+    : fullest
+      ? `Claude Code ${current} is at ${formatPercent(fullest.usedPercent)} of its ${fullest.label.toLowerCase()}`
+      : `Claude Code ${current} is near its usage limit`;
   const reset =
     fullest?.resetsAtMs != null
       ? `resets at ${clockTime(fullest.resetsAtMs)}, ${formatResetIn(fullest.resetsAtMs, now)?.replace("resets in", "in") ?? ""}`
@@ -284,7 +304,7 @@ function HandoffCardFor({
           variant="ghost"
           onClick={() => {
             settle();
-            dismissHandoff(session.id, key);
+            dismiss();
           }}
         >
           Keep going here
@@ -309,5 +329,12 @@ export function HandoffCard({
     sessionId ? state.chatSessions.find((item) => item.id === sessionId) : undefined,
   );
   if (!session || session.kind !== "terminal" || session.cliProviderId !== CLAUDE) return null;
-  return <HandoffCardFor paneRootPath={paneRootPath} leafId={leafId} session={session} />;
+  return (
+    <HandoffCardFor
+      key={session.id}
+      paneRootPath={paneRootPath}
+      leafId={leafId}
+      session={session}
+    />
+  );
 }

@@ -6,7 +6,7 @@ import { useAgentsPanesStore } from "../panes/store";
 import { useAgentStatesStore } from "../state/agentStates";
 import { cancelTerminal } from "../terminal/runner";
 import { isGeneratedTerminalTitle } from "../terminal/title";
-import { dismissHandoff } from "./store";
+import { clearLimitHit } from "./store";
 
 /**
  * Ends the CLI in the pane and starts another CLI in its place, in the same working folder,
@@ -27,7 +27,7 @@ export async function handOverToCli(
   cancelTerminal(session.id);
   // The ended session no longer waits for anything; the new one carries the work.
   useAgentStatesStore.getState().apply(session.id, "idle");
-  dismissHandoff(session.id, "handed-over");
+  clearLimitHit(session.id);
   deliverTerminalPrompt(next.id, brief, { keepLines: true });
   useAgentsPanesStore.getState().assignSession(paneRootPath, leafId, next.id);
 }

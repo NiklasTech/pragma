@@ -11,11 +11,6 @@ export interface AccountOption {
   fullest: UsageWindow | null;
 }
 
-/** The usage window a session's card is about: its id and when it resets. */
-export function windowKey(window: UsageWindow | null): string {
-  return window ? `${window.id}:${window.resetsAtMs ?? "none"}` : "limit";
-}
-
 /** The other signed-in accounts of the CLI, the one with the most room first. */
 export function otherAccounts(
   accounts: readonly CliAccount[],

@@ -104,7 +104,7 @@ beforeEach(() => {
   mocks.mode = "switch";
   mocks.missing = [];
   mocks.continueWithAccount.mockResolvedValue(undefined);
-  useHandoffStore.setState({ limitHit: {}, dismissed: {}, waitingUntil: {} });
+  useHandoffStore.setState({ limitHit: {}, waitingUntil: {} });
   useAgentStatesStore.setState({ entries: {} });
 });
 

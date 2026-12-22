@@ -14,7 +14,7 @@ import {
   getTerminalSize,
 } from "../terminal/runner";
 import { sessionCwd } from "../worktree/cwd";
-import { dismissHandoff, setWaitingUntil, useHandoffStore } from "./store";
+import { clearLimitHit, setWaitingUntil, useHandoffStore } from "./store";
 
 /** What the agent hears when it picks the work up again, with the other account or after the reset. */
 export const CONTINUE_PROMPT =
@@ -50,7 +50,7 @@ export async function continueWithAccount(
   cancelTerminal(session.id);
   // The ended session no longer waits for anything; the new one carries the conversation.
   useAgentStatesStore.getState().apply(session.id, "idle");
-  dismissHandoff(session.id, "handed-over");
+  clearLimitHit(session.id);
   const next = await createTerminalSession(session.rootPath, manifest, {
     title: session.title,
     environment: { sameEnvironmentAs: session },

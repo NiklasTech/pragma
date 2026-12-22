@@ -62,7 +62,7 @@ export function LimitHandoffSettings() {
       />
       <SettingRow
         label="Usage limit from"
-        description={`The share of a usage window, in percent, from which panes show the usage and ask, ${LIMIT_THRESHOLD_BOUNDS.min} to ${LIMIT_THRESHOLD_BOUNDS.max}.`}
+        description={`The share of a usage window, in percent, from which panes show the usage and ask once, ${LIMIT_THRESHOLD_BOUNDS.min} to ${LIMIT_THRESHOLD_BOUNDS.max}. They ask again at 95 and at 99.`}
         control={
           <Input
             type="number"
