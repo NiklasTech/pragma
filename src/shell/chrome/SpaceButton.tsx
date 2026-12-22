@@ -15,12 +15,12 @@ export function SpaceButton() {
   const activeRepository = useOpenRepositoriesStore((s) => s.activePath);
   const branch = useGitStore((s) => s.snapshot?.repo.branch ?? null);
   const toggle = useOverlayStore((s) => s.toggle);
-  const { name: workspaceName } = useFolderLabel(rootPath);
+  const { name: workspaceName, detail } = useFolderLabel(rootPath);
 
   return (
     <Button
       variant="ghost"
-      aria-label={`Spaces, current: ${workspaceName || "none"}`}
+      aria-label={`Spaces, current: ${[workspaceName || "none", detail].filter(Boolean).join(", ")}`}
       aria-haspopup="dialog"
       title={branch ? `${rootPath} (${branch})` : (rootPath ?? "Open a folder")}
       className="max-w-[320px] min-w-0 justify-start pr-2 pl-1.5 font-semibold text-fg-default"
@@ -38,6 +38,11 @@ export function SpaceButton() {
       )}
       <RepositoryColorDot path={activeRepository} />
       <span className="min-w-0 truncate">{workspaceName || "Open Folder"}</span>
+      {detail && detail !== branch && (
+        <span className="max-w-[120px] min-w-0 truncate text-ui-2xs font-normal text-fg-subtle">
+          {detail}
+        </span>
+      )}
       {workspaceName && branch && (
         <span className="max-w-[120px] min-w-0 truncate text-ui-2xs font-normal text-fg-subtle">
           {branch}

@@ -2,7 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect } from "react";
 import { create } from "zustand";
 
+import { tellApart } from "@/shared/lib/tellApart";
 import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 
 export interface FolderState {
   path: string;
@@ -31,14 +33,24 @@ export const useFolderStates = create<FolderStatesStore>()((set) => ({
 
 export interface FolderLabel {
   name: string;
-  /** What tells a worktree from the repository it belongs to: its branch, else its folder. */
+  /**
+   * What tells the folder from others of its name: the branch of a worktree, else its folder;
+   * the parent folder when another open folder has the same name.
+   */
   detail: string | null;
 }
 
 /** A worktree goes by its repository, as its folder often has a generated name. */
-export function folderLabel(path: string, state: FolderState | undefined): FolderLabel {
+export function folderLabel(
+  path: string,
+  state: FolderState | undefined,
+  openPaths: readonly string[],
+): FolderLabel {
   const folder = getWorkspaceName(path);
-  if (!state?.worktree) return { name: folder, detail: null };
+  if (!state?.worktree) {
+    const twins = openPaths.filter((other) => other !== path && getWorkspaceName(other) === folder);
+    return { name: folder, detail: twins.length > 0 ? tellApart(path, twins) || null : null };
+  }
   return {
     name: getWorkspaceName(state.worktree.repository),
     detail: state.worktree.branch ?? folder,
@@ -47,7 +59,8 @@ export function folderLabel(path: string, state: FolderState | undefined): Folde
 
 export function useFolderLabel(path: string | null): FolderLabel {
   const state = useFolderStates((store) => (path ? store.states[path] : undefined));
-  return path ? folderLabel(path, state) : { name: "", detail: null };
+  const openPaths = useOpenRepositoriesStore((store) => store.paths);
+  return path ? folderLabel(path, state, openPaths) : { name: "", detail: null };
 }
 
 /** Looks at the folders again when they change and when the window comes back to the front. */
