@@ -87,6 +87,7 @@ describe("UI scale", () => {
     expect(css.get("--leading-ui-sm")).toBe("27px");
     expect(css.get("--chrome-tab-h")).toBe("54px");
     expect(css.get("--spacing")).toBe("0.375rem");
+    expect(css.get("--ui-scale")).toBe("1.5");
     expect(css.get("--text-editor")).toBe("14px");
   });
 

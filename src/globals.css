@@ -460,6 +460,92 @@
     overscroll-behavior: none;
   }
 
+  /* Icons get their size as an attribute; these rules let it follow the UI scale. */
+  svg[fill="currentColor"][width="5"][height="5"] {
+    width: calc(5px * var(--ui-scale, 1));
+    height: calc(5px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="6"][height="6"] {
+    width: calc(6px * var(--ui-scale, 1));
+    height: calc(6px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="7"][height="7"] {
+    width: calc(7px * var(--ui-scale, 1));
+    height: calc(7px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="9"][height="9"] {
+    width: calc(9px * var(--ui-scale, 1));
+    height: calc(9px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="10"][height="10"] {
+    width: calc(10px * var(--ui-scale, 1));
+    height: calc(10px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="11"][height="11"] {
+    width: calc(11px * var(--ui-scale, 1));
+    height: calc(11px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="12"][height="12"] {
+    width: calc(12px * var(--ui-scale, 1));
+    height: calc(12px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="13"][height="13"] {
+    width: calc(13px * var(--ui-scale, 1));
+    height: calc(13px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="14"][height="14"] {
+    width: calc(14px * var(--ui-scale, 1));
+    height: calc(14px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="15"][height="15"] {
+    width: calc(15px * var(--ui-scale, 1));
+    height: calc(15px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="16"][height="16"] {
+    width: calc(16px * var(--ui-scale, 1));
+    height: calc(16px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="18"][height="18"] {
+    width: calc(18px * var(--ui-scale, 1));
+    height: calc(18px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="20"][height="20"] {
+    width: calc(20px * var(--ui-scale, 1));
+    height: calc(20px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="22"][height="22"] {
+    width: calc(22px * var(--ui-scale, 1));
+    height: calc(22px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="24"][height="24"] {
+    width: calc(24px * var(--ui-scale, 1));
+    height: calc(24px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="28"][height="28"] {
+    width: calc(28px * var(--ui-scale, 1));
+    height: calc(28px * var(--ui-scale, 1));
+  }
+
+  svg[fill="currentColor"][width="32"][height="32"] {
+    width: calc(32px * var(--ui-scale, 1));
+    height: calc(32px * var(--ui-scale, 1));
+  }
+
   ::selection {
     background-color: var(--editor-selection);
   }

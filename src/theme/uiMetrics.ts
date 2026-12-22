@@ -164,6 +164,7 @@ export function uiMetricVariables(settings: UiMetricsSettings): CssVariableMappi
 
   const spacing = Math.round(0.25 * density.factor * scale * 10000) / 10000;
   vars.push({ name: "--spacing", value: `${spacing}rem` });
+  vars.push({ name: "--ui-scale", value: String(scale) });
   vars.push({ name: "--font-ui", value: uiFontStack(settings) });
   return vars;
 }
