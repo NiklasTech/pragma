@@ -184,7 +184,11 @@ function OverviewBody({ onClose }: { onClose: () => void }) {
   const spaceCount = spaces.length;
   const folderStates = useFolderStates((state) => state.states);
   const labelOf = (space: Space) =>
-    folderLabel(primaryFolder(space), folderStates[primaryFolder(space)]);
+    folderLabel(
+      primaryFolder(space),
+      folderStates[primaryFolder(space)],
+      spaces.map(primaryFolder),
+    );
   const spaceName = (id: string | null) => {
     const space = spaces.find((item) => item.id === id);
     return space ? labelOf(space).name : null;

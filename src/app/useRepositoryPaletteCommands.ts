@@ -11,7 +11,7 @@ import { useRegisterPaletteCommands } from "./useRegisterPaletteCommands";
 function repositoryItems(paths: string[]) {
   const { states } = useFolderStates.getState();
   return paths.map((path) => {
-    const { name, detail } = folderLabel(path, states[path]);
+    const { name, detail } = folderLabel(path, states[path], paths);
     return { id: path, label: detail ? `${name} (${detail})` : name, detail: path };
   });
 }
