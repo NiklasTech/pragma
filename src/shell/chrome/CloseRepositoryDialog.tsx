@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
 import { useCloseRepositoryNow } from "@/shell/workspace/useOpenRepositories";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { useFolderLabel } from "@/shared/stores/folderStates";
 import {
   stopSessions,
   useCloseRepositoryRequestStore,
@@ -32,6 +32,8 @@ export function CloseRepositoryDialog() {
     void closeNow(request.path);
   };
 
+  const { name, detail } = useFolderLabel(request?.path ?? null);
+
   return (
     <AlertDialog open={request !== null} onOpenChange={(open) => !open && dismiss()}>
       <AlertDialogContent>
@@ -41,7 +43,7 @@ export function CloseRepositoryDialog() {
           </AlertDialogMedia>
           <AlertDialogTitle>Close repository?</AlertDialogTitle>
           <AlertDialogDescription>
-            {`${count} ${count === 1 ? "session is" : "sessions are"} still running in ${getWorkspaceName(request?.path ?? null)}. Closing the repository stops ${count === 1 ? "it" : "them"}.`}
+            {`${count} ${count === 1 ? "session is" : "sessions are"} still running in ${detail ? `${name} (${detail})` : name}. Closing the repository stops ${count === 1 ? "it" : "them"}.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

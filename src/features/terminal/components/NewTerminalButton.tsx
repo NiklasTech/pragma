@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { Button } from "@/shared/components/ui/button";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { FolderName } from "@/shared/components/FolderName";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 
@@ -57,7 +57,7 @@ export function NewTerminalButton({ onCreate }: { onCreate: (rootPath: string | 
           <DropdownMenuLabel>New terminal in</DropdownMenuLabel>
           {choices.map((path) => (
             <DropdownMenuItem key={path} title={path} onClick={() => onCreate(path)}>
-              <span className="min-w-0 truncate">{getWorkspaceName(path)}</span>
+              <FolderName path={path} />
               {path === activeRoot && (
                 <span className="ml-auto text-ui-2xs text-fg-subtle">active</span>
               )}

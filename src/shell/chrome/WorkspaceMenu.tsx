@@ -26,7 +26,7 @@ import {
 import { useFileExplorer } from "@/features/sidebar/hooks/useFileExplorer";
 import { useCloseRepository } from "@/shell/workspace/useOpenRepositories";
 import { useOpenFile } from "@/features/editor/hooks/useOpenFile";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { FolderName } from "@/shared/components/FolderName";
 import { useFileExplorerStore } from "@/shared/stores/fileExplorer";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useSettingsStore } from "@/shared/stores/settings";
@@ -92,7 +92,7 @@ export function WorkspaceMenu() {
                       className={path === activeRepository ? "shrink-0" : "invisible shrink-0"}
                     />
                     <RepositoryColorDot path={path} />
-                    <span className="truncate">{getWorkspaceName(path)}</span>
+                    <FolderName path={path} />
                   </span>
                   <Button
                     variant="ghost"

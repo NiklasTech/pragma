@@ -7,7 +7,7 @@ import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { middleClickToClose } from "@/shared/lib/middleClick";
 import { handleTabListKeyDown } from "@/shared/lib/tabListKeys";
-import { getWorkspaceName } from "@/shared/lib/workspaceName";
+import { FolderName } from "@/shared/components/FolderName";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useTerminalStore, type TerminalSession } from "@/shared/stores/terminal";
 import { terminalRepository } from "../terminalRepository";
@@ -143,7 +143,7 @@ export function TerminalTabs({ sessions, activeSessionId, panelId }: TerminalTab
                   title={repository}
                 >
                   <RepositoryColorDot path={repository} className="size-1.5" />
-                  <span className="truncate">{getWorkspaceName(repository)}</span>
+                  <FolderName path={repository} />
                 </span>
               )}
               <Button

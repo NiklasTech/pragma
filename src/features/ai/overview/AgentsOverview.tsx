@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CheckCircle, Clock, Plus, Stack, Star, X } from "@phosphor-icons/react";
 
+import { FolderName } from "@/shared/components/FolderName";
 import { Button } from "@/shared/components/ui/button";
 import { IconButton } from "@/shared/components/ui/icon-button";
 import { InputDialog } from "@/shared/components/ui/input-dialog";
@@ -16,7 +17,8 @@ import { cn } from "@/shared/lib/utils";
 import { useAIStore } from "@/shared/stores/ai";
 import { useOpenRepositoriesStore } from "@/shared/stores/openRepositories";
 import { useOverlayOpen, useOverlayStore } from "@/shared/stores/overlays";
-import type { Space } from "@/shared/stores/spaces/model";
+import { folderLabel, useFolderStates } from "@/shared/stores/folderStates";
+import { primaryFolder, type Space } from "@/shared/stores/spaces/model";
 
 import { focusAttentionSession } from "../notifications/focusSession";
 import { useAgentStatesStore } from "../state/agentStates";
@@ -43,6 +45,7 @@ function NavItem({
   active,
   icon,
   label,
+  detail,
   count,
   urgent,
   onClick,
@@ -51,6 +54,8 @@ function NavItem({
   active: boolean;
   icon: ReactNode;
   label: string;
+  /** Smaller text after the label, such as the branch of a worktree. */
+  detail?: string | null;
   count?: number;
   urgent?: boolean;
   onClick: () => void;
@@ -62,14 +67,17 @@ function NavItem({
         variant="ghost"
         aria-pressed={active}
         onClick={onClick}
-        className="h-8 flex-1 justify-start gap-2.5 px-2.5 text-ui-sm font-normal text-fg-muted aria-pressed:bg-bg-hover aria-pressed:text-fg-default"
+        className="h-8 min-w-0 flex-1 justify-start gap-2.5 px-2.5 text-ui-sm font-normal text-fg-muted aria-pressed:bg-bg-hover aria-pressed:text-fg-default"
       >
         {icon}
         <span className="min-w-0 truncate">{label}</span>
+        {detail && (
+          <span className="min-w-0 shrink-[3] truncate text-ui-2xs text-fg-subtle">{detail}</span>
+        )}
         {count !== undefined && (
           <span
             className={cn(
-              "ml-auto text-ui-xs text-fg-subtle tabular-nums group-hover/nav:opacity-0",
+              "ml-auto shrink-0 text-ui-xs text-fg-subtle tabular-nums group-hover/nav:opacity-0",
               urgent && count > 0 && "text-state-needs-you",
               !onRemove && "group-hover/nav:opacity-100",
             )}
@@ -174,7 +182,13 @@ function OverviewBody({ onClose }: { onClose: () => void }) {
   const counts = countByState(spaceId ? filterTiles(tiles, { filter: "all", spaceId }) : tiles);
   const shown = filterTiles(tiles, { filter, spaceId });
   const spaceCount = spaces.length;
-  const spaceName = (id: string | null) => spaces.find((space) => space.id === id)?.name ?? null;
+  const folderStates = useFolderStates((state) => state.states);
+  const labelOf = (space: Space) =>
+    folderLabel(primaryFolder(space), folderStates[primaryFolder(space)]);
+  const spaceName = (id: string | null) => {
+    const space = spaces.find((item) => item.id === id);
+    return space ? labelOf(space).name : null;
+  };
 
   const pick = (next: {
     filter?: OverviewFilter;
@@ -235,8 +249,8 @@ function OverviewBody({ onClose }: { onClose: () => void }) {
         key={space.id}
         header={
           <>
-            <SpaceMark name={space.name} />
-            {space.name}
+            <SpaceMark name={labelOf(space).name} />
+            <FolderName path={primaryFolder(space)} />
             <span className="font-normal text-fg-subtle tabular-nums">{items.length}</span>
           </>
         }
@@ -307,7 +321,7 @@ function OverviewBody({ onClose }: { onClose: () => void }) {
           aria-label="Views"
           className="flex w-[210px] shrink-0 flex-col gap-0.5 overflow-y-auto"
         >
-          <span className="px-2.5 pt-1 pb-1.5 text-ui-xs font-medium text-fg-subtle">Views</span>
+          <span className="section-label px-2.5 pt-1 pb-1.5">Views</span>
           <NavItem
             active={builtIn && filter === "all"}
             icon={<Stack size={14} aria-hidden="true" />}
@@ -355,13 +369,14 @@ function OverviewBody({ onClose }: { onClose: () => void }) {
             label="Save this view"
             onClick={() => setNaming(true)}
           />
-          <span className="px-2.5 pt-4 pb-1.5 text-ui-xs font-medium text-fg-subtle">Spaces</span>
+          <span className="section-label px-2.5 pt-4 pb-1.5">Spaces</span>
           {spaces.map((space) => (
             <NavItem
               key={space.id}
               active={savedId === null && spaceId === space.id}
-              icon={<SpaceMark name={space.name} />}
-              label={space.name}
+              icon={<SpaceMark name={labelOf(space).name} />}
+              label={labelOf(space).name}
+              detail={labelOf(space).detail}
               count={tiles.filter((item) => item.spaceId === space.id).length}
               onClick={() => pick({ spaceId: spaceId === space.id ? null : space.id })}
             />
