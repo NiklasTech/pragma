@@ -46,7 +46,6 @@ interface DockerResourcesState {
   load: (kind: DockerListKind) => Promise<void>;
   remove: (kind: DockerResourceKind, id: string) => Promise<boolean>;
   prune: (kind: DockerResourceKind) => Promise<PruneResult | null>;
-  clearError: () => void;
 }
 
 function message(err: unknown): string {
@@ -100,7 +99,5 @@ export const useDockerResources = create<DockerResourcesState>((set, get) => {
         return null;
       }
     },
-
-    clearError: () => set({ error: null }),
   };
 });

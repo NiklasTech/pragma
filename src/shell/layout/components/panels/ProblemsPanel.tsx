@@ -1,15 +1,17 @@
-import { useShallow } from "zustand/react/shallow";
 import { useMemo, useState } from "react";
 import {
   CaretDown,
   CaretRight,
+  CheckCircle,
   FileText,
   Info,
-  ArrowsClockwise,
   Warning,
   WarningCircle,
 } from "@phosphor-icons/react";
+import { openWorkspaceFile } from "@/features/ai/components/openWorkspaceFile";
+import { PanelEmptyState } from "@/shared/components/PanelEmptyState";
 import { Button } from "@/shared/components/ui/button";
+import { SegmentedControl } from "@/shared/components/ui/segmented-control";
 import { cn } from "@/shared/lib/utils";
 import { useProblemsStore, type ProblemSeverity } from "@/shared/stores/problems";
 import { useEditorStore } from "@/shared/stores/editor";
@@ -35,22 +37,7 @@ const severityFilters: { id: SeverityFilter; label: string }[] = [
 ];
 
 export default function ProblemsPanel() {
-  const { problems, isLoading, refreshProblems } = useProblemsStore(
-    useShallow((s) => ({
-      problems: s.problems,
-      isLoading: s.isLoading,
-      refreshProblems: s.refreshProblems,
-    })),
-  );
-  const { tabs, openFile, setActiveTab, setPanelActiveTab, goToPosition } = useEditorStore(
-    useShallow((s) => ({
-      tabs: s.tabs,
-      openFile: s.openFile,
-      setActiveTab: s.setActiveTab,
-      setPanelActiveTab: s.setPanelActiveTab,
-      goToPosition: s.goToPosition,
-    })),
-  );
+  const problems = useProblemsStore((s) => s.problems);
   const editorPanelId = useEditorPanelId();
   const [filter, setFilter] = useState<SeverityFilter>("all");
   const [collapsedFiles, setCollapsedFiles] = useState<string[]>([]);
@@ -76,83 +63,34 @@ export default function ProblemsPanel() {
     );
   };
 
-  const handleClick = (filePath: string, line: number, column: number) => {
-    const existing = tabs.find((t) => t.path === filePath);
-    const targetTabId = existing?.id ?? filePath;
-
-    if (existing) {
-      if (editorPanelId) {
-        setPanelActiveTab(editorPanelId, existing.id);
-      } else {
-        setActiveTab(existing.id);
-      }
-    } else {
-      openFile(
-        {
-          id: filePath,
-          path: filePath,
-          name: filePath.split("/").pop() ?? filePath,
-          content: "",
-          originalContent: "",
-          isModified: false,
-        },
-        editorPanelId,
-      );
-    }
-
-    goToPosition(targetTabId, { line, column });
+  const openProblem = async (filePath: string, line: number, column: number) => {
+    if (!(await openWorkspaceFile(filePath, editorPanelId))) return;
+    const { activeTabId, goToPosition } = useEditorStore.getState();
+    if (activeTabId) goToPosition(activeTabId, { line, column });
   };
 
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="flex h-tab shrink-0 items-center justify-between px-3">
-        <span className="text-ui-xs font-medium text-fg-default">
-          Problems
-          {visibleProblems.length > 0 && (
-            <span className="ml-2 rounded-full bg-bg-hover px-1.5 py-0.5 text-ui-2xs text-fg-muted">
-              {visibleProblems.length}
-            </span>
-          )}
-        </span>
-        <Button
-          variant="ghost"
-          size="xs"
-          onClick={() => void refreshProblems()}
-          disabled={isLoading}
-          className="gap-1 px-2"
-        >
-          <ArrowsClockwise size={14} className={cn(isLoading && "animate-spin")} />
-          Refresh
-        </Button>
-      </div>
-      <div className="flex shrink-0 items-center gap-1 border-b border-border-subtle px-3 py-1">
-        {severityFilters.map((entry) => (
-          <Button
-            variant="ghost"
-            size="xs"
-            key={entry.id}
-            onClick={() => setFilter(entry.id)}
-            aria-pressed={filter === entry.id}
-            className={cn(
-              "px-2 font-normal",
-              filter === entry.id && "bg-bg-active text-fg-default",
-            )}
-          >
-            {entry.label}
-            <span className="ml-1 text-ui-2xs text-fg-subtle">{filterCounts[entry.id]}</span>
-          </Button>
-        ))}
+      <div className="flex shrink-0 items-center border-b border-border-subtle px-3 py-2">
+        <SegmentedControl<SeverityFilter>
+          label="Severity"
+          value={filter}
+          onValueChange={setFilter}
+          options={severityFilters.map(({ id, label }) => ({
+            value: id,
+            label,
+            count: filterCounts[id],
+          }))}
+        />
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
-        {problems.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-ui-sm text-fg-muted">
-            <Info size={28} className="text-fg-subtle" />
-            <span>No problems detected.</span>
-          </div>
-        ) : visibleProblems.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-ui-sm text-fg-muted">
-            <Info size={28} className="text-fg-subtle" />
-            <span>No problems match this filter.</span>
+        {visibleProblems.length === 0 ? (
+          <div className="flex h-full flex-col">
+            <PanelEmptyState
+              icon={CheckCircle}
+              title={problems.length === 0 ? "No problems" : "No problems of this kind"}
+              description="Errors and warnings from language servers and extensions show up here."
+            />
           </div>
         ) : (
           <ul>
@@ -189,7 +127,7 @@ export default function ProblemsPanel() {
                             <Button
                               variant="ghost"
                               onClick={() =>
-                                handleClick(problem.filePath, problem.line, problem.column)
+                                void openProblem(problem.filePath, problem.line, problem.column)
                               }
                               className="w-full items-start justify-start gap-3 rounded-none py-2 pr-3 pl-8 text-left text-fg-default h-auto whitespace-normal font-normal"
                             >

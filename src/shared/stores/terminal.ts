@@ -41,7 +41,6 @@ interface TerminalState {
 interface TerminalActions {
   addSession: (session: Omit<TerminalSession, "ptyId">) => void;
   addRunSession: (processId: string, name: string, command: string, panelId?: string) => void;
-  focusRunSession: (processId: string, panelId?: string) => void;
   ensureInitialSession: (session: Omit<TerminalSession, "ptyId">) => void;
   removeSession: (sessionId: string) => void;
   killSession: (sessionId: string) => Promise<void>;
@@ -186,14 +185,6 @@ export const useTerminalStore = create<TerminalState & TerminalActions>()(
           sessions: [...sessions, nextSession],
           ...activate(get(), panelId, nextSession.id),
         });
-      },
-
-      focusRunSession: (processId, panelId) => {
-        const { sessions } = get();
-        const existing = sessions.find((s) => s.type === "run" && s.processId === processId);
-        if (existing) {
-          set(activate(get(), existing.panelId ?? panelId, existing.id));
-        }
       },
 
       ensureInitialSession: (session) => {

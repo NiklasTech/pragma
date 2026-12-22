@@ -64,7 +64,6 @@ interface FileExplorerActions {
   setRootPath: (path: string | null) => void;
   forgetRepository: (path: string) => void;
   setTree: (tree: FileSystemNode[]) => void;
-  toggleDir: (path: string) => void;
   expandDir: (path: string) => void;
   collapseDir: (path: string) => void;
   collapseAll: () => void;
@@ -112,17 +111,6 @@ const fileExplorerStoreCreator: StateCreator<FileExplorerState & FileExplorerAct
     set({ savedStates });
   },
   setTree: (tree) => set({ tree }),
-
-  toggleDir: (path) => {
-    const { expandedDirs } = get();
-    const next = new Set(expandedDirs);
-    if (next.has(path)) {
-      next.delete(path);
-    } else {
-      next.add(path);
-    }
-    set({ expandedDirs: next });
-  },
 
   expandDir: (path) => {
     const { expandedDirs } = get();

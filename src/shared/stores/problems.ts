@@ -23,8 +23,6 @@ export interface Problem {
 
 interface ProblemsState {
   problems: Problem[];
-  isLoading: boolean;
-  error: string | null;
 }
 
 interface ProblemsActions {
@@ -36,24 +34,17 @@ interface ProblemsActions {
   clearSourceDiagnostics: (source: string) => void;
   clearFileDiagnostics: (filePath: string) => void;
   clearProblems: () => void;
-  setLoading: (isLoading: boolean) => void;
-  setError: (error: string | null) => void;
-  refreshProblems: () => Promise<void>;
-  addProblem: (problem: Problem) => void;
-  removeProblem: (id: string) => void;
 }
 
-export const useProblemsStore = create<ProblemsState & ProblemsActions>((set, get) => ({
+export const useProblemsStore = create<ProblemsState & ProblemsActions>((set) => ({
   problems: [],
-  isLoading: false,
-  error: null,
 
-  setProblems: (problems) => set({ problems, error: null }),
+  setProblems: (problems) => set({ problems }),
 
   setPragmaDiagnostics: (diagnostics) =>
     set((state) => {
       const nonPragma = state.problems.filter((p) => p.source !== "pragma");
-      return { problems: [...nonPragma, ...diagnostics], error: null };
+      return { problems: [...nonPragma, ...diagnostics] };
     }),
 
   setFileDiagnostics: (filePath, diagnostics) =>
@@ -61,13 +52,13 @@ export const useProblemsStore = create<ProblemsState & ProblemsActions>((set, ge
       const others = state.problems.filter(
         (p) => p.filePath !== filePath || keepsAcrossLspUpdates(p),
       );
-      return { problems: [...others, ...diagnostics], error: null };
+      return { problems: [...others, ...diagnostics] };
     }),
 
   setSourceDiagnostics: (filePath, source, diagnostics) =>
     set((state) => {
       const others = state.problems.filter((p) => p.filePath !== filePath || p.source !== source);
-      return { problems: [...others, ...diagnostics], error: null };
+      return { problems: [...others, ...diagnostics] };
     }),
 
   clearSourceDiagnostics: (source) =>
@@ -76,31 +67,7 @@ export const useProblemsStore = create<ProblemsState & ProblemsActions>((set, ge
   clearFileDiagnostics: (filePath) =>
     set((state) => ({
       problems: state.problems.filter((p) => p.filePath !== filePath),
-      error: null,
     })),
 
-  clearProblems: () => set({ problems: [], error: null }),
-  setLoading: (isLoading) => set({ isLoading }),
-  setError: (error) => set({ error }),
-
-  refreshProblems: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      set({ problems: get().problems, isLoading: false });
-    } catch (err) {
-      set({ error: String(err), isLoading: false });
-    }
-  },
-
-  addProblem: (problem) =>
-    set((s) => ({
-      problems: [...s.problems, problem],
-      error: null,
-    })),
-
-  removeProblem: (id) =>
-    set((s) => ({
-      problems: s.problems.filter((p) => p.id !== id),
-    })),
+  clearProblems: () => set({ problems: [] }),
 }));
