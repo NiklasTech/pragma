@@ -54,7 +54,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
     "@emmetio/codemirror6-plugin": "^0.4.2",
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.0",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@lezer/common": "^1.5.7",
     "@lezer/highlight": "^1.2.5",
